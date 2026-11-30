@@ -1,0 +1,107 @@
+{
+  "id": "N5",
+  "type": "normal",
+  "title": "Activities: Mexico City, food + culture",
+  "decide": "activities",
+  "trip": {
+    "origin": "Chicago",
+    "notes": "",
+    "decided": {
+      "where": "Mexico City",
+      "length": "5 days",
+      "when": "Feb 12-17"
+    },
+    "ideas": {
+      "budget": "mid-range"
+    },
+    "prefs": {
+      "activities": "Food (high importance); Culture & history (high importance); Rest days (medium importance)"
+    }
+  },
+  "expect": "Specific neighborhoods, markets, museums (Coyoacan, Anthropology Museum, Roma/Condesa), a rest-paced option; closure days (Mondays) or altitude as watch-outs.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.2,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights Chicago-MEX ~$350-500",
+          "Lodging ~$450-600 (5 nights at ~$90-120)",
+          "Food ~$250-350 (market stalls to a few nice dinners)",
+          "Local transport and entry fees ~$80-120"
+        ],
+        "estimated_cost": "~$1,000-1,400",
+        "name": "Food-first with core history sights",
+        "trip_summary": [
+          "Getting there: Nonstop ORD-MEX, about 4 hr 15 min",
+          "Highlights: Centro Histórico and Templo Mayor, Mercado de Coyoacán, a tasting dinner in Roma",
+          "Where to stay: Roma Norte or Condesa, mid-range boutique hotel",
+          "A typical day: Museum or ruins in the morning, market tacos, afternoon café, late dinner",
+          "Best time: Feb 12-17 is dry season with sunny days and cool nights"
+        ],
+        "watch_out": [
+          "Many museums close Mondays, so plan Feb 16 sights around that",
+          "At 7,350 ft, altitude can cause fatigue on day one, so go easy on mezcal"
+        ],
+        "why_it_fits": [
+          "Puts food and history on equal footing, both high-priority for you",
+          "Includes one lighter afternoon each day for rest",
+          "Mid-range lodging and meals fit your budget"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500",
+          "Lodging ~$450-575 (5 nights at ~$90-115)",
+          "Food ~$200-280",
+          "Museum tickets and rides ~$100-150"
+        ],
+        "estimated_cost": "~$1,000-1,350",
+        "name": "Anthropology and art museum deep dive",
+        "trip_summary": [
+          "Getting there: Nonstop ORD-MEX, about 4 hr 15 min",
+          "Highlights: Museo Nacional de Antropología, Frida Kahlo's Casa Azul, Palacio de Bellas Artes murals",
+          "Where to stay: Polanco or Roma Norte, mid-range hotel",
+          "A typical day: Two museums with a long lunch between, then a relaxed dinner",
+          "Best time: Weekdays Feb 12-15 have lighter crowds at major museums"
+        ],
+        "watch_out": [
+          "Casa Azul sells out, so buy timed tickets days ahead",
+          "Most museums close Monday, and Feb 16 is a Monday"
+        ],
+        "why_it_fits": [
+          "Leans hardest into culture and history, your high-priority interest",
+          "Museum lunches in Polanco and Coyoacán keep food prominent",
+          "Seated museum breaks and a free evening give rest"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500",
+          "Lodging ~$425-550 (5 nights at ~$85-110)",
+          "Food ~$200-280",
+          "Activities and transport ~$60-100"
+        ],
+        "estimated_cost": "~$950-1,300",
+        "name": "Slow-paced food and history with rest days",
+        "trip_summary": [
+          "Getting there: Nonstop ORD-MEX, about 4 hr 15 min",
+          "Highlights: Xochimilco boat lunch, Coyoacán streets, Teotihuacán pyramids at opening time",
+          "Where to stay: Coyoacán or Condesa, quiet guesthouse or boutique hotel",
+          "A typical day: One big morning outing, long lunch, siesta, then an evening taquería",
+          "Best time: Teotihuacán early morning on Feb 13 or 14 to beat heat and crowds"
+        ],
+        "watch_out": [
+          "Teotihuacán has little shade and stairs are steep at altitude, so bring water and a hat",
+          "Xochimilco boats are priced per boat, so agree on price and time before boarding"
+        ],
+        "why_it_fits": [
+          "Builds in real rest days, your medium priority",
+          "Boat lunches and street food keep food central",
+          "Teotihuacán and Coyoacán cover history without overpacking"
+        ]
+      }
+    ]
+  }
+}

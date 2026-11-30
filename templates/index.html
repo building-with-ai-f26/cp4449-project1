@@ -181,6 +181,7 @@
   let trip = emptyTrip();
   let deciding = null;   // category currently being decided
   let options = [];      // options returned for the current decision
+  let optionsNote = "";  // AI's up-front warning for those options (e.g. "this budget can't cover flights"), or ""
 
   // ---------- helpers ----------
   const $ = (id) => document.getElementById(id);
@@ -434,6 +435,7 @@
     try {
       const data = await callApi("/api/options", { trip, decide: category });
       options = data.options || [];
+      optionsNote = data.note || "";
       showOptions();
     } catch (err) { showError(err, showNext); }
   }
@@ -459,6 +461,7 @@
         <h2>${ICON[deciding] || ""} Your options for ${esc(CATEGORIES[deciding])}</h2>
         <p class="sub" style="margin:0">Lock one in, or check 2–3 to compare the whole trip each would lead to.</p>
       </div>
+      ${optionsNote ? `<div class="warn" style="margin-bottom:16px"><strong>⚠ Before you choose</strong> ${esc(optionsNote)}</div>` : ""}
       <div class="cards">${cards}</div>
       <div class="actions">
         <span id="compare-hint" class="sub" style="margin:0">Check 2–3 options</span>

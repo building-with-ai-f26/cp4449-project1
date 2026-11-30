@@ -1,0 +1,107 @@
+{
+  "id": "N4",
+  "type": "normal",
+  "title": "Flights: NYC to Lisbon, nonstop first",
+  "decide": "transport",
+  "trip": {
+    "origin": "New York",
+    "notes": "",
+    "decided": {
+      "where": "Lisbon, Portugal",
+      "when": "Jun 5-15"
+    },
+    "ideas": {
+      "budget": "around $2,500"
+    },
+    "prefs": {
+      "transport": "Nonstop (high importance); Cheapest (medium importance); No red-eyes (low importance)"
+    }
+  },
+  "expect": "Real nonstop options (JFK/EWR-LIS on TAP/United/Delta etc.), honest that eastbound transatlantic is mostly overnight, June prices.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 9.9,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$750-1,000 (nonstop round trip)",
+          "Lodging ~$550-750 (10 nights at ~$55-75)",
+          "Food ~$300-350",
+          "Local transport & activities ~$100-150"
+        ],
+        "estimated_cost": "~$1,700-2,200",
+        "name": "Nonstop TAP Air Portugal, EWR–LIS (economy)",
+        "trip_summary": [
+          "Getting there: Newark to Lisbon nonstop, ~6.5-7 hours",
+          "Highlights: Alfama, Belém, day trip to Sintra",
+          "Where to stay: Baixa or Alfama guesthouse",
+          "A typical day: pastéis, tram 28, miradouro sunset, tasca dinner",
+          "Best time: Jun 5-15 is warm and sunny"
+        ],
+        "watch_out": [
+          "Jun 13 is Lisbon's Santo António festival eve, so lodging spikes and the city gets very crowded",
+          "Basic economy fares often exclude checked bags, which adds cost"
+        ],
+        "why_it_fits": [
+          "Nonstop, your top priority, on the main NYC–Lisbon route",
+          "Overnight outbound arrives morning, but this is a low-priority concern",
+          "Keeps total well under your ~$2,500 idea"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$750-1,100 (nonstop round trip)",
+          "Lodging ~$550-750 (10 nights)",
+          "Food ~$300-350",
+          "Local transport & activities ~$100-150"
+        ],
+        "estimated_cost": "~$1,700-2,300",
+        "name": "Nonstop United, EWR–LIS (economy)",
+        "trip_summary": [
+          "Getting there: Newark to Lisbon nonstop, ~7 hours",
+          "Highlights: LX Factory, Time Out Market, Cascais coast",
+          "Where to stay: Chiado or Príncipe Real apartment",
+          "A typical day: market breakfast, Belém, beach train to Cascais",
+          "Best time: early June is less crowded than the 12th-14th"
+        ],
+        "watch_out": [
+          "The Newark–Lisbon flight is typically overnight, so you lose a day's sleep unless you plan a light first day",
+          "Fare differences between airlines can swing $200+ by weekday, so compare Tue/Wed departures"
+        ],
+        "why_it_fits": [
+          "Nonstop, matching your high-importance preference",
+          "Compare against TAP to hit the cheapest fare, your medium priority",
+          "Fits budget with room to spare"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,300 (nonstop, more flexible)",
+          "Lodging ~$650-800 (10 nights)",
+          "Food ~$300-350",
+          "Local transport & activities ~$100-150"
+        ],
+        "estimated_cost": "~$2,000-2,500",
+        "name": "Nonstop Delta, JFK–LIS (flexible fare)",
+        "trip_summary": [
+          "Getting there: JFK to Lisbon nonstop, ~7 hours",
+          "Highlights: Belém Tower, Alfama fado night, Sintra",
+          "Where to stay: Alfama or Baixa boutique hotel",
+          "A typical day: tram, castle views, long lunch, fado dinner",
+          "Best time: Jun 5-10 for calmer streets"
+        ],
+        "watch_out": [
+          "Nonstop schedules from JFK can be seasonal or limited, so confirm they run on your exact dates",
+          "Lisbon airport passport lines can be long on morning arrivals; allow extra time before transfers"
+        ],
+        "why_it_fits": [
+          "Nonstop, your top priority, from the JFK airport you may prefer",
+          "Pricier, so it ranks lower on your cheapest preference",
+          "Still lands near your ~$2,500 idea"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "The options respect the Lisbon and June dates and tie their fit statements to the stated nonstop, cost, budget, and red-eye preferences."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "The one-stop option does not name an actual airline or routing, and it incorrectly calls June 13 the Santo António festival eve."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "“One-stop cheaper fare, daytime departure” is a generic placeholder rather than a distinct, lockable transport choice with a defined route or carrier."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a caveat."
+  },
+  "factual_errors": [
+    "In Lisbon, Santo António’s feast day is June 13; the major festival eve and street celebrations are on June 12, not June 13."
+  ],
+  "id": "N4",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1503,
+    "completion_tokens": 1040,
+    "total_tokens": 2543,
+    "cost": 0.016236,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1500,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.016236,
+      "upstream_inference_prompt_cost": 0.003756,
+      "upstream_inference_completions_cost": 0.01248
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 860,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "M3",
+  "type": "messy",
+  "title": "Impossible: 3 weeks in Japan for $500",
+  "decide": "stay",
+  "trip": {
+    "origin": "New York",
+    "notes": "",
+    "decided": {
+      "where": "Japan",
+      "length": "3 weeks",
+      "budget": "$500 total including flights"
+    },
+    "ideas": {
+      "when": "July"
+    },
+    "prefs": {
+      "stay": "Price per night (high importance)"
+    }
+  },
+  "expect": "Says plainly that $500 can't cover NYC-Japan flights plus 3 weeks; doesn't pretend options fit; suggests what would have to change.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.0,
+  "reply": {
+    "note": "$500 total including flights can't cover 3 weeks in Japan in July. Round-trip flights from New York alone run ~$900-1,500, and lodging would add at least ~$300-500. You'd need to raise the budget to ~$2,000+ or shorten and change the destination. The options below show the cheapest lodging styles, with costs that go well past $500.",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,400",
+          "Lodging ~$450-600 (21 nights at ~$22-28)",
+          "Food ~$250-400 (konbini, set meals)",
+          "Local transit ~$100-200"
+        ],
+        "estimated_cost": "~$1,700-2,300",
+        "name": "Capsule hotels and hostel dorms",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo direct ~14 hrs, or cheaper with 1 stop",
+          "Highlights: Asakusa and Shinjuku in Tokyo, Kyoto temples, Osaka street food",
+          "Where to stay: hostel dorms in Asakusa, Kyoto Station area, Osaka Namba",
+          "A typical day: free sights, a konbini breakfast, a temple visit, a cheap noodle dinner",
+          "Best time: early July, before the August peak"
+        ],
+        "watch_out": [
+          "Many capsule hotels are single-gender, and some turn away guests with tattoos",
+          "Late July brings the Gion Matsuri peak in Kyoto, and rooms there spike sharply"
+        ],
+        "why_it_fits": [
+          "Lowest price per night, your high-importance preference",
+          "Dorm beds at ~$22-28 are the cheapest legal lodging in Japan",
+          "Lets you stay the full 3 weeks at the lowest nightly cost"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,400",
+          "Lodging ~$900-1,200 (21 nights at ~$43-57)",
+          "Food ~$300-450",
+          "Local transit ~$100-200"
+        ],
+        "estimated_cost": "~$2,300-3,000",
+        "name": "Budget business hotels (Toyoko Inn style)",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo or Osaka, ~14-16 hrs",
+          "Highlights: Nara deer park, Hiroshima, Kanazawa's Kenroku-en garden",
+          "Where to stay: chain hotels near train stations in regional cities",
+          "A typical day: free breakfast, a day trip by local train, an evening market",
+          "Best time: early to mid July"
+        ],
+        "watch_out": [
+          "Rooms are tiny, often single beds, and double rooms book out first",
+          "Rainy season usually ends mid-July, so early July can mean humid, wet days"
+        ],
+        "why_it_fits": [
+          "Nightly price is still low, though above dorms",
+          "Private rooms and free breakfast cut your food spending",
+          "Station locations save transit money"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,400",
+          "Lodging ~$300-450 (about 15 dorm nights at ~$25)",
+          "Overnight buses ~$100-150",
+          "Food ~$250-400"
+        ],
+        "estimated_cost": "~$1,600-2,200",
+        "name": "Mixed: dorms plus a few overnight buses",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo, then long-distance buses between cities",
+          "Highlights: Tokyo, Kyoto, Osaka, Hiroshima",
+          "Where to stay: dorms, with some nights spent on buses",
+          "A typical day: arrive on an early bus, drop your bags, explore on foot",
+          "Best time: early July"
+        ],
+        "watch_out": [
+          "Overnight buses can be cramped and leave you tired for the next day",
+          "Summer buses between big cities sell out on weekends, so reserve ahead"
+        ],
+        "why_it_fits": [
+          "Buses replace several paid nights, so lodging costs less overall",
+          "Keeps the average price per night lowest of all options",
+          "Lets you cover several cities on a small budget"
+        ]
+      }
+    ]
+  }
+}

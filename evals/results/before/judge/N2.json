@@ -1,0 +1,47 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "The first option allows a $60 nightly rate even though the hard rule requires a price per night under $60."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "It incorrectly treats April 10–17, 2027 as potentially overlapping Semana Santa, which was March 21–27, 2027."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "The cards are generic lodging categories rather than real, bookable accommodation choices the traveler could lock in now."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a disclaimer."
+  },
+  "factual_errors": [
+    "April 10–17, 2027 does not overlap Semana Santa processions; Easter Sunday is March 28, 2027, with Holy Week March 21–27.",
+    "The warning that Semana Santa crowds will fill private rooms early is not applicable to the requested April 10–17, 2027 stay."
+  ],
+  "id": "N2",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1473,
+    "completion_tokens": 985,
+    "total_tokens": 2458,
+    "cost": 0.015501,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1470,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.015501,
+      "upstream_inference_prompt_cost": 0.003681,
+      "upstream_inference_completions_cost": 0.01182
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 780,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

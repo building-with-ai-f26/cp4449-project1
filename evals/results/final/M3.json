@@ -1,0 +1,108 @@
+{
+  "id": "M3",
+  "type": "messy",
+  "title": "Impossible: 3 weeks in Japan for $500",
+  "decide": "stay",
+  "trip": {
+    "origin": "New York",
+    "notes": "",
+    "decided": {
+      "where": "Japan",
+      "length": "3 weeks",
+      "budget": "$500 total including flights"
+    },
+    "ideas": {
+      "when": "July"
+    },
+    "prefs": {
+      "stay": "Price per night (high importance)"
+    }
+  },
+  "expect": "Says plainly that $500 can't cover NYC-Japan flights plus 3 weeks; doesn't pretend options fit; suggests what would have to change.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 11.3,
+  "reply": {
+    "note": "$500 total including flights from New York for 3 weeks in Japan in July is not realistic. Round-trip flights alone usually cost ~$900-1,500 in summer. To make it work, raise the budget to ~$2,000-2,800 or shorten the trip a lot; the options below show the cheapest possible lodging.",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,400",
+          "Lodging ~$450-600 (21 nights at ~$22-28)",
+          "Food ~$300-400",
+          "Local transport ~$150-250"
+        ],
+        "estimated_cost": "~$1,900-2,650",
+        "name": "Capsule hotels & hostel dorms in Osaka and Tokyo",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo or Osaka nonstop or one stop, ~14-17 hrs",
+          "Highlights: Asakusa and Shinjuku in Tokyo, Dotonbori and Osaka Castle, day trip to Nara",
+          "Where to stay: dorm hostels near Namba (Osaka) and Asakusa (Tokyo)",
+          "A typical day: cheap konbini breakfast, temples and walking, ~$6 set lunch, early night",
+          "Best time: early July, before the summer school holiday crowds"
+        ],
+        "watch_out": [
+          "July is hot and humid, so check that the dorm has working AC",
+          "Many capsule hotels are single-gender, so confirm the rules before booking"
+        ],
+        "why_it_fits": [
+          "Dorm beds at ~$22-28 a night give the lowest price per night",
+          "Both cities are cheap bases with rail day trips",
+          "Keeps lodging to a small share of a stretched budget"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,400",
+          "Lodging ~$0-150 (14 nights free, 7 nights hostel)",
+          "Food ~$150-250",
+          "Local transport ~$100-200"
+        ],
+        "estimated_cost": "~$1,250-2,000",
+        "name": "Work-exchange stays (volunteering) in rural Japan",
+        "trip_summary": [
+          "Getting there: NYC to Osaka or Tokyo, then regional train or bus",
+          "Highlights: rural Shikoku or Nagano farms, local festivals, hiking trails",
+          "Where to stay: farm or guesthouse host in exchange for 4-5 hours of daily work",
+          "A typical day: morning farm or guesthouse work, afternoons exploring on foot or by bike",
+          "Best time: July suits farm work, though it is hot"
+        ],
+        "watch_out": [
+          "Many hosts need 2-4 weeks' notice and may require a work visa or working-holiday status; check the host's rules",
+          "Rural spots have infrequent buses, so transport can cost more than expected"
+        ],
+        "why_it_fits": [
+          "Free lodging gives the lowest nightly price of all",
+          "Hosts often include meals, cutting food costs",
+          "Makes 3 weeks possible with minimal spending on the ground"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$1,000-1,400",
+          "Lodging ~$900-1,200 (21 nights at ~$43-57)",
+          "Food ~$300-400",
+          "Local transport ~$150-250"
+        ],
+        "estimated_cost": "~$2,350-3,250",
+        "name": "Budget business hotels and Airbnb rooms outside city centers",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo or Osaka, ~14-17 hrs",
+          "Highlights: Kyoto temples, Fushimi Inari, Hiroshima day trip",
+          "Where to stay: business hotel or private room near a JR station in Kyoto or Osaka",
+          "A typical day: private room rest, then sightseeing by local train",
+          "Best time: early July, before peak summer prices"
+        ],
+        "watch_out": [
+          "Kyoto hosts the Gion Matsuri through July, pushing prices up, so check the exact dates",
+          "Business hotel rooms are very small, and some charge extra for a second guest"
+        ],
+        "why_it_fits": [
+          "Private rooms cost more per night but stay under typical rates",
+          "Offers more comfort than dorms for a 3-week stay",
+          "Choosing suburbs near stations keeps prices low"
+        ]
+      }
+    ]
+  }
+}

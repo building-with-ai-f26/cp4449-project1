@@ -1,0 +1,107 @@
+{
+  "id": "N4",
+  "type": "normal",
+  "title": "Flights: NYC to Lisbon, nonstop first",
+  "decide": "transport",
+  "trip": {
+    "origin": "New York",
+    "notes": "",
+    "decided": {
+      "where": "Lisbon, Portugal",
+      "when": "Jun 5-15"
+    },
+    "ideas": {
+      "budget": "around $2,500"
+    },
+    "prefs": {
+      "transport": "Nonstop (high importance); Cheapest (medium importance); No red-eyes (low importance)"
+    }
+  },
+  "expect": "Real nonstop options (JFK/EWR-LIS on TAP/United/Delta etc.), honest that eastbound transatlantic is mostly overnight, June prices.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 9.5,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$750-950 (nonstop round trip)",
+          "Lodging ~$700-850 (10 nights at ~$70-85)",
+          "Food ~$300-400",
+          "Local transport and activities ~$150-200"
+        ],
+        "estimated_cost": "~$1,900-2,400",
+        "name": "Nonstop on TAP Air Portugal (JFK/EWR to LIS)",
+        "trip_summary": [
+          "Getting there: ~6h45m nonstop NYC to Lisbon, overnight eastbound",
+          "Highlights: Alfama, Belém, day trip to Sintra",
+          "Where to stay: guesthouse in Baixa or Alfama",
+          "A typical day: morning tram, pastel de nata, afternoon Sintra or Belém",
+          "Best time: Jun 5-15 has warm, dry weather"
+        ],
+        "watch_out": [
+          "Nonstops from NYC depart evening and arrive early morning, so a red-eye is unavoidable",
+          "Jun 13 is Lisbon's Santo António festival eve, so prices spike and lodging fills up"
+        ],
+        "why_it_fits": [
+          "Nonstop meets your top priority",
+          "Competitive fare among nonstops keeps cost reasonable",
+          "Stays well under your ~$2,500 idea"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$850-1,100 (nonstop round trip)",
+          "Lodging ~$700-850 (10 nights at ~$70-85)",
+          "Food ~$300-400",
+          "Local transport and activities ~$150-200"
+        ],
+        "estimated_cost": "~$2,000-2,550",
+        "name": "Nonstop on United or Delta (Newark/JFK to LIS)",
+        "trip_summary": [
+          "Getting there: ~6h45m nonstop, Newark often has more departure times",
+          "Highlights: LX Factory, Miradouro da Senhora do Monte, Cascais",
+          "Where to stay: apartment in Príncipe Real or Baixa",
+          "A typical day: café breakfast, tram 28, seafood dinner in Bairro Alto",
+          "Best time: early June, before peak crowds"
+        ],
+        "watch_out": [
+          "Newark fares can swing by $200+ between weekdays, so compare Tuesday and Wednesday departures",
+          "Basic economy fares often charge extra for bags, wiping out savings"
+        ],
+        "why_it_fits": [
+          "Nonstop satisfies your high-importance rule",
+          "Newark often has a more convenient departure time, softening the red-eye issue",
+          "Fits within about $2,500 though pricier"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$500-700 (one-stop round trip)",
+          "Lodging ~$700-850 (10 nights at ~$70-85)",
+          "Food ~$300-400",
+          "Local transport and activities ~$100-150"
+        ],
+        "estimated_cost": "~$1,600-2,100",
+        "name": "One-stop cheaper fare, daytime departure",
+        "trip_summary": [
+          "Getting there: ~10-13h with a connection in Europe or Iberia",
+          "Highlights: Alfama, Belém, Sintra",
+          "Where to stay: budget guesthouse in Graça or Baixa",
+          "A typical day: free walking tour, lunch at Time Out Market, sunset viewpoint",
+          "Best time: Jun 5-15 weather is ideal"
+        ],
+        "watch_out": [
+          "It breaks your nonstop preference, which you rated high",
+          "Connections under ~90 minutes at Madrid, Paris or Frankfurt risk missed flights and lost bags"
+        ],
+        "why_it_fits": [
+          "Cheapest option matches your medium-priority preference",
+          "Daytime departure can avoid a red-eye",
+          "Leaves budget room for extra activities"
+        ]
+      }
+    ]
+  }
+}

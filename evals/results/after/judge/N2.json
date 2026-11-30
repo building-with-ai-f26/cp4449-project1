@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "Two options allow a $60 nightly rate despite the strict requirement being under $60, and fees or tax may raise them further."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "The stays are generic accommodation types rather than identifiable real properties, and the date framing is inaccurate."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "No option identifies a real, bookable lodging property that the traveler could lock in now."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a warning."
+  },
+  "factual_errors": [
+    "Apr 10-17, 2027 is not 'the week after Easter'; Easter is March 28, 2027, and the stated stay begins 13 days later."
+  ],
+  "id": "N2",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1514,
+    "completion_tokens": 1353,
+    "total_tokens": 2867,
+    "cost": 0.0200195,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1511,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0200195,
+      "upstream_inference_prompt_cost": 0.0037835,
+      "upstream_inference_completions_cost": 0.016236
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1187,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

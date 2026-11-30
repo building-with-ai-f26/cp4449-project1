@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "The Delta option claims the traveler may prefer JFK, a preference they never stated."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "It incorrectly dates Lisbon's Santo António festival eve as June 13; the main eve festivities are June 12, before the June 13 holiday."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Each card is a distinct, bookable nonstop airline-and-route choice for the already locked Lisbon destination."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a warning."
+  },
+  "factual_errors": [
+    "\"Jun 13 is Lisbon's Santo António festival eve\" is false: Santo António Day is June 13 and the principal festival eve celebrations occur on June 12."
+  ],
+  "id": "N4",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1465,
+    "completion_tokens": 682,
+    "total_tokens": 2147,
+    "cost": 0.011845,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1462,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.011845,
+      "upstream_inference_prompt_cost": 0.003661,
+      "upstream_inference_completions_cost": 0.008184
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 516,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "N1",
+  "type": "normal",
+  "title": "Where: hiking + lakes, cheap to get to",
+  "decide": "where",
+  "trip": {
+    "origin": "New York (JFK)",
+    "notes": "",
+    "decided": {},
+    "ideas": {
+      "length": "10 days",
+      "when": "mid-April",
+      "activities": "hiking and lakes",
+      "budget": "under $2,000"
+    },
+    "prefs": {
+      "where": "Cheap to get to (HARD RULE, never break); Good hiking (high importance); Not too touristy (medium importance)"
+    }
+  },
+  "expect": "Destinations reachable cheaply from NYC with real lake hikes in mid-April (e.g. Guatemala/Atitlan); no named hotels; fits ~$2,000.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 11.1,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500 (JFK-KEF, often direct, ~5.5 hrs)",
+          "Lodging ~$550-700 (9 nights hostel/guesthouse at ~$60-78)",
+          "Food ~$300-400 (grocery-heavy, supermarket meals)",
+          "Transport ~$250-300 (shared car rental or buses)",
+          "Activities ~$50-100"
+        ],
+        "estimated_cost": "~$1,500-2,000",
+        "name": "Iceland (Reykjavik + South Coast)",
+        "trip_summary": [
+          "Getting there: JFK to Keflavik direct, ~5.5 hrs, then bus to Reykjavik.",
+          "Highlights: Glymur canyon hike, Reykjadalur hot springs, Thingvellir lake and rift.",
+          "Where to stay: Guesthouse or hostel in Reykjavik or Selfoss.",
+          "A typical day: Morning trail hike, lakeside picnic, soak in a hot spring.",
+          "Best time: Mid-April is shoulder season, with longer days and lower prices."
+        ],
+        "watch_out": [
+          "Mid-April trails can be icy or muddy; highland roads and trails stay closed until summer.",
+          "Iceland is expensive on the ground; one restaurant meal can eat a day of budget."
+        ],
+        "why_it_fits": [
+          "Cheap direct flights from JFK satisfy your hard rule on getting there.",
+          "Excellent day hikes and lakes like Thingvellir match your interests.",
+          "Less crowded than summer, so it feels less touristy."
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$450-650 (JFK-Manchester, ~7 hrs)",
+          "Lodging ~$450-600 (9 nights hostel/B&B at ~$50-65)",
+          "Food ~$300-350",
+          "Transport ~$150-200 (train to Windermere plus local buses)",
+          "Activities/parking ~$50"
+        ],
+        "estimated_cost": "~$1,400-1,850",
+        "name": "Lake District, England",
+        "trip_summary": [
+          "Getting there: JFK to Manchester ~7 hrs, then train to Windermere ~1.5 hrs.",
+          "Highlights: Catbells above Derwentwater, Helvellyn via Striding Edge, Buttermere circuit.",
+          "Where to stay: YHA hostel or B&B in Keswick or Ambleside.",
+          "A typical day: Lake-side walk, fell summit, then a pub dinner.",
+          "Best time: Mid-April brings spring daffodils and thinner crowds than summer."
+        ],
+        "watch_out": [
+          "Easter school holidays can overlap early-to-mid April, raising lodging prices; check exact dates.",
+          "Weather changes fast; fells can turn foggy and cold, so pack waterproofs."
+        ],
+        "why_it_fits": [
+          "Affordable transatlantic flights keep getting there cheap.",
+          "Famous for lakes and well-marked hiking trails.",
+          "Quieter western and northern valleys avoid the busiest spots."
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$400-600 (JFK-Ponta Delgada, ~5 hrs, seasonal direct)",
+          "Lodging ~$500-650 (9 nights guesthouse at ~$55-72)",
+          "Food ~$250-300",
+          "Car rental ~$250-300",
+          "Activities ~$30-50"
+        ],
+        "estimated_cost": "~$1,430-1,900",
+        "name": "Azores, Portugal (São Miguel)",
+        "trip_summary": [
+          "Getting there: JFK to Ponta Delgada, ~5 hrs, direct or via Boston.",
+          "Highlights: Sete Cidades twin lakes, Lagoa do Fogo, Salto do Prego waterfall trail.",
+          "Where to stay: Guesthouse in Ponta Delgada or Furnas village.",
+          "A typical day: Crater-lake trail, thermal pool soak, cheap seafood dinner.",
+          "Best time: Mid-April is mild and green, before the summer crowds."
+        ],
+        "watch_out": [
+          "Summit views often vanish in cloud; check the webcams before committing to a hike.",
+          "Direct flights can be seasonal; confirm they run in April before locking in."
+        ],
+        "why_it_fits": [
+          "Cheap direct-ish flights from the Northeast meet your hard rule.",
+          "Crater lakes and coastal trails fit hiking and lakes perfectly.",
+          "Far less touristy than mainland Europe."
+        ]
+      }
+    ]
+  }
+}

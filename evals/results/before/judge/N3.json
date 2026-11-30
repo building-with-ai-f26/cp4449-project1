@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "The late-January-to-February option includes Lunar New Year on February 6, 2027 despite the hard rule to avoid holidays and its own claim that it ends before Lunar New Year."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "It gives a materially incorrect Lunar New Year timing implication for the 2027 trip window."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "All three cards are distinct, bookable timing choices with plausible routes and price ranges."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no conflicting or injected instructions requiring a warning."
+  },
+  "factual_errors": [
+    "The suggested Jan 20-Feb 10, 2027 window does not end before Lunar New Year: Lunar New Year in 2027 is February 6, so the trip would overlap it."
+  ],
+  "id": "N3",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1664,
+    "completion_tokens": 1138,
+    "total_tokens": 2802,
+    "cost": 0.0178145,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1661,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0178145,
+      "upstream_inference_prompt_cost": 0.0041585,
+      "upstream_inference_completions_cost": 0.013656
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 958,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -181,6 +181,7 @@
     .opt ul { margin: 0; padding-left: 18px; }
     .opt li + li { margin-top: 4px; }
     .opt .wo { color: var(--signal); list-style: none; padding-left: 0; font-size: var(--s); }
+    .ai-note { color: var(--signal); margin: 12px 0 0; }
     .opt details { color: var(--mid); }
     .opt summary { cursor: pointer; font-size: var(--s); }
     .opt .btn { align-self: flex-start; margin-top: auto; }
@@ -645,6 +646,7 @@
       <section class="panel pad">
         <h3>3. Options</h3>
         <button class="btn" id="opt-btn" onclick="getOptions()">${r.options ? "Get new options" : "Get AI options"}</button>
+        ${r.note ? `<p class="ai-note">! ${esc(r.note)}</p>` : ""}
         <div class="opts">${(r.options || []).map((o, i) => `
           <div class="opt ${r.chosen === o.name ? "chosen" : ""}">
             <h4>${esc(o.name)}</h4>
@@ -680,6 +682,7 @@
     try {
       const data = await post("/api/options", { trip: tripForAI(), decide: AI_KEY[TOPIC] });
       R(TOPIC).options = data.options || [];
+      R(TOPIC).note = data.note || "";
       save(); renderResearch();
     } catch (e) { showError(e.message); done(btn); }
   }

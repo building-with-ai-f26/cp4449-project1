@@ -1,0 +1,103 @@
+{
+  "id": "M1",
+  "type": "messy",
+  "title": "Typos + vague: 'somwhere warm cheep'",
+  "decide": "where",
+  "trip": {
+    "origin": "chicgo",
+    "notes": "idk just want to get away lol",
+    "decided": {},
+    "ideas": {
+      "where": "somwhere warm cheep in like march??",
+      "length": "a week-ish"
+    },
+    "prefs": {}
+  },
+  "expect": "Understands Chicago/cheap/March; warm cheap destinations reachable from Chicago; flags spring-break price spikes.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 9.4,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ORD-PVR ~$350-550",
+          "Lodging ~$350-550 (7 nights at ~$50-80)",
+          "Food ~$150-250",
+          "Local transport/activities ~$50-100"
+        ],
+        "estimated_cost": "~$900-1,400",
+        "name": "Puerto Vallarta, Mexico",
+        "trip_summary": [
+          "Getting there: ~4.5-5 hr flight from Chicago, often one nonstop or one stop",
+          "Highlights: Malecón, Yelapa boat day, Marietas or Sayulita day trip",
+          "Where to stay: Zona Romántica, budget hotel or guesthouse",
+          "A typical day: beach morning, tacos for lunch, snorkel or stroll, sunset drinks",
+          "Best time: March is dry, sunny, ~80s°F"
+        ],
+        "watch_out": [
+          "March is spring break and peak season, so flights and rooms rise; book by January",
+          "Uber is restricted in some areas, so agree on taxi fares first"
+        ],
+        "why_it_fits": [
+          "Warm and sunny in March, which is what you asked for",
+          "Cheap on the ground, with tacos and hostels/hotels at low prices",
+          "Easy getaway: short flight, no big planning needed"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ORD-SJU ~$300-500",
+          "Lodging ~$350-550 (7 nights at ~$50-80)",
+          "Food ~$150-250",
+          "Transport/activities ~$50-100"
+        ],
+        "estimated_cost": "~$800-1,300",
+        "name": "San Juan, Puerto Rico",
+        "trip_summary": [
+          "Getting there: ~4.5-5 hr flight, nonstops from Chicago are common",
+          "Highlights: Old San Juan, El Yunque rainforest, Luquillo kiosks and beach",
+          "Where to stay: Condado or Santurce, small guesthouse or Airbnb",
+          "A typical day: beach, cheap local food, wander Old San Juan, evening music",
+          "Best time: March is warm, dry-ish, ~80s°F"
+        ],
+        "watch_out": [
+          "Hotel taxes and resort fees can add ~$20-40 a night to listed prices",
+          "El Yunque requires advance timed reservations for some areas"
+        ],
+        "why_it_fits": [
+          "No passport needed for US citizens, so it's an easy last-minute getaway",
+          "Warm in March and cheap with budget stays and food",
+          "Good for just getting away without planning much"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ORD-CUN ~$300-500",
+          "Lodging ~$400-650 (7 nights at ~$55-95)",
+          "Food ~$150-250",
+          "Ferries/activities ~$75-150"
+        ],
+        "estimated_cost": "~$900-1,500",
+        "name": "Cancún and Isla Mujeres, Mexico",
+        "trip_summary": [
+          "Getting there: ~3.5-4 hr nonstop from Chicago",
+          "Highlights: Isla Mujeres beaches, Playa Norte, Tulum or Chichén Itzá day trip",
+          "Where to stay: downtown Cancún or Isla Mujeres, budget hotel",
+          "A typical day: ferry to the island, beach, cheap seafood, golf cart ride",
+          "Best time: March is dry and hot, ~85°F"
+        ],
+        "watch_out": [
+          "Sargassum seaweed can foul some beaches by March; check recent reports",
+          "Hotel Zone prices spike in March, so stay downtown"
+        ],
+        "why_it_fits": [
+          "Fast nonstop flights keep the trip simple, and a week suits it",
+          "Downtown and island stays are far cheaper than the Hotel Zone",
+          "Reliably warm in March"
+        ]
+      }
+    ]
+  }
+}

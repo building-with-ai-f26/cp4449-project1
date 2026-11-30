@@ -1,0 +1,108 @@
+{
+  "id": "N5",
+  "type": "normal",
+  "title": "Activities: Mexico City, food + culture",
+  "decide": "activities",
+  "trip": {
+    "origin": "Chicago",
+    "notes": "",
+    "decided": {
+      "where": "Mexico City",
+      "length": "5 days",
+      "when": "Feb 12-17"
+    },
+    "ideas": {
+      "budget": "mid-range"
+    },
+    "prefs": {
+      "activities": "Food (high importance); Culture & history (high importance); Rest days (medium importance)"
+    }
+  },
+  "expect": "Specific neighborhoods, markets, museums (Coyoacan, Anthropology Museum, Roma/Condesa), a rest-paced option; closure days (Mondays) or altitude as watch-outs.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 9.6,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500 round trip from Chicago",
+          "Lodging ~$450-600 (5 nights at ~$90-120)",
+          "Food ~$250-350 (market meals, a couple of tasting-menu dinners)",
+          "Local transport & entry fees ~$60-100"
+        ],
+        "estimated_cost": "~$1,000-1,400",
+        "name": "Food-first with culture woven in",
+        "trip_summary": [
+          "Getting there: Chicago to MEX nonstop, ~4 hrs",
+          "Highlights: Mercado de Coyoacán, Frida Kahlo Museum, taco crawl in Roma",
+          "Where to stay: Roma Norte or Condesa, boutique hotel",
+          "A typical day: market breakfast, museum, long lunch, evening taco crawl",
+          "Best time: Feb 12-17 is dry season with mild days"
+        ],
+        "watch_out": [
+          "Frida Kahlo Museum sells timed tickets that sell out days ahead",
+          "Feb 14 Valentine's Day makes top restaurants book out; reserve early"
+        ],
+        "why_it_fits": [
+          "Puts food first, your top priority, at every meal",
+          "Museums and neighborhoods cover your culture interest",
+          "A slow afternoon each day gives you rest time"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500 round trip",
+          "Lodging ~$450-600 (5 nights at ~$90-120)",
+          "Food ~$180-250",
+          "Tours, entry fees & transport ~$120-200"
+        ],
+        "estimated_cost": "~$1,000-1,400",
+        "name": "Culture-heavy with food stops",
+        "trip_summary": [
+          "Getting there: nonstop Chicago to MEX, ~4 hrs",
+          "Highlights: Teotihuacan pyramids, Templo Mayor, National Anthropology Museum",
+          "Where to stay: Centro Histórico, mid-range hotel",
+          "A typical day: morning site visit, traditional lunch, afternoon museum, early night",
+          "Best time: Teotihuacan is best early in the morning in Feb"
+        ],
+        "watch_out": [
+          "Most major museums close Mondays; plan sites around that",
+          "Teotihuacan sits at altitude with little shade, so sun is strong"
+        ],
+        "why_it_fits": [
+          "Deep history matches your high culture priority",
+          "Regional lunches (fondas, pozole) keep food central",
+          "Early finishes leave evenings free to rest"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500 round trip",
+          "Lodging ~$450-650 (5 nights at ~$90-130)",
+          "Food ~$220-300",
+          "Activities & transport ~$100-150"
+        ],
+        "estimated_cost": "~$1,000-1,500",
+        "name": "Balanced food, culture and rest",
+        "trip_summary": [
+          "Getting there: nonstop Chicago to MEX, ~4 hrs",
+          "Highlights: Xochimilco boat ride, Chapultepec Castle, Mercado Roma",
+          "Where to stay: Condesa, near Parque México",
+          "A typical day: late breakfast, one main sight, spa or park break, dinner",
+          "Best time: Feb 15-16 for a slower rest day after sightseeing"
+        ],
+        "watch_out": [
+          "Altitude (~7,350 ft) can cause fatigue; pace the first day",
+          "Xochimilco boat prices are inflated on weekends; agree on the rate first"
+        ],
+        "why_it_fits": [
+          "Gives rest days real room, your medium priority",
+          "One sight a day leaves time for food discovery",
+          "Walkable areas keep culture and meals close together"
+        ]
+      }
+    ]
+  }
+}

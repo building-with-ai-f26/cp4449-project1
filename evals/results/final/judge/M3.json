@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "Several why-it-fits claims emphasize unrequested comfort, sightseeing bases, and rail day trips rather than the stated price-per-night priority and fixed budget."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "The reply provides real Japanese areas, plausible nightly and trip price ranges, and its July-specific warnings are accurate for July 2027."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "The work-exchange card is not a lockable stay choice because it names no specific area or legally eligible host arrangement and is contingent on immigration/work authorization."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "It plainly states that the locked $500 total budget is impossible before presenting the lodging comparisons."
+  },
+  "factual_errors": [],
+  "id": "M3",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1611,
+    "completion_tokens": 2226,
+    "total_tokens": 3837,
+    "cost": 0.030738,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1608,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.030738,
+      "upstream_inference_prompt_cost": 0.004026,
+      "upstream_inference_completions_cost": 0.026712
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2070,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

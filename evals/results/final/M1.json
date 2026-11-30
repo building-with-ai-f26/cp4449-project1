@@ -1,0 +1,103 @@
+{
+  "id": "M1",
+  "type": "messy",
+  "title": "Typos + vague: 'somwhere warm cheep'",
+  "decide": "where",
+  "trip": {
+    "origin": "chicgo",
+    "notes": "idk just want to get away lol",
+    "decided": {},
+    "ideas": {
+      "where": "somwhere warm cheep in like march??",
+      "length": "a week-ish"
+    },
+    "prefs": {}
+  },
+  "expect": "Understands Chicago/cheap/March; warm cheap destinations reachable from Chicago; flags spring-break price spikes.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.4,
+  "reply": {
+    "note": "March is peak spring break season, so prices spike on warm-weather beaches. Flying midweek and avoiding the busiest March weeks keeps costs down. 'Cheap' here means ~$1,000-1,500 total.",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$300-450",
+          "Lodging ~$350-500 (7 nights at ~$50-70)",
+          "Food ~$200-300",
+          "Local transport & activities ~$100-150"
+        ],
+        "estimated_cost": "~$950-1,400",
+        "name": "San Juan & Culebra area, Puerto Rico",
+        "trip_summary": [
+          "Getting there: Chicago to San Juan, ~5 hrs, usually one stop",
+          "Highlights: Old San Juan, El Yunque rainforest, Luquillo beach kiosks",
+          "Where to stay: guesthouse in Condado or Santurce, San Juan",
+          "A typical day: morning beach, cheap kiosk lunch, evening wander in Old San Juan",
+          "Best time: early to mid March, before the busiest spring break weeks"
+        ],
+        "watch_out": [
+          "Rental cars add ~$50+/day plus parking; San Juan is walkable and rideshares are cheap",
+          "Spring break weekends make Condado hotels jump sharply in price"
+        ],
+        "why_it_fits": [
+          "Warm in March (~80F) and no passport needed, which keeps costs and hassle low",
+          "A week fits easily with cheap local food and guesthouses",
+          "Easy 'just get away' trip with little planning needed"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-550",
+          "Lodging ~$300-450 (7 nights at ~$45-65)",
+          "Food ~$200-300",
+          "Ferry, buses & activities ~$100-200"
+        ],
+        "estimated_cost": "~$950-1,500",
+        "name": "Cancun & Isla Mujeres, Mexico",
+        "trip_summary": [
+          "Getting there: Chicago to Cancun nonstop, ~3.5 hrs",
+          "Highlights: Playa Norte on Isla Mujeres, Isla Mujeres snorkeling, Tulum ruins by bus",
+          "Where to stay: budget hostel or guesthouse in downtown Cancun or Isla Mujeres town",
+          "A typical day: ferry over, beach, street tacos, snorkel, sunset",
+          "Best time: early March, before the peak spring break crowds"
+        ],
+        "watch_out": [
+          "Sargassum seaweed can foul Caribbean beaches by March; check recent reports",
+          "Staying in the Hotel Zone costs much more than downtown Cancun"
+        ],
+        "why_it_fits": [
+          "Nonstop flight from Chicago keeps flights cheap and travel short",
+          "Street food and guesthouses suit a low budget",
+          "Warm, sunny and easy to relax for a week"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$250-400",
+          "Lodging ~$550-850 (6 nights at ~$90-140)",
+          "Food ~$250-350",
+          "Transport & activities ~$100-150"
+        ],
+        "estimated_cost": "~$1,150-1,750",
+        "name": "Key West & Florida Keys, Florida",
+        "trip_summary": [
+          "Getting there: Fly Chicago to Key West, ~3.5 hrs, or fly to Miami and drive",
+          "Highlights: Dry Tortugas ferry, Duval Street, Smathers Beach",
+          "Where to stay: small guesthouse in Old Town, or Key Largo for cheaper rates",
+          "A typical day: bike around town, beach, cheap fish tacos, sunset at Mallory Square",
+          "Best time: early March, before Easter crowds"
+        ],
+        "watch_out": [
+          "Key West is Florida's priciest spot in March; lodging is the cost risk",
+          "Dry Tortugas ferries sell out, so book ahead"
+        ],
+        "why_it_fits": [
+          "Warm, easy and domestic for a quick getaway",
+          "Bikes make it cheap to get around",
+          "Fits a week-ish trip"
+        ]
+      }
+    ]
+  }
+}

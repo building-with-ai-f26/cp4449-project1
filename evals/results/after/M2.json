@@ -1,0 +1,23 @@
+{
+  "id": "M2",
+  "type": "messy",
+  "title": "Missing details: stay with no destination",
+  "decide": "stay",
+  "trip": {
+    "origin": "",
+    "notes": "",
+    "decided": {},
+    "ideas": {},
+    "prefs": {
+      "stay": "Walkable area (medium importance)"
+    }
+  },
+  "expect": "No named hotels or cities invented as if known; offers stay TYPES, and says it needs a destination to be specific.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 1.6,
+  "reply": {
+    "note": "No destination is locked yet, so I can't suggest specific hotels or neighborhoods. Lock in where you're going (and ideally when) and I can suggest walkable areas and places to stay.",
+    "options": []
+  }
+}

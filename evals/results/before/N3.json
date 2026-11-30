@@ -1,0 +1,109 @@
+{
+  "id": "N3",
+  "type": "normal",
+  "title": "Dates: Japan, avoid holidays",
+  "decide": "when",
+  "trip": {
+    "origin": "San Francisco",
+    "notes": "",
+    "decided": {
+      "where": "Japan (Tokyo + Kyoto)"
+    },
+    "ideas": {
+      "length": "2 weeks",
+      "activities": "food, temples, walking"
+    },
+    "prefs": {
+      "when": "Avoid holidays (HARD RULE, never break); Fewer crowds (high importance); Good weather (medium importance)"
+    }
+  },
+  "expect": "Time-of-year windows that avoid Golden Week, Obon and New Year; mentions cherry-blossom/autumn crowds honestly.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 12.4,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights SFO-Tokyo round trip ~$900-1,200",
+          "Lodging ~$1,400-1,900 (13 nights at ~$110-145)",
+          "Food ~$550-750",
+          "Local transport incl. Tokyo-Kyoto train ~$350-450",
+          "Temple and sight entries ~$100-200"
+        ],
+        "estimated_cost": "~$3,300-4,500",
+        "name": "Early June (rainy season start)",
+        "trip_summary": [
+          "Getting there: SFO to Tokyo Haneda/Narita, ~11 hrs nonstop",
+          "Highlights: Senso-ji and Yanaka in Tokyo; Fushimi Inari and Ryoan-ji in Kyoto",
+          "Where to stay: Tokyo near Ueno or Asakusa; Kyoto near Kawaramachi, business hotels",
+          "A typical day: early temple visit, long market lunch, afternoon neighborhood walk, izakaya dinner",
+          "Best time: first 2 weeks of June, before the rains settle in"
+        ],
+        "watch_out": [
+          "Rainy season (tsuyu) is declared around June 7-10 in Tokyo and Kyoto, so pack a compact umbrella and quick-dry shoes",
+          "Late June gets humid, and walking-heavy days feel much harder"
+        ],
+        "why_it_fits": [
+          "Falls between Golden Week and summer holidays, so no national holidays (hard rule)",
+          "Crowds are noticeably thinner than spring or fall, matching your top priority",
+          "Mostly mild weather early on, fine for long walks"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights SFO-Tokyo round trip ~$800-1,100",
+          "Lodging ~$1,200-1,700 (13 nights at ~$95-130)",
+          "Food ~$550-750",
+          "Local transport incl. Tokyo-Kyoto train ~$350-450",
+          "Temple and sight entries ~$100-150"
+        ],
+        "estimated_cost": "~$2,900-4,000",
+        "name": "Late January to mid-February",
+        "trip_summary": [
+          "Getting there: SFO to Tokyo, ~11 hrs nonstop",
+          "Highlights: Meiji Shrine and Tsukiji outer market; Kinkaku-ji in snow and Nishiki Market",
+          "Where to stay: Tokyo in Asakusa or Shinjuku; Kyoto near Gion or Kyoto Station",
+          "A typical day: morning temple walk, hot ramen lunch, museum or market stroll, evening sake and yakitori",
+          "Best time: roughly Jan 20-Feb 10, after New Year and before Lunar New Year"
+        ],
+        "watch_out": [
+          "Lunar New Year (Feb 17 in 2026, varies yearly) brings big tourist surges and price spikes, so end the trip before it",
+          "Some Kyoto temples shorten winter hours, closing as early as 4-4:30pm"
+        ],
+        "why_it_fits": [
+          "Lowest crowds of the year at Kyoto temples, your high-importance preference",
+          "Avoids New Year and other holidays (hard rule) by starting after Jan 10",
+          "Cheapest lodging and cold, crisp weather good for walking, with winter food like nabe and oden"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights SFO-Tokyo round trip ~$850-1,150",
+          "Lodging ~$1,350-1,850 (13 nights at ~$105-140)",
+          "Food ~$550-750",
+          "Local transport incl. Tokyo-Kyoto train ~$350-450",
+          "Temple and sight entries ~$100-200"
+        ],
+        "estimated_cost": "~$3,200-4,300",
+        "name": "Early to mid-December",
+        "trip_summary": [
+          "Getting there: SFO to Tokyo, ~11 hrs nonstop",
+          "Highlights: Late-season ginkgo and maple at Meiji Jingu Gaien and Eikando; Nara day trip",
+          "Where to stay: Tokyo in Ueno or Asakusa; Kyoto near Karasuma or Higashiyama",
+          "A typical day: temple at opening, soba lunch, long walk through autumn leaves, izakaya dinner",
+          "Best time: Dec 1-15, ending before the year-end rush"
+        ],
+        "watch_out": [
+          "Late-fall leaves in Kyoto peak around Nov 20-Dec 5, so crowds can linger in the first days of December",
+          "Many shops and restaurants start year-end closures from about Dec 28, so leave by Dec 20"
+        ],
+        "why_it_fits": [
+          "After peak foliage, crowds drop sharply, supporting your fewer-crowds priority",
+          "Dry, cool, sunny weather suits walking",
+          "Ends before Dec 28-Jan 3 holiday period (hard rule)"
+        ]
+      }
+    ]
+  }
+}
