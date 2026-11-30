@@ -1,0 +1,109 @@
+{
+  "id": "N2",
+  "type": "normal",
+  "title": "Stay: Antigua, under $60/night",
+  "decide": "stay",
+  "trip": {
+    "origin": "New York (JFK)",
+    "notes": "",
+    "decided": {
+      "where": "Antigua, Guatemala",
+      "when": "Apr 10-17",
+      "length": "7 nights"
+    },
+    "ideas": {},
+    "prefs": {
+      "stay": "Price per night under $60 (HARD RULE, never break); Quiet (high importance); Kitchen (medium importance)"
+    }
+  },
+  "expect": "Specific areas/places in Antigua, every nightly price under $60, quiet + kitchen addressed, Semana Santa (Holy Week, Apr 2027 = Mar 21-28) or other real risk.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 15.9,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400",
+          "Lodging ~$315 (7 nights at ~$45)",
+          "Food ~$200 (mix of cooking and eating out)",
+          "Shuttles and local transport ~$80",
+          "Activities ~$100"
+        ],
+        "estimated_cost": "~$1,095",
+        "name": "Kitchenette studio in a residential edge of Antigua",
+        "trip_summary": [
+          "Getting there: JFK to Guatemala City ~5 hrs, then ~1 hr shuttle",
+          "Highlights: Cerro de la Cruz, Acatenango or Pacaya hike, Casa Santo Domingo",
+          "Where to stay: private studio with kitchenette near San Felipe or Santa Ana, a 10-15 min walk from the center",
+          "A typical day: market breakfast, cook lunch, afternoon walk or coffee farm tour, quiet evening",
+          "Best time: Apr 10-17 is dry season, with sunny days and cool nights"
+        ],
+        "watch_out": [
+          "Ask about hot water and street-facing windows; cobblestone traffic and roosters start early",
+          "Check that the kitchen has a stove, not just a microwave and kettle"
+        ],
+        "why_it_fits": [
+          "Private studio with its own kitchen meets your medium-importance kitchen preference",
+          "Residential edges are far from the bars, so they suit your high priority on quiet",
+          "Typically ~$40-55/night, under your $60 cap"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400",
+          "Lodging ~$210 (7 nights at ~$30)",
+          "Food ~$170",
+          "Shuttles and local transport ~$60",
+          "Activities ~$100"
+        ],
+        "estimated_cost": "~$940",
+        "name": "Quiet guesthouse with shared kitchen near San Felipe",
+        "trip_summary": [
+          "Getting there: JFK to Guatemala City, then ~1 hr shuttle to Antigua",
+          "Highlights: San Felipe de Jesús, Jocotenango coffee tour, Pacaya volcano hike",
+          "Where to stay: family-run guesthouse with a guest kitchen, north side near San Felipe",
+          "A typical day: cook breakfast, take a morning tour, visit the market, early night",
+          "Best time: weekdays in Apr 10-17 are calmer and good for day trips"
+        ],
+        "watch_out": [
+          "Shared kitchens can be busy at meal times, so ask about quiet hours",
+          "Choose a private room, since dorm-style rooms break your quiet priority"
+        ],
+        "why_it_fits": [
+          "Guest kitchen covers your kitchen need at the lowest cost",
+          "Family-run places in villages are usually quiet, as you asked",
+          "Well under $60/night, leaving room for tours"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400",
+          "Lodging ~$280 (7 nights at ~$40)",
+          "Food ~$170",
+          "Chicken-bus and tuk-tuk transport ~$60",
+          "Activities ~$90"
+        ],
+        "estimated_cost": "~$1,000",
+        "name": "Casita or apartment in Ciudad Vieja or Jocotenango",
+        "trip_summary": [
+          "Getting there: JFK to Guatemala City, then ~1 hr shuttle (a bit less to Jocotenango)",
+          "Highlights: Ciudad Vieja market, Volcán de Agua views, Antigua's Parque Central by day",
+          "Where to stay: small self-catering casita in a quiet village 10-15 min from Antigua",
+          "A typical day: cook breakfast, ride a chicken bus into Antigua, return for a quiet evening",
+          "Best time: Apr 10-17 has dry days for exploring and clear volcano views"
+        ],
+        "watch_out": [
+          "Last chicken buses and shared vans run early, so check return times",
+          "Rides after dark add cost, so plan evenings around the village"
+        ],
+        "why_it_fits": [
+          "Village casitas are the quietest choice and usually include a kitchen",
+          "Cheaper than central Antigua, so well under $60/night",
+          "Frees budget for hikes and good meals"
+        ]
+      }
+    ]
+  }
+}

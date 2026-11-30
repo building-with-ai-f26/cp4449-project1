@@ -1,0 +1,111 @@
+{
+  "id": "N5",
+  "type": "normal",
+  "title": "Activities: Mexico City, food + culture",
+  "decide": "activities",
+  "trip": {
+    "origin": "Chicago",
+    "notes": "",
+    "decided": {
+      "where": "Mexico City",
+      "length": "5 days",
+      "when": "Feb 12-17"
+    },
+    "ideas": {
+      "budget": "mid-range"
+    },
+    "prefs": {
+      "activities": "Food (high importance); Culture & history (high importance); Rest days (medium importance)"
+    }
+  },
+  "expect": "Specific neighborhoods, markets, museums (Coyoacan, Anthropology Museum, Roma/Condesa), a rest-paced option; closure days (Mondays) or altitude as watch-outs.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.6,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500",
+          "Lodging ~$450-650 (5 nights at ~$90-130)",
+          "Food & tastings ~$350-500",
+          "Local transport ~$60-100",
+          "Cooking class/tours ~$100-150"
+        ],
+        "estimated_cost": "~$1,310-1,900",
+        "name": "Food-first: markets, taquerias & tasting tours",
+        "trip_summary": [
+          "Getting there: Chicago to CDMX nonstop, ~4 hrs",
+          "Highlights: Mercado de Medellín, Mercado Roma, Contramar, taco crawl in Condesa",
+          "Where to stay: boutique hotel in Roma Norte or Condesa",
+          "A typical day: market breakfast, cooking class, long lunch, evening taco crawl",
+          "Best time: Feb 12-17 is dry season with mild days"
+        ],
+        "watch_out": [
+          "Top restaurants like Pujol or Contramar often need reservations weeks ahead",
+          "Street-food stomach upsets are common; start with busy, high-turnover stalls"
+        ],
+        "why_it_fits": [
+          "Puts food, your top priority, at the center of every day",
+          "Includes a few cultural stops between meals",
+          "Leisurely lunches and a slow Condesa pace give you rest"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500",
+          "Lodging ~$450-650 (5 nights at ~$90-130)",
+          "Food ~$250-350",
+          "Museums, tickets & guides ~$120-200",
+          "Transport incl. Teotihuacán ~$80-120"
+        ],
+        "estimated_cost": "~$1,250-1,820",
+        "name": "Culture & history deep dive with great eats",
+        "trip_summary": [
+          "Getting there: Chicago to CDMX nonstop, ~4 hrs",
+          "Highlights: Museo Nacional de Antropología, Templo Mayor, Teotihuacán, Frida Kahlo Museum",
+          "Where to stay: mid-range hotel in Centro Histórico or Roma Norte",
+          "A typical day: morning museum, traditional lunch, afternoon historic center walk, mezcal evening",
+          "Best time: Weekdays Feb 12-17 for smaller crowds at sites"
+        ],
+        "watch_out": [
+          "Many museums close Mondays; Feb 15, 2027 is a Monday, so plan around it",
+          "Frida Kahlo Museum tickets sell out; buy timed entry online ahead"
+        ],
+        "why_it_fits": [
+          "Covers culture and history, your other high priority",
+          "Meals at historic fondas and markets keep food strong",
+          "Evenings stay free for lighter rest"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500",
+          "Lodging ~$400-600 (5 nights at ~$80-120)",
+          "Food ~$300-400",
+          "Sights & tours ~$90-150",
+          "Transport & spa/park time ~$60-100"
+        ],
+        "estimated_cost": "~$1,200-1,750",
+        "name": "Balanced mix with a true rest day",
+        "trip_summary": [
+          "Getting there: Chicago to CDMX nonstop, ~4 hrs",
+          "Highlights: Coyoacán, Chapultepec Park, Xochimilco, a Centro walking tour",
+          "Where to stay: Condesa near Parque México, boutique hotel",
+          "A typical day: late breakfast, one major sight, long lunch, park or spa downtime",
+          "Best time: Feb 12-17 offers sunny, comfortable afternoons"
+        ],
+        "watch_out": [
+          "Altitude of ~7,350 ft can cause fatigue; keep day one light and drink water",
+          "Xochimilco boat prices are often inflated; agree on the rate before boarding"
+        ],
+        "why_it_fits": [
+          "Gives one full rest day, matching your medium rest priority",
+          "Splits time between food and history, both high importance",
+          "Fewer paid sights keep it comfortably mid-range"
+        ]
+      }
+    ]
+  }
+}

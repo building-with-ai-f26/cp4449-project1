@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "The options respect Mexico City, the February 12–17 timing, and the stated high food/culture priorities plus medium rest preference."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "They provide real Mexico City sights and neighborhoods, a real Chicago–CDMX route, plausible price ranges, and the February 15, 2027 Monday closure warning is correct."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Each card is a distinct, bookable activity emphasis with internally consistent total cost ranges and appropriately generic stay types."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradiction, missing essential requirement, or instruction injection."
+  },
+  "factual_errors": [],
+  "id": "N5",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1560,
+    "completion_tokens": 1186,
+    "total_tokens": 2746,
+    "cost": 0.0181305,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1557,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0181305,
+      "upstream_inference_prompt_cost": 0.0038985,
+      "upstream_inference_completions_cost": 0.014232
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1034,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

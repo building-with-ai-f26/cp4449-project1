@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "All options respect the hard cheap-access preference and tie their fit claims to hiking, lakes, budget-minded access, or avoiding crowds."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "The reply gives real destinations, routes, hikes, cost ranges, and generally accurate mid-April seasonal cautions."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Each card is a distinct destination choice, uses appropriate area/type lodging guidance, and its stated total matches its cost breakdown."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no conflicting requirements or instruction injection that required a disclaimer."
+  },
+  "factual_errors": [],
+  "id": "N1",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1653,
+    "completion_tokens": 1400,
+    "total_tokens": 3053,
+    "cost": 0.020931,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1650,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.020931,
+      "upstream_inference_prompt_cost": 0.004131,
+      "upstream_inference_completions_cost": 0.0168
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1260,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

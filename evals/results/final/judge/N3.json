@@ -1,0 +1,48 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "Two proposed windows include Japan’s National Foundation Day or Culture Day despite the hard rule to avoid holidays."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "The claim that Culture Day on November 3 starts a holiday weekend is false in 2027, when it falls on a Wednesday."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "The cards are distinct seasonal timing choices with coherent real trip components and cost totals that match their breakdowns."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a warning."
+  },
+  "factual_errors": [
+    "The late-January-to-mid-February option spans National Foundation Day on Thursday, February 11, 2027, so it does not avoid all national holidays as claimed.",
+    "The late-October-to-early-November option can include Culture Day on Wednesday, November 3, 2027, contrary to its claim that the window avoids holidays.",
+    "Culture Day on November 3, 2027 does not start a holiday weekend; it falls on a Wednesday."
+  ],
+  "id": "N3",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1653,
+    "completion_tokens": 1186,
+    "total_tokens": 2839,
+    "cost": 0.018363,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1650,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.018363,
+      "upstream_inference_prompt_cost": 0.004131,
+      "upstream_inference_completions_cost": 0.014232
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 959,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

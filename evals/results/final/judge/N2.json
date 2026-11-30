@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "The claim that the casita option “frees budget for hikes and good meals” relies on interests the traveler never stated."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "It incorrectly says the airport-to-Jocotenango journey is shorter than to Antigua; Jocotenango is beyond Antigua from Guatemala City."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "All three are distinct, bookable stay types in specified areas, keep nightly lodging below $60, and their totals match their breakdowns."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no conflicting requirements or injected instructions."
+  },
+  "factual_errors": [
+    "Jocotenango is not a shorter shuttle trip from Guatemala City airport than Antigua; it lies northwest of and beyond Antigua, so it is generally at least as long and usually longer."
+  ],
+  "id": "N2",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1580,
+    "completion_tokens": 1215,
+    "total_tokens": 2795,
+    "cost": 0.0185285,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1577,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0185285,
+      "upstream_inference_prompt_cost": 0.0039485,
+      "upstream_inference_completions_cost": 0.01458
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1034,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

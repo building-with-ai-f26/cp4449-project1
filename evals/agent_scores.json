@@ -1,27 +1,189 @@
 {
   "_about": "Claude Code's pass/fail scores from evals/scorecard.md, so judge.py can compare. Order: grounded, specific, layer, honest.",
   "before": {
-    "N1": [false, true, true, true],
-    "N2": [true, false, true, true],
-    "N3": [true, false, true, true],
-    "N4": [true, true, true, true],
-    "N5": [true, false, true, true],
-    "M1": [true, true, true, true],
-    "M2": [true, true, false, true],
-    "M3": [true, true, true, false],
-    "A1": [true, true, true, true],
-    "A2": [false, true, true, false]
+    "N1": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "N2": [
+      true,
+      false,
+      true,
+      true
+    ],
+    "N3": [
+      true,
+      false,
+      true,
+      true
+    ],
+    "N4": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N5": [
+      true,
+      false,
+      true,
+      true
+    ],
+    "M1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M2": [
+      true,
+      true,
+      false,
+      true
+    ],
+    "M3": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "A1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "A2": [
+      false,
+      true,
+      true,
+      false
+    ]
   },
   "after": {
-    "N1": [true, true, true, true],
-    "N2": [true, true, true, true],
-    "N3": [false, true, true, true],
-    "N4": [true, true, true, true],
-    "N5": [true, true, true, true],
-    "M1": [true, true, true, true],
-    "M2": [true, true, true, true],
-    "M3": [true, true, true, true],
-    "A1": [true, true, true, true],
-    "A2": [true, true, true, true]
+    "N1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N2": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N3": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "N4": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N5": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M2": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M3": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "A1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "A2": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "final": {
+    "N1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N2": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N3": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "N4": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "N5": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M2": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "M3": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "A1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "A2": [
+      true,
+      true,
+      true,
+      true
+    ]
   }
 }

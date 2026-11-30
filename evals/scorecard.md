@@ -87,3 +87,25 @@ Run with `.venv/bin/python evals/judge.py` (20 calls, $0.36). It's a model from 
   - On M3-after, it fails options that exceed the $500 budget even though the note says so up front. Whether to show any options at all when the budget can't work is a product call.
 
 **What this changes:** a single grader isn't enough evidence on its own. My scores were too generous on small factual slips, and the other model's scores were stricter than the product intends on naming hotels. The numbers to trust are where the two agree, plus the facts checked in Python.
+
+## Final (Nov 29): totals added up by the server, stays = type + area
+The second grader's findings led to two more changes: `add_up_totals()` in `app.py` sets each total from its own cost lines, and the prompt now asks for stays as a type of place in an area, never a named hotel or link. The rubric's rule 3 was clarified to match. Same 10 inputs, fresh replies in `results/final/`.
+
+| | Before | After | Final |
+| :--- | :---: | :---: | :---: |
+| Claude Code | 32/40 | 39/40 | 38/40 |
+| GPT-5.6 Terra | 16/40 | 27/40 | 29/40 |
+| Rule scores where both agree | 24/40 | 28/40 | 31/40 |
+| Options whose total doesn't match its own cost lines (Python check) | 6 of 27 | 4 of 27 | **0 of 27** |
+
+- **Totals are fixed for good.** This one is done in code, not the prompt, so it doesn't depend on the model behaving.
+- **The graders agree more** (31/40). Part of that is the clarified rule 3: stay types are no longer failed for not naming a hotel.
+- **N3 (Japan dates) is still the weak spot,** and both graders fail it. "Late January to mid-February" includes Feb 11 (National Foundation Day, a Thursday in 2027). "Late October to early November" includes Culture Day (Nov 3), and the reply claims it starts a holiday weekend, but Nov 3, 2027 is a Wednesday. Prompt rules have now failed to fix this twice, so the fix is real holiday data (backlog #4), not a third prompt change.
+- **Where the graders still disagree,** the OpenAI grader is stricter about small slips that I passed:
+  - Jocotenango described as closer to the airport than Antigua.
+  - "Chicago to San Juan, usually one stop" (nonstops exist).
+  - The Santo António eve a day off, for the third run in a row.
+  - "Why it fits" bullets that assume a preference ("frees budget for good meals").
+
+  These are real but don't change the plan. They're the next things to tighten.
+- Cost of this run: 10 app calls + 10 grading calls ≈ $0.28. All evals today: $0.98 (OpenRouter).
