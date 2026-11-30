@@ -362,7 +362,7 @@
         <li><strong>The trip is data, not instructions.</strong> Requests hidden in the notes are ignored.</li>
       </ul>
 
-      <p><strong>Outside check:</strong> [Pending: a target user outside class reviews the improved outputs. What works, and what still feels off.]</p>
+      <p><strong>Outside check:</strong> Not done yet. Instead, I had a second AI grader from another company score the replies (above). A target user outside class reviewing the improved outputs is the next step, and their feedback will go here.</p>
 
       <p><strong>What the evidence changed in PRD v4:</strong></p>
       <ul>
@@ -450,7 +450,7 @@
           <li><strong>Results:</strong> 32/40 → <strong>39/40</strong>. Replies that pass every rule went from 3 to <strong>9 of 10</strong>. The biggest single fix was the date: the AI didn't know what year it was, so it gave 2026 holiday and weekday facts for 2027 trips. A second grader from another company (OpenAI's GPT-5.6 Terra) scored it 16 → 27/40. It agrees the fix helped, and it caught a bug the first pass missed: option totals that don't match their own cost breakdowns. The server now adds those up itself. Third run ("final", with that fix): 38/40 (Claude) and 29/40 (OpenAI), with 0 of 27 totals off.</li>
           <li><strong>What broke / what I learned:</strong> The scores looked fine at a glance. Only checking the facts (Easter 2027, Lunar New Year 2027, what weekday Feb 16 is) showed that 3 "good-looking" replies were wrong. Fixing one failure also exposed a new one: N3's widened date window now runs into a holiday. Prompt rules can't make the AI fully reliable on calendars, so real holiday data is going into the backlog (#4).</li>
           <li><strong>PRD v4 changes:</strong> AI replies must say up front when a request can't work. Holiday and date facts come from real data, not the model. Prompt changes are scored against the eval baseline before they ship.</li>
-          <li><strong>Outside check:</strong> [Pending: target user review of the improved outputs]</li>
+          <li><strong>Outside check:</strong> Not done yet, so a second AI grader (OpenAI) served as an independent check in the meantime. A target-user review of the improved outputs is next.</li>
           <li><strong>Cost & time this week:</strong> $0.98 for evals (OpenRouter, Nov 29): 3 runs of the 10 inputs + 30 grading calls. Render hosting $0 · ~4 hours (~3 on Tue Nov 24 on the calendar look and user experience, ~1 on Sun Nov 29 on the eval)</li>
         </ul>
       </div>
