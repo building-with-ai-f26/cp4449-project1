@@ -314,6 +314,23 @@
       </div>
       <p class="meta">N = normal, M = messy, A = adversarial. Scored by my coding agent (Claude Code) reading each reply against the rubric, and spot-checked by me. Dates (Easter, Lunar New Year, weekdays) were checked in Python. Inputs, raw replies and per-rule scores are in <a href="https://github.com/building-with-ai-f26/cp4449-project1/tree/main/evals">evals/</a> (<a href="https://github.com/building-with-ai-f26/cp4449-project1/blob/main/evals/scorecard.md">scorecard.md</a>). The 20 calls cost $0.21.</p>
 
+      <p><strong>Second grader from another company.</strong> My agent is Claude, and so is the model that wrote the replies, so I had OpenAI's GPT-5.6 Terra grade the same 20 saved replies with the same rubric (<code>evals/judge.py</code>, $0.36). It never saw the first scores.</p>
+      <div class="table-wrap">
+        <table class="scorecard">
+          <tr><th>Grader</th><th>Before</th><th>After</th><th>Change</th></tr>
+          <tr><td>Claude Code (agent)</td><td class="c">32/40</td><td class="c">39/40</td><td class="c">+7</td></tr>
+          <tr><td>GPT-5.6 Terra (OpenAI)</td><td class="c">16/40</td><td class="c">27/40</td><td class="c">+11</td></tr>
+          <tr><td>Rule scores where both agree</td><td class="c">24/40</td><td class="c">28/40</td><td></td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Both graders say the fix helped</strong>, and the stricter one shows a bigger gain.</li>
+        <li><strong>It caught a bug the first pass missed: option totals don't add up.</strong> I checked in Python: 6 of 27 options before and 4 of 27 after have a total more than 10% off their own cost breakdown, almost always making the trip look cheaper (Azores: "~$1,300–1,800", but the items add to $1,550–1,750). The prompt fix didn't touch this, so the next fix is for the server to add up the breakdown itself.</li>
+        <li><strong>It was stricter on small slips that were noticed but passed</strong>, fairly: "$40–60/night" when the hard rule says <em>under</em> $60, and a festival on the wrong day.</li>
+        <li><strong>It read the rubric differently.</strong> It wants named, bookable hotels where the prompt deliberately gives stay types. PRD v4 does plan hotel cards with links, so the rubric needs to say which is wanted.</li>
+        <li><strong>Lesson:</strong> a single AI grader isn't enough. The numbers I trust are where both graders agree, plus the facts checked in Python. Full breakdown in <a href="https://github.com/building-with-ai-f26/cp4449-project1/blob/main/evals/scorecard.md">scorecard.md</a>.</li>
+      </ul>
+
       <p><strong>Before and after examples:</strong></p>
       <p><em>M3: "3 weeks in Japan, $500 total including flights" (Stay)</em></p>
       <div class="ba">
@@ -350,6 +367,7 @@
       <ul>
         <li><strong>"Honest about bad input" is now a product requirement, not just a prompt rule.</strong> Every AI reply has a place to say "this can't work, here's what would fix it", and the page shows it before the options.</li>
         <li><strong>The AI can't be trusted with the calendar on its own.</strong> Even with today's date, it misses one-day holidays at the edge of a window (N3). That moves <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/4">#4 real data</a> up, with holiday calendars added alongside flight and lodging prices.</li>
+        <li><strong>Prices must add up.</strong> A second grader found option totals that don't match their own breakdowns, so the server should add the total up itself instead of trusting the AI.</li>
         <li><strong>Evals before prompt changes.</strong> <code>evals/run_evals.py</code> re-runs the same 10 cases (~$0.10 a run), so any future prompt change is scored against this baseline.</li>
       </ul>
 
@@ -365,7 +383,7 @@
       <div class="grid-2">
         <div class="stat-box">
           <div class="stat-label">Cumulative Build Spend</div>
-          <div class="stat-value">~$1.87 (API) · $0 hosting</div>
+          <div class="stat-value">~$2.23 (API) · $0 hosting</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Est. Cost Per User Run</div>
@@ -427,11 +445,11 @@
         <ul>
           <li><strong>Chosen track:</strong> Track A (output quality), because the biggest risk is AI options that sound good but are generic or wrong for your dates. Full evidence: <a href="#eval">Output Quality Eval</a> above.</li>
           <li><strong>What shipped:</strong> <em>Nov 24:</em> the trip calendar became the home page, with a research page per topic and AI options weighed against your own factors (PRs #13, #14), plus the "Timetable" look (#15). <em>Nov 29:</em> (1) a 10-case eval (<code>evals/</code>): a rubric, inputs, a runner and raw replies, before and after. (2) The fixes it pointed to: today's date in every AI call, a "note" so the AI can say a request can't work (shown above the options on both pages), HARD RULE factors as filters, and trip notes treated as data, not instructions. (3) 3 new unit tests (43 total, none call the AI).</li>
-          <li><strong>Results:</strong> 32/40 → <strong>39/40</strong>. Replies that pass every rule went from 3 to <strong>9 of 10</strong>. The biggest single fix was the date: the AI didn't know what year it was, so it gave 2026 holiday and weekday facts for 2027 trips.</li>
+          <li><strong>Results:</strong> 32/40 → <strong>39/40</strong>. Replies that pass every rule went from 3 to <strong>9 of 10</strong>. The biggest single fix was the date: the AI didn't know what year it was, so it gave 2026 holiday and weekday facts for 2027 trips. A second grader from another company (OpenAI's GPT-5.6 Terra) scored it 16 → 27/40. It agrees the fix helped, and it caught a bug the first pass missed: option totals that don't match their own cost breakdowns.</li>
           <li><strong>What broke / what I learned:</strong> The scores looked fine at a glance. Only checking the facts (Easter 2027, Lunar New Year 2027, what weekday Feb 16 is) showed that 3 "good-looking" replies were wrong. Fixing one failure also exposed a new one: N3's widened date window now runs into a holiday. Prompt rules can't make the AI fully reliable on calendars, so real holiday data is going into the backlog (#4).</li>
           <li><strong>PRD v4 changes:</strong> AI replies must say up front when a request can't work. Holiday and date facts come from real data, not the model. Prompt changes are scored against the eval baseline before they ship.</li>
           <li><strong>Outside check:</strong> [Pending: target user review of the improved outputs]</li>
-          <li><strong>Cost & time this week:</strong> $0.21 measured for the 20 eval calls (OpenRouter; Render hosting $0) · [hours] hours</li>
+          <li><strong>Cost & time this week:</strong> $0.57 measured for evals: $0.21 for the 20 app calls and $0.36 for the 20 grading calls (OpenRouter; Render hosting $0) · [hours] hours</li>
         </ul>
       </div>
 

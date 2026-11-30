@@ -1,0 +1,47 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "The late-January-to-mid-February option includes Japan's February 11 National Foundation Day, violating the hard rule to avoid holidays."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "Its Lunar New Year guidance is wrong for 2027: Lunar New Year is February 6, while the proposed window extends into mid-February."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Each card presents a distinct, bookable seasonal timing choice with concrete routes, places, and price ranges."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a warning."
+  },
+  "factual_errors": [
+    "'Late January to mid-February' is described as avoiding holidays, but it includes Japan's National Foundation Day on February 11, 2027.",
+    "The claim that this window is 'before Chinese New Year crowds' is false for 2027, when Lunar New Year begins on February 6."
+  ],
+  "id": "N3",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1674,
+    "completion_tokens": 1557,
+    "total_tokens": 3231,
+    "cost": 0.0228675,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1671,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0228675,
+      "upstream_inference_prompt_cost": 0.0041835,
+      "upstream_inference_completions_cost": 0.018684
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1352,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

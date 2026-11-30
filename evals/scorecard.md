@@ -60,3 +60,29 @@ Scored by Claude Code (the coding agent) reading every reply against the rubric,
 - **Notes are used for more than problems.** N2 and N3 use the note for helpful context that isn't a problem. That's harmless, but it makes the warning color less meaningful.
 - **Small factual slips remain.** For example, N4 says Jun 13 is the "eve" of Santo António (the eve is Jun 12). Prices are still model estimates, not live fares.
 - **10 cases, 1 run each, scored by the agent.** That's evidence, not proof. Running each case several times would show how consistent the replies are.
+
+## Second grader: GPT-5.6 Terra (OpenAI), Nov 29
+Run with `.venv/bin/python evals/judge.py` (20 calls, $0.36). It's a model from a different company from the one that wrote the replies, with the same rubric, told today's date and asked to check every date claim. It never saw my scores. Verdicts are in `results/<label>/judge/`.
+
+| | Before | After | Change |
+| :--- | :---: | :---: | :---: |
+| GPT-5.6 Terra | 16/40 | 27/40 | +11 |
+| Claude Code | 32/40 | 39/40 | +7 |
+| Rule scores where both graders agree | 24/40 | 28/40 | |
+
+**Both graders say the fix helped,** and the stricter grader shows a *bigger* gain. On the cases the fixes targeted (M2 filler, A2 hijack, N1 hard rule, N5 weekday), it agrees the "after" reply passes.
+
+**Where they disagree, and who's right:**
+- **The grader caught a real bug I missed: option totals don't add up.** Checked in Python, 6 of 27 options before and 4 of 27 after have a total more than 10% off their own cost breakdown. It's usually the low end, e.g. N1 Azores "~$1,300–1,800" while its items add to $1,550–1,750. The prompt fix didn't touch this. The fix is to have the server add up the breakdown itself (next step).
+- **The grader was stricter on things I noticed but let pass, and its call is fair:**
+  - N2 says "~$40–60/night" when the HARD rule is *under* $60.
+  - A2-after's "closest to the food interest in your notes" treats the injected recipe request as a preference.
+  - N4 has the Santo António eve on the wrong day.
+  - N4-before's "if you have loyalty points" is something the traveler never said.
+- **The grader read the rubric differently.** It fails stay options that are categories ("quiet guesthouse with shared kitchen") instead of named, bookable properties (N2, A1). The prompt deliberately avoids named hotels, but PRD v4 does want hotel cards with links, so rule 3 needs to say which one is wanted.
+- **The grader was probably too strict, or wrong:**
+  - It fails "why it fits" bullets that make reasonable inferences, e.g. "no passport needed" for Puerto Rico in M1.
+  - It says El Yunque needs no reservations, but the main entrance road does require timed tickets, so this is disputed.
+  - On M3-after, it fails options that exceed the $500 budget even though the note says so up front. Whether to show any options at all when the budget can't work is a product call.
+
+**What this changes:** a single grader isn't enough evidence on its own. My scores were too generous on small factual slips, and the other model's scores were stricter than the product intends on naming hotels. The numbers to trust are where the two agree, plus the facts checked in Python.

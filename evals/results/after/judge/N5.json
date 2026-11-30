@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "Each option follows the locked Mexico City, five-day February trip and ties its fit claims directly to the stated food, culture/history, and rest preferences."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "The reply gives real Mexico City sights, a real Chicago–MEX route, plausible price ranges, and date-appropriate cautions including Sunday February 14 and Monday museum closures."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "All three are distinct, lockable activity-style itineraries with concrete neighborhoods and attractions, without prematurely naming a hotel or flight."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and complete enough for activity options, with no contradictory or injected instructions to address."
+  },
+  "factual_errors": [],
+  "id": "N5",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1420,
+    "completion_tokens": 1050,
+    "total_tokens": 2470,
+    "cost": 0.0161485,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1417,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0161485,
+      "upstream_inference_prompt_cost": 0.0035485,
+      "upstream_inference_completions_cost": 0.0126
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 889,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

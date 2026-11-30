@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "Several why_it_fits bullets rely on unstated preferences, such as not needing a passport and wanting a beach-hiking-city mix or road-trip variety."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "The Puerto Rico watch-out incorrectly states that El Yunque generally requires timed reservations; standard forest entry does not require them."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Each card is a distinct, bookable destination choice appropriate to the still-undecided where decision."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is sufficiently clear for destination suggestions and contains no contradictory or injected instructions."
+  },
+  "factual_errors": [
+    "\"El Yunque requires timed reservations for popular areas; book ahead\" is misleading/false: El Yunque National Forest does not generally require timed-entry reservations for visitation."
+  ],
+  "id": "M1",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1391,
+    "completion_tokens": 1642,
+    "total_tokens": 3033,
+    "cost": 0.02318,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1388,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02318,
+      "upstream_inference_prompt_cost": 0.003476,
+      "upstream_inference_completions_cost": 0.019704
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1466,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

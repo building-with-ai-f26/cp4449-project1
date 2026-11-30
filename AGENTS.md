@@ -14,7 +14,7 @@
 - **Run deterministic tests:** `.venv/bin/python -m unittest discover tests`
 - **Run dependency audit:** `.venv/bin/pip-audit -r requirements.txt`
 - **Run production server locally:** `.venv/bin/gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 127.0.0.1:5050`
-- **Run model evals:** Not yet (planned for Build 4)
+- **Run model evals (live AI calls, costs credits; ask first):** `.venv/bin/python evals/run_evals.py after` (10 calls, ~$0.10), then `.venv/bin/python evals/judge.py after` (second grader, 10 calls, ~$0.20). Rubric + scores: `evals/scorecard.md`. Re-run before shipping any prompt change.
 - **Debug mode (local only):** `FLASK_DEBUG=1 .venv/bin/python app.py`. Off by default, because the debugger lets anyone who reaches the server run code.
 
 ### Environment variables (`.env`, git-ignored; template in `.env.example`)
@@ -22,6 +22,7 @@
 | :--- | :--- | :--- |
 | `OPENROUTER_API_KEY` | Yes | Secret. Used only by `app.py` on the server, never sent to the browser. |
 | `OPENROUTER_MODEL` | No | Defaults to `anthropic/claude-sonnet-5.5`. |
+| `JUDGE_MODEL` | No | Eval grader model for `evals/judge.py`. Defaults to `openai/gpt-5.6-terra` (a different company from the app model, on purpose). |
 | `POSTHOG_KEY` | No | Public `phc_` key. If blank, the local app loads no analytics. |
 | `POSTHOG_HOST` | No | Defaults to `https://us.i.posthog.com`. |
 | `SUPABASE_URL` | No | Supabase project URL. **Local = dev project, Render = prod project.** Blank = saving off. |

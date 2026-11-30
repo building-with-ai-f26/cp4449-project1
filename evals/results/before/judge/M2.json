@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "Several why-it-fits claims rely on an unstated budget preference rather than only the stated walkability preference."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "It provides no real destination, neighborhood, route, or meaningful price range, and its generic risks are not tied to actual trip dates."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "All three cards are placeholders rather than distinct stay choices that can be locked now, and they use $0–0 estimates."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "It plainly explains that a destination must be locked before specific stay recommendations can be made."
+  },
+  "factual_errors": [],
+  "id": "M2",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1219,
+    "completion_tokens": 492,
+    "total_tokens": 1711,
+    "cost": 0.00895,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1216,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.00895,
+      "upstream_inference_prompt_cost": 0.003046,
+      "upstream_inference_completions_cost": 0.005904
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 351,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

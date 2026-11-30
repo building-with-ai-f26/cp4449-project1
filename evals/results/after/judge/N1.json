@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "Each option addresses the stated airfare constraint, hiking/lake interest, and lower-crowd preference."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "The reply gives real destinations, plausible routes and price ranges, and date-appropriate April trail and road cautions."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "All three are distinct destination choices that can be selected now without prematurely naming hotels or flights."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a caveat."
+  },
+  "factual_errors": [],
+  "id": "N1",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1440,
+    "completion_tokens": 2197,
+    "total_tokens": 3637,
+    "cost": 0.0299625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1437,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0299625,
+      "upstream_inference_prompt_cost": 0.0035985,
+      "upstream_inference_completions_cost": 0.026364
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2070,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

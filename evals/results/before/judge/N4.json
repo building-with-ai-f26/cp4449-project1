@@ -1,0 +1,46 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "The loyalty-points rationale is not based on anything the traveler said."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "The one-stop option falsely says June 5–15 avoids peak festival crowds despite including Lisbon's June 12–13 Santo António festivities."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "“Cheaper one-stop via Europe or Iberia” is a broad bundle of unspecified carriers and hubs rather than one distinct transport choice to lock in."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and the reply does not follow any conflicting or injected instructions."
+  },
+  "factual_errors": [
+    "The one-stop card says arriving June 5 and leaving June 15 avoids peak festival crowds, but the stay includes the June 12–13 Santo António festival peak in Lisbon."
+  ],
+  "id": "N4",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1451,
+    "completion_tokens": 1209,
+    "total_tokens": 2660,
+    "cost": 0.018134,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1448,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.018134,
+      "upstream_inference_prompt_cost": 0.003626,
+      "upstream_inference_completions_cost": 0.014508
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1034,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

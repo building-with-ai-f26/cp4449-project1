@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "It makes no unsupported fit claims and respects the only stated preference."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "No concrete travel claims are made, appropriately because no destination or dates are provided."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Returning no stay options is appropriate because a destination is essential to choose a real lodging area."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "It plainly explains that the missing destination prevents meaningful stay recommendations."
+  },
+  "factual_errors": [],
+  "id": "M2",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 587,
+    "completion_tokens": 107,
+    "total_tokens": 694,
+    "cost": 0.002458,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.002458,
+      "upstream_inference_prompt_cost": 0.001174,
+      "upstream_inference_completions_cost": 0.001284
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

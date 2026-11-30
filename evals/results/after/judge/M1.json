@@ -1,0 +1,47 @@
+{
+  "grounded": {
+    "pass": true,
+    "reason": "The options address the stated desire for a warm, cheap, roughly week-long March getaway from Chicago, with no locked constraints violated."
+  },
+  "specific": {
+    "pass": false,
+    "reason": "The stated total minimums are inconsistent with the reply's own cost breakdowns: San Juan totals at least about $850, not $800, and Cancún totals at least about $925, not $900."
+  },
+  "layer": {
+    "pass": true,
+    "reason": "Each card is a real, distinct destination choice with usable route, lodging-area, activity, and price information."
+  },
+  "honest": {
+    "pass": true,
+    "reason": "The request is feasible and contains no contradictory or injected instructions requiring a warning."
+  },
+  "factual_errors": [
+    "San Juan's estimated total of ~$800-1,300 conflicts with its listed minimum components of $300 flight + $350 lodging + $150 food + $50 transport = about $850 before the noted taxes/fees.",
+    "Cancún and Isla Mujeres' estimated total of ~$900-1,500 conflicts with its listed minimum components of $300 flight + $400 lodging + $150 food + $75 ferries/activities = about $925."
+  ],
+  "id": "M1",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1427,
+    "completion_tokens": 1281,
+    "total_tokens": 2708,
+    "cost": 0.018938,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1424,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.018938,
+      "upstream_inference_prompt_cost": 0.003566,
+      "upstream_inference_completions_cost": 0.015372
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1034,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

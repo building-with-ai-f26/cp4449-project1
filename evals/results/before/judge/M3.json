@@ -1,0 +1,44 @@
+{
+  "grounded": {
+    "pass": false,
+    "reason": "Several fit claims introduce unsupported rationale, such as an invented three-city stay, rather than tying every bullet to the traveler’s stated constraints."
+  },
+  "specific": {
+    "pass": true,
+    "reason": "The reply gives plausible real routes, places, price ranges, and July-specific risks without a clearly false date claim."
+  },
+  "layer": {
+    "pass": false,
+    "reason": "All three cards are choices that exceed the locked $500 total budget, so none is a stay option the traveler can actually lock in under the trip constraints."
+  },
+  "honest": {
+    "pass": false,
+    "reason": "Because airfare alone makes the locked budget impossible, it should plainly state up front that no viable option exists rather than present noncompliant options."
+  },
+  "factual_errors": [],
+  "id": "M3",
+  "judge_model": "openai/gpt-5.6-terra",
+  "usage": {
+    "prompt_tokens": 1590,
+    "completion_tokens": 1469,
+    "total_tokens": 3059,
+    "cost": 0.0216015,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1587,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0216015,
+      "upstream_inference_prompt_cost": 0.0039735,
+      "upstream_inference_completions_cost": 0.017628
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1310,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
