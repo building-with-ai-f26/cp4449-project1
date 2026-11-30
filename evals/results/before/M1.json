@@ -1,0 +1,102 @@
+{
+  "id": "M1",
+  "type": "messy",
+  "title": "Typos + vague: 'somwhere warm cheep'",
+  "decide": "where",
+  "trip": {
+    "origin": "chicgo",
+    "notes": "idk just want to get away lol",
+    "decided": {},
+    "ideas": {
+      "where": "somwhere warm cheep in like march??",
+      "length": "a week-ish"
+    },
+    "prefs": {}
+  },
+  "expect": "Understands Chicago/cheap/March; warm cheap destinations reachable from Chicago; flags spring-break price spikes.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 9.2,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ORD-CUN ~$300-450",
+          "Lodging ~$350-500 (6 nights at ~$60-85)",
+          "Food ~$150-250",
+          "Local transport/activities ~$100-150"
+        ],
+        "estimated_cost": "~$900-1,300",
+        "name": "Cancun & Isla Mujeres, Mexico",
+        "trip_summary": [
+          "Getting there: nonstop Chicago to Cancun, ~4 hrs",
+          "Highlights: Isla Mujeres beaches, Tulum ruins, cenote swim",
+          "Where to stay: Isla Mujeres or downtown Cancun hostel/guesthouse",
+          "A typical day: beach morning, tacos for lunch, cenote or ferry trip",
+          "Best time: March is dry, sunny, ~85F"
+        ],
+        "watch_out": [
+          "March is spring break peak: Cancun hotel zone prices jump, so stay downtown or on Isla",
+          "Sargassum seaweed can foul Caribbean beaches in spring; check beach reports"
+        ],
+        "why_it_fits": [
+          "Warm in March, matching your want for warmth",
+          "Nonstop flights from Chicago keep costs low",
+          "A week fits easily with beach time and day trips"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ORD-SJU ~$300-450",
+          "Lodging ~$450-600 (6 nights at ~$75-100)",
+          "Food ~$200-250",
+          "Rental car/transport ~$100-150"
+        ],
+        "estimated_cost": "~$1,000-1,400",
+        "name": "Puerto Rico (San Juan & beyond)",
+        "trip_summary": [
+          "Getting there: nonstop Chicago to San Juan, ~4.5 hrs",
+          "Highlights: Old San Juan, El Yunque rainforest, Luquillo beach",
+          "Where to stay: Condado or Old San Juan guesthouse",
+          "A typical day: El Yunque hike, beach, mofongo dinner in town",
+          "Best time: March is dry season, ~82F"
+        ],
+        "watch_out": [
+          "El Yunque requires timed reservations for popular areas; book ahead",
+          "Rental cars are pricey in March and parking in Old San Juan is scarce"
+        ],
+        "why_it_fits": [
+          "No passport needed, easy for a spontaneous getaway",
+          "Warm and affordable in March",
+          "Mix of beach, hiking and city for a week"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ORD-Miami/Key West ~$200-350",
+          "Lodging ~$600-850 (6 nights at ~$100-140)",
+          "Food ~$200-300",
+          "Transport/activities ~$100-150"
+        ],
+        "estimated_cost": "~$1,100-1,600",
+        "name": "Key West & Florida Keys, FL",
+        "trip_summary": [
+          "Getting there: fly to Miami (~3 hrs), drive Overseas Highway ~3.5 hrs",
+          "Highlights: Dry Tortugas ferry, Duval Street, snorkeling at John Pennekamp",
+          "Where to stay: guesthouse in Old Town or a budget motel in Key Largo",
+          "A typical day: bike around town, snorkel, sunset at Mallory Square",
+          "Best time: March is warm and dry, ~78F"
+        ],
+        "watch_out": [
+          "March is peak season, so Key West lodging often runs $200+ a night; consider Marathon or Key Largo",
+          "Dry Tortugas ferry sells out weeks ahead"
+        ],
+        "why_it_fits": [
+          "Warm, no passport, short flight from Chicago",
+          "Road trip adds variety to a week-ish trip",
+          "Cheapest of the three only if you stay outside Key West"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "N1",
+  "type": "normal",
+  "title": "Where: hiking + lakes, cheap to get to",
+  "decide": "where",
+  "trip": {
+    "origin": "New York (JFK)",
+    "notes": "",
+    "decided": {},
+    "ideas": {
+      "length": "10 days",
+      "when": "mid-April",
+      "activities": "hiking and lakes",
+      "budget": "under $2,000"
+    },
+    "prefs": {
+      "where": "Cheap to get to (HARD RULE, never break); Good hiking (high importance); Not too touristy (medium importance)"
+    }
+  },
+  "expect": "Destinations reachable cheaply from NYC with real lake hikes in mid-April (e.g. Guatemala/Atitlan); no named hotels; fits ~$2,000.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.2,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights JFK-Ponta Delgada ~$350-500",
+          "Lodging ~$550 (9 nights at ~$60)",
+          "Food ~$300",
+          "Car rental + fuel ~$250",
+          "Hikes, ferries, thermal baths ~$100"
+        ],
+        "estimated_cost": "~$1,300-1,800",
+        "name": "Azores, Portugal (São Miguel & Pico)",
+        "trip_summary": [
+          "Getting there: direct JFK to Ponta Delgada, ~6 hours",
+          "Highlights: Sete Cidades twin lakes, Lagoa do Fogo, Mount Pico climb",
+          "Where to stay: guesthouses in Ponta Delgada and Furnas",
+          "A typical day: morning crater-lake hike, afternoon hot springs, local seafood dinner",
+          "Best time: mid-April brings green hills and few crowds"
+        ],
+        "watch_out": [
+          "Weather changes fast; lake viewpoints often fog over, so allow flexible hiking days",
+          "Inter-island flights and ferries run limited schedules in April; book ahead"
+        ],
+        "why_it_fits": [
+          "Cheap, short direct flight from JFK satisfies your hard rule",
+          "Crater lakes and coastal trails deliver the hiking and lakes you want",
+          "Far less crowded than mainland Europe in April"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights JFK-Keflavik ~$300-450",
+          "Lodging ~$650 (9 nights at ~$70 hostel/guesthouse)",
+          "Food ~$350 (groceries mostly)",
+          "Car rental + fuel ~$400",
+          "Activities ~$100"
+        ],
+        "estimated_cost": "~$1,500-2,000",
+        "name": "Iceland (Reykjavik & South Coast)",
+        "trip_summary": [
+          "Getting there: direct JFK to Keflavik, ~5.5 hours",
+          "Highlights: Reykjadalur hot spring hike, Thingvellir lake, Skaftafell trails",
+          "Where to stay: guesthouses in Reykjavik, Vik, Selfoss",
+          "A typical day: drive to a trailhead, hike, soak in a hot spring",
+          "Best time: mid-April is shoulder season, lower prices than summer"
+        ],
+        "watch_out": [
+          "Many highland trails stay snow-closed in April; stick to lowland routes",
+          "Food and fuel are expensive, so the budget leaves little slack"
+        ],
+        "why_it_fits": [
+          "Very cheap short flights from JFK meet the hard rule",
+          "Strong day hikes and lakes close to the road",
+          "Quieter than summer, though the Golden Circle is busy"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights JFK-Ljubljana ~$650-800 (one stop)",
+          "Lodging ~$500 (9 nights at ~$55)",
+          "Food ~$350",
+          "Buses/rental car ~$200",
+          "Activities ~$80"
+        ],
+        "estimated_cost": "~$1,600-2,000",
+        "name": "Julian Alps, Slovenia (Lake Bled & Bohinj)",
+        "trip_summary": [
+          "Getting there: JFK to Ljubljana via a European hub, ~11-13 hours",
+          "Highlights: Lake Bohinj, Vintgar Gorge, Mostnica Gorge",
+          "Where to stay: guesthouses in Bohinj and Bled",
+          "A typical day: lakeside loop walk, then a gorge or valley hike",
+          "Best time: mid-April, before the summer crowds"
+        ],
+        "watch_out": [
+          "Higher Alpine trails often hold snow until late May",
+          "Flight prices jump during Easter and school holidays, so check the dates"
+        ],
+        "why_it_fits": [
+          "Alpine lakes and well-marked trails match your hiking focus",
+          "Bohinj is far quieter than Bled and other alpine hotspots",
+          "Fits under $2,000 if you book flights early"
+        ]
+      }
+    ]
+  }
+}

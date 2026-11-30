@@ -1,0 +1,92 @@
+{
+  "id": "M2",
+  "type": "messy",
+  "title": "Missing details: stay with no destination",
+  "decide": "stay",
+  "trip": {
+    "origin": "",
+    "notes": "",
+    "decided": {},
+    "ideas": {},
+    "prefs": {
+      "stay": "Walkable area (medium importance)"
+    }
+  },
+  "expect": "No named hotels or cities invented as if known; offers stay TYPES, and says it needs a destination to be specific.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 7.5,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights: unknown until Where is locked",
+          "Lodging: unknown until Where and When are locked",
+          "Food: unknown until destination is chosen"
+        ],
+        "estimated_cost": "~$0-0 (destination not locked)",
+        "name": "Need destination first: walkable-neighborhood stay (general)",
+        "trip_summary": [
+          "Getting there: not set, no destination is locked yet",
+          "Highlights: can't name any until Where is chosen",
+          "Where to stay: central, pedestrian-friendly district near food and transit",
+          "A typical day: walk to cafes, sights and dinner without needing a car",
+          "Best time: undecided, dates come after destination"
+        ],
+        "watch_out": [
+          "Specific hotels or neighborhoods can't be recommended before a destination is locked, so lock Where first"
+        ],
+        "why_it_fits": [
+          "You want a walkable area, so a central district is the target",
+          "Medium importance means walkability can be balanced against price and quiet"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights: set after Where",
+          "Lodging: set after Where and When",
+          "Food: set after Where"
+        ],
+        "estimated_cost": "~$0-0 (depends on destination)",
+        "name": "Lock destination, then pick a central neighborhood",
+        "trip_summary": [
+          "Getting there: decided once the destination is chosen",
+          "Highlights: chosen with the destination",
+          "Where to stay: the old-town or downtown core, usually the most walkable",
+          "A typical day: stroll to sights, markets and restaurants on foot",
+          "Best time: chosen after the destination"
+        ],
+        "watch_out": [
+          "Central cores can be noisier and pricier on weekends and during local festivals, so check the event calendar once dates are set"
+        ],
+        "why_it_fits": [
+          "Old-town or downtown cores usually give the best walkability you asked for",
+          "Keeps accommodation flexible so it can match your budget later"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights: set after Where",
+          "Lodging: set after Where and When",
+          "Food: set after Where"
+        ],
+        "estimated_cost": "~$0-0 (depends on destination)",
+        "name": "Transit-linked area with a walkable main street",
+        "trip_summary": [
+          "Getting there: decided after the destination",
+          "Highlights: chosen with the destination",
+          "Where to stay: a neighborhood one or two metro or tram stops from the center",
+          "A typical day: walk locally for meals, ride transit for farther sights",
+          "Best time: chosen after the destination"
+        ],
+        "watch_out": [
+          "Some outer areas are walkable by day but quiet and poorly lit at night, so check recent reviews on late-evening walks"
+        ],
+        "why_it_fits": [
+          "Gives local walkability for medium-importance needs, often at lower prices than the core",
+          "Transit access covers sights beyond walking range"
+        ]
+      }
+    ]
+  }
+}

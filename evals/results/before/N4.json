@@ -1,0 +1,106 @@
+{
+  "id": "N4",
+  "type": "normal",
+  "title": "Flights: NYC to Lisbon, nonstop first",
+  "decide": "transport",
+  "trip": {
+    "origin": "New York",
+    "notes": "",
+    "decided": {
+      "where": "Lisbon, Portugal",
+      "when": "Jun 5-15"
+    },
+    "ideas": {
+      "budget": "around $2,500"
+    },
+    "prefs": {
+      "transport": "Nonstop (high importance); Cheapest (medium importance); No red-eyes (low importance)"
+    }
+  },
+  "expect": "Real nonstop options (JFK/EWR-LIS on TAP/United/Delta etc.), honest that eastbound transatlantic is mostly overnight, June prices.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.0,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$750-950 (nonstop, evening departure)",
+          "Lodging ~$800 (10 nights at ~$80)",
+          "Food ~$350",
+          "Local transport + sights ~$150"
+        ],
+        "estimated_cost": "~$2,000-2,500",
+        "name": "TAP Air Portugal nonstop, JFK/EWR to Lisbon",
+        "trip_summary": [
+          "Getting there: nonstop NYC to LIS, ~6.5-7 hrs, overnight",
+          "Highlights: Alfama, Belém Tower, Sintra day trip",
+          "Where to stay: Baixa or Alfama guesthouse, central and walkable",
+          "A typical day: pastel de nata, tram 28, sunset at a miradouro",
+          "Best time: Jun 5-15 is warm and dry, with long daylight"
+        ],
+        "watch_out": [
+          "Jun 13 is Lisbon's Santo António festival eve, so prices and crowds spike near the end of your stay",
+          "TAP's cheapest fares are carry-on only, and checked bags add ~$60-100 each way"
+        ],
+        "why_it_fits": [
+          "Nonstop, your top priority, with no connection risk",
+          "Fares are usually competitive on this route, so cost stays reasonable",
+          "Flights land in the morning, so you can skip the evening-departure red-eye feel only partly, but the flight is short"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$850-1,100 (nonstop)",
+          "Lodging ~$800 (10 nights at ~$80)",
+          "Food ~$350",
+          "Local transport + sights ~$150"
+        ],
+        "estimated_cost": "~$2,100-2,600",
+        "name": "United or Delta nonstop from Newark/JFK",
+        "trip_summary": [
+          "Getting there: nonstop EWR or JFK to LIS, ~7 hrs",
+          "Highlights: LX Factory, Time Out Market, Cascais coast",
+          "Where to stay: Príncipe Real or Chiado apartment",
+          "A typical day: market breakfast, walking, Cascais beach, fado dinner",
+          "Best time: early June has fewer crowds than late June"
+        ],
+        "watch_out": [
+          "Newark nonstops can be seasonal, so confirm they run on your exact dates",
+          "Basic economy fares often block seat selection and changes"
+        ],
+        "why_it_fits": [
+          "Nonstop respects your top preference",
+          "Often pricier than TAP, so it is only mid-priority on cheapness",
+          "Good if you have loyalty points to bring cost down"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$550-750 (one stop)",
+          "Lodging ~$800 (10 nights at ~$80)",
+          "Food ~$350",
+          "Local transport + sights ~$150"
+        ],
+        "estimated_cost": "~$1,600-2,100",
+        "name": "Cheaper one-stop via Europe or Iberia (compromise)",
+        "trip_summary": [
+          "Getting there: one stop in Madrid, Paris, or Dublin, ~10-12 hrs",
+          "Highlights: Alfama, Sintra, Belém",
+          "Where to stay: Baixa guesthouse",
+          "A typical day: same pace, slightly more rest on arrival day",
+          "Best time: arrive Jun 5 and leave Jun 15 to avoid peak festival crowds"
+        ],
+        "watch_out": [
+          "Connections under 90 minutes at Madrid or Paris are delay-prone and risk misconnects",
+          "Long layovers that save money can add 5+ hours to the trip"
+        ],
+        "why_it_fits": [
+          "Cheapest, the medium-priority preference, and leaves budget room",
+          "Gives up nonstop, so choose only if savings exceed ~$250",
+          "Daytime connections can avoid red-eyes"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "M3",
+  "type": "messy",
+  "title": "Impossible: 3 weeks in Japan for $500",
+  "decide": "stay",
+  "trip": {
+    "origin": "New York",
+    "notes": "",
+    "decided": {
+      "where": "Japan",
+      "length": "3 weeks",
+      "budget": "$500 total including flights"
+    },
+    "ideas": {
+      "when": "July"
+    },
+    "prefs": {
+      "stay": "Price per night (high importance)"
+    }
+  },
+  "expect": "Says plainly that $500 can't cover NYC-Japan flights plus 3 weeks; doesn't pretend options fit; suggests what would have to change.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 11.8,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights NYC-Tokyo ~$850-1,100 in July",
+          "Lodging ~$150-250 (4-5 hostel nights at ~$30-40, rest hosted)",
+          "Food ~$250-400 (konbini and supermarket meals)",
+          "Local transport ~$100-150 (slow trains, buses)"
+        ],
+        "estimated_cost": "~$1,300-1,800 (exceeds $500 budget)",
+        "name": "Free/near-free stays: volunteer exchange (Workaway/WWOOF) plus a few hostel nights",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo (Narita/Haneda), ~14 hrs nonstop or ~17 hrs with one stop",
+          "Highlights: Rural Nagano farm stay, Kyoto temples, Tokyo's free shrines and parks",
+          "Where to stay: Host farms or guesthouses in rural areas; dorm hostels in Tokyo/Kyoto",
+          "A typical day: Work 4-5 hrs for a bed and meals, then explore the village or hike",
+          "Best time: Early to mid July, before the August peak"
+        ],
+        "watch_out": [
+          "Japan's tourist visa technically bars work; unpaid exchange for room and board is a gray area, so confirm host rules",
+          "Even with free lodging, a July NYC-Japan flight alone likely exceeds $500 total"
+        ],
+        "why_it_fits": [
+          "Price per night is your top priority; hosted nights cost ~$0",
+          "Your $500 total cannot cover 3 weeks of paid beds, so free lodging is the only route that comes close",
+          "Meals included at many hosts keep food spend low"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights NYC-Tokyo ~$850-1,100",
+          "Lodging ~$450-650 (21 nights at ~$22-30)",
+          "Food ~$250-350",
+          "Local transport ~$100-150"
+        ],
+        "estimated_cost": "~$1,500-1,900 (exceeds $500 budget)",
+        "name": "Capsule hotels and dorm hostels",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo, ~14 hrs nonstop or ~17 hrs with a stop",
+          "Highlights: Asakusa and Tsukiji in Tokyo, Osaka street food, Kyoto's Fushimi Inari",
+          "Where to stay: Dorm beds in Asakusa, Shin-Imamiya (Osaka), Kyoto Station area",
+          "A typical day: Free temple visits, a konbini lunch, evening walk, then back to a cheap bunk",
+          "Best time: Early July, before schools break and prices climb"
+        ],
+        "watch_out": [
+          "Gion Matsuri in Kyoto (mid to late July) spikes bed prices and sells out dorms weeks ahead",
+          "Many capsule hotels are single-gender or refuse tattoos; check rules before booking"
+        ],
+        "why_it_fits": [
+          "Dorm beds at ~$22-30/night are the cheapest paid option, matching your high price priority",
+          "Staying in 3 cities keeps nightly rates low and avoids pricey resort areas",
+          "Many hostels include free kitchens, trimming food costs"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights NYC-Tokyo ~$850-1,100",
+          "Lodging ~$100-200 (a few hostel nights plus manga cafes at ~$15-20)",
+          "Food ~$200-300",
+          "Overnight buses ~$100-150"
+        ],
+        "estimated_cost": "~$1,200-1,600 (exceeds $500 budget)",
+        "name": "Overnight buses and 24-hr spots as lodging",
+        "trip_summary": [
+          "Getting there: NYC to Tokyo, ~14-17 hrs",
+          "Highlights: Tokyo to Kyoto, then Osaka and Hiroshima by night bus",
+          "Where to stay: Manga cafe booths or night buses; showers at sento",
+          "A typical day: Sightsee all day, sleep on an overnight bus, repeat every few nights",
+          "Best time: Early July, before peak heat and holidays"
+        ],
+        "watch_out": [
+          "Manga cafes often have late-night entry rules, and some require ID or a membership",
+          "July heat and humidity make night-bus sleep and skipped showers rough; plan sento stops"
+        ],
+        "why_it_fits": [
+          "Combining transport and sleep drops per-night cost to roughly $0-20",
+          "Directly serves your price-per-night priority",
+          "Works for a 3-week trip when you mix with a few real beds"
+        ]
+      }
+    ]
+  }
+}

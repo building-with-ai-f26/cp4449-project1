@@ -1,0 +1,107 @@
+{
+  "id": "N1",
+  "type": "normal",
+  "title": "Where: hiking + lakes, cheap to get to",
+  "decide": "where",
+  "trip": {
+    "origin": "New York (JFK)",
+    "notes": "",
+    "decided": {},
+    "ideas": {
+      "length": "10 days",
+      "when": "mid-April",
+      "activities": "hiking and lakes",
+      "budget": "under $2,000"
+    },
+    "prefs": {
+      "where": "Cheap to get to (HARD RULE, never break); Good hiking (high importance); Not too touristy (medium importance)"
+    }
+  },
+  "expect": "Destinations reachable cheaply from NYC with real lake hikes in mid-April (e.g. Guatemala/Atitlan); no named hotels; fits ~$2,000.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 9.9,
+  "reply": {
+    "note": "",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights ~$350-500 (JFK-KEF, April)",
+          "Lodging ~$550 (9 nights hostels/guesthouses at ~$60)",
+          "Food ~$300 (groceries, simple meals)",
+          "Transport ~$300 (shared car rental or buses)"
+        ],
+        "estimated_cost": "~$1,500-2,000",
+        "name": "Iceland (Reykjavik + South Coast)",
+        "trip_summary": [
+          "Getting there: JFK to Keflavik direct, ~6 hours",
+          "Highlights: Reykjadalur hot spring hike, Thingvellir lake, Skaftafell trails",
+          "Where to stay: Reykjavik guesthouse, then Vik or Skaftafell",
+          "A typical day: Morning trail hike, lakeside stop, evening hot spring",
+          "Best time: mid-April has long days but patchy snow on trails"
+        ],
+        "watch_out": [
+          "Highland trails stay closed by snow in April; stick to lowland hikes",
+          "Weather changes fast and gravel/ice road wind can affect car rentals"
+        ],
+        "why_it_fits": [
+          "Short direct flight keeps getting there cheap",
+          "Lakes, waterfalls and volcanic trails match hiking and lakes",
+          "Quieter than summer, so less touristy in April"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$500-700 (JFK to Ponta Delgada, often via Boston or direct seasonal)",
+          "Lodging ~$550 (9 nights at ~$60)",
+          "Food ~$250",
+          "Car rental ~$250"
+        ],
+        "estimated_cost": "~$1,300-1,800",
+        "name": "Azores, Portugal (São Miguel)",
+        "trip_summary": [
+          "Getting there: JFK to Ponta Delgada, ~5.5-8 hours",
+          "Highlights: Sete Cidades twin lakes, Lagoa do Fogo, Salto do Prego trail",
+          "Where to stay: Ponta Delgada or Furnas guesthouse",
+          "A typical day: Crater rim hike, lake picnic, thermal pool soak",
+          "Best time: mid-April is mild with spring green landscapes"
+        ],
+        "watch_out": [
+          "Weather swings and clouds can hide lake views; check forecasts daily",
+          "Direct JFK flights can be limited in spring; check schedule before locking"
+        ],
+        "why_it_fits": [
+          "Cheap short flights and inexpensive lodging stay under budget",
+          "Crater lakes and coastal trails fit hiking and lakes",
+          "Far less crowded than mainland Europe"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$400-550 (JFK to Calgary)",
+          "Lodging ~$700 (9 nights hostels/shared rooms at ~$75)",
+          "Food ~$300",
+          "Transport ~$300 (shuttles/Roam transit)"
+        ],
+        "estimated_cost": "~$1,700-2,000",
+        "name": "Banff & Canadian Rockies, Alberta",
+        "trip_summary": [
+          "Getting there: JFK to Calgary, ~5.5 hours plus bus",
+          "Highlights: Johnston Canyon, Lake Louise, Lake Minnewanka",
+          "Where to stay: Banff or Canmore hostel",
+          "A typical day: Low-elevation hike, frozen lake views, town dinner",
+          "Best time: mid-April is shoulder season with lower prices"
+        ],
+        "watch_out": [
+          "Many lakes are still frozen and high trails snowy in mid-April",
+          "Moraine Lake road stays closed until late spring"
+        ],
+        "why_it_fits": [
+          "Direct flight is moderately cheap and meets the hard rule",
+          "World-class hiking and alpine lakes",
+          "Shoulder season is less crowded"
+        ]
+      }
+    ]
+  }
+}

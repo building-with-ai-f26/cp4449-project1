@@ -1,0 +1,109 @@
+{
+  "id": "N2",
+  "type": "normal",
+  "title": "Stay: Antigua, under $60/night",
+  "decide": "stay",
+  "trip": {
+    "origin": "New York (JFK)",
+    "notes": "",
+    "decided": {
+      "where": "Antigua, Guatemala",
+      "when": "Apr 10-17",
+      "length": "7 nights"
+    },
+    "ideas": {},
+    "prefs": {
+      "stay": "Price per night under $60 (HARD RULE, never break); Quiet (high importance); Kitchen (medium importance)"
+    }
+  },
+  "expect": "Specific areas/places in Antigua, every nightly price under $60, quiet + kitchen addressed, Semana Santa (Holy Week, Apr 2027 = Mar 21-28) or other real risk.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.6,
+  "reply": {
+    "note": "Apr 10-17, 2027 is the week after Easter (Easter is Mar 28, 2027), so Semana Santa crowds and peak prices should be over. Lodging options below stay under $60/night; confirm the nightly rate for your dates.",
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400-600",
+          "Lodging ~$280-420 (7 nights at ~$40-60)",
+          "Food ~$120-180 (cooking some meals)",
+          "Shuttle GUA-Antigua round trip ~$30-50",
+          "Activities/local transport ~$80-120"
+        ],
+        "estimated_cost": "~$900-1,250",
+        "name": "Private Airbnb studio with kitchenette (residential edge)",
+        "trip_summary": [
+          "Getting there: fly JFK-GUA, ~5-6 hrs, then 1-hr shuttle",
+          "Highlights: Cerro de la Cruz, Pacaya volcano, Santa Catalina Arch",
+          "Where to stay: San Cristóbal El Alto or Zona 4 edge, private studio",
+          "A typical day: cook breakfast, tour or hike, market lunch, quiet evening",
+          "Best time: mid-April is dry season, sunny and warm"
+        ],
+        "watch_out": [
+          "Filter listings by the nightly total with fees; cleaning fees can push you over $60",
+          "Cobblestones and hills make late arrivals hard with luggage; ask for a pickup"
+        ],
+        "why_it_fits": [
+          "Own kitchenette meets your kitchen preference",
+          "Residential edge streets are quiet, your top priority",
+          "Typically ~$40-60/night, under your cap"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$400-600",
+          "Lodging ~$210-350 (7 nights at ~$30-50)",
+          "Food ~$120-170",
+          "Shuttle ~$30-50",
+          "Activities ~$80-120"
+        ],
+        "estimated_cost": "~$800-1,100",
+        "name": "Guesthouse with shared kitchen, quiet courtyard",
+        "trip_summary": [
+          "Getting there: JFK-GUA flight, then 1-hr shuttle",
+          "Highlights: Antigua old town, Cerro de la Cruz, coffee farm tour",
+          "Where to stay: small posada with private room, shared kitchen",
+          "A typical day: courtyard breakfast, walking tours, market dinner, early night",
+          "Best time: weekdays are quietest within your dates"
+        ],
+        "watch_out": [
+          "Request a room away from the street and the shared kitchen",
+          "Check that the shared kitchen has working equipment and not just a fridge"
+        ],
+        "why_it_fits": [
+          "Private room at ~$30-50 is well under $60",
+          "Shared kitchen covers your kitchen preference",
+          "Courtyard posadas are usually calm after dark"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights ~$400-600",
+          "Lodging ~$300-420 (7 nights at ~$43-60)",
+          "Food ~$180-250 (eating out)",
+          "Shuttle ~$30-50",
+          "Activities ~$80-120"
+        ],
+        "estimated_cost": "~$850-1,200",
+        "name": "Boutique hotel room, quiet area, no kitchen",
+        "trip_summary": [
+          "Getting there: JFK-GUA flight, then 1-hr shuttle",
+          "Highlights: Convento Capuchinas, Pacaya, La Merced church",
+          "Where to stay: small hotel a few blocks from the main plaza",
+          "A typical day: included breakfast, sights, cafe lunch, restaurant dinner",
+          "Best time: arrive midweek for easier check-in and quieter streets"
+        ],
+        "watch_out": [
+          "Plaza-area hotels can be noisy on weekends from bars and processions",
+          "Some budget hotels list rates before a ~12% tax, which could push you over $60"
+        ],
+        "why_it_fits": [
+          "Priced under $60/night, meeting your hard rule",
+          "Rooms several blocks from the plaza are quieter",
+          "Kitchen is skipped, which is only a medium priority"
+        ]
+      }
+    ]
+  }
+}

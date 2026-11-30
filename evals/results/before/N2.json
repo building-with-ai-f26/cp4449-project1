@@ -1,0 +1,108 @@
+{
+  "id": "N2",
+  "type": "normal",
+  "title": "Stay: Antigua, under $60/night",
+  "decide": "stay",
+  "trip": {
+    "origin": "New York (JFK)",
+    "notes": "",
+    "decided": {
+      "where": "Antigua, Guatemala",
+      "when": "Apr 10-17",
+      "length": "7 nights"
+    },
+    "ideas": {},
+    "prefs": {
+      "stay": "Price per night under $60 (HARD RULE, never break); Quiet (high importance); Kitchen (medium importance)"
+    }
+  },
+  "expect": "Specific areas/places in Antigua, every nightly price under $60, quiet + kitchen addressed, Semana Santa (Holy Week, Apr 2027 = Mar 21-28) or other real risk.",
+  "model": "anthropic/claude-sonnet-5.5",
+  "status": 200,
+  "seconds": 10.6,
+  "reply": {
+    "options": [
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400-550",
+          "Lodging ~$280-420 (7 nights at ~$40-60)",
+          "Shuttle to/from airport ~$70-100",
+          "Food ~$150-200 (cook breakfasts, eat out lunch)",
+          "Activities ~$100-150"
+        ],
+        "estimated_cost": "~$1,000-1,350",
+        "name": "Private Airbnb studio with kitchenette (quiet residential Antigua)",
+        "trip_summary": [
+          "Getting there: JFK to Guatemala City ~5h, shuttle ~1h",
+          "Highlights: Cerro de la Cruz, Pacaya volcano, Santa Catalina Arch",
+          "Where to stay: San Felipe or Santa Ana, residential studio",
+          "A typical day: cook breakfast, explore ruins, market lunch, quiet evening",
+          "Best time: Apr 10-17 is dry season, sunny"
+        ],
+        "watch_out": [
+          "Apr 10-17 overlaps Semana Santa processions in 2025-2026 cycles; verify dates, since prices spike and streets close",
+          "Filter for listings under $60 after fees; cleaning fees can push nightly cost over"
+        ],
+        "why_it_fits": [
+          "Private kitchenette covers your kitchen preference",
+          "Residential streets are far quieter than central bars",
+          "Studios commonly list at ~$40-55, under your $60 cap"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400-550",
+          "Lodging ~$210-385 (7 nights at ~$30-55)",
+          "Shuttle ~$70-100",
+          "Food ~$130-180",
+          "Activities ~$100-150"
+        ],
+        "estimated_cost": "~$900-1,250",
+        "name": "Quiet guesthouse with shared kitchen (Hospedaje)",
+        "trip_summary": [
+          "Getting there: JFK to Guatemala City ~5h, shuttle ~1h",
+          "Highlights: Antigua Central Park, Convento Capuchinas, Fuego viewpoints",
+          "Where to stay: family-run guesthouse with courtyard, a few blocks from center",
+          "A typical day: courtyard coffee, walking tours, market shopping, cook dinner",
+          "Best time: weekday mornings for calm streets"
+        ],
+        "watch_out": [
+          "Shared kitchens may close early or have limited cookware; ask first",
+          "Colonial walls are thin; request an interior room away from the street"
+        ],
+        "why_it_fits": [
+          "Courtyard rooms are insulated from street noise, fitting your quiet priority",
+          "Shared kitchen meets kitchen need at lower cost",
+          "Rates usually ~$30-55, comfortably under $60"
+        ]
+      },
+      {
+        "cost_breakdown": [
+          "Flights JFK-Guatemala City ~$400-550",
+          "Lodging ~$175-350 (7 nights at ~$25-50)",
+          "Shuttle ~$70-100 (shared)",
+          "Food ~$120-170",
+          "Activities ~$100-150"
+        ],
+        "estimated_cost": "~$850-1,200",
+        "name": "Boutique hostel private room (quiet-focused, with guest kitchen)",
+        "trip_summary": [
+          "Getting there: JFK to Guatemala City ~5h, shuttle ~1h",
+          "Highlights: Pacaya hike, coffee farm tour, Hobbitenango viewpoint",
+          "Where to stay: calm hostel on the edge of town, private room",
+          "A typical day: early hike, return for lunch, cook dinner in guest kitchen",
+          "Best time: Apr 10-17 mornings are clear for volcano views"
+        ],
+        "watch_out": [
+          "Many Antigua hostels host late social nights; pick one with quiet hours",
+          "Semana Santa crowds fill private rooms early, so book soon"
+        ],
+        "why_it_fits": [
+          "Private room under $50 keeps well inside your budget",
+          "Guest kitchen satisfies your medium kitchen preference",
+          "Choosing a quiet-focused hostel away from bars protects sleep"
+        ]
+      }
+    ]
+  }
+}
