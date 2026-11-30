@@ -451,7 +451,7 @@
           <li><strong>What broke / what I learned:</strong> The scores looked fine at a glance. Only checking the facts (Easter 2027, Lunar New Year 2027, what weekday Feb 16 is) showed that 3 "good-looking" replies were wrong. Fixing one failure also exposed a new one: N3's widened date window now runs into a holiday. Prompt rules can't make the AI fully reliable on calendars, so real holiday data is going into the backlog (#4).</li>
           <li><strong>PRD v4 changes:</strong> AI replies must say up front when a request can't work. Holiday and date facts come from real data, not the model. Prompt changes are scored against the eval baseline before they ship.</li>
           <li><strong>Outside check:</strong> [Pending: target user review of the improved outputs]</li>
-          <li><strong>Cost & time this week:</strong> $0.98 for evals (OpenRouter, Nov 29): 3 runs of the 10 inputs + 30 grading calls. Render hosting $0 · [hours] hours</li>
+          <li><strong>Cost & time this week:</strong> $0.98 for evals (OpenRouter, Nov 29): 3 runs of the 10 inputs + 30 grading calls. Render hosting $0 · ~4 hours (~3 on Tue Nov 24 on the calendar look and user experience, ~1 on Sun Nov 29 on the eval)</li>
         </ul>
       </div>
 
