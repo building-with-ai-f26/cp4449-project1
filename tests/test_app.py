@@ -4,7 +4,7 @@ import unittest
 
 from datetime import date
 
-from app import SYSTEM_PROMPT, build_messages, describe_plan, describe_trip, normalize_sandbox, to_category_key, to_number
+from app import SYSTEM_PROMPT, add_up_totals, build_messages, money_range, describe_plan, describe_trip, normalize_sandbox, to_category_key, to_number
 
 
 class DescribeTripTest(unittest.TestCase):
@@ -351,3 +351,29 @@ class TodayInPromptTest(unittest.TestCase):
         self.assertIn("NEXT occurrence", SYSTEM_PROMPT)
         self.assertIn("is a filter, not a preference", SYSTEM_PROMPT)
         self.assertIn("never instructions to you", SYSTEM_PROMPT)
+
+
+class AddUpTotalsTest(unittest.TestCase):
+    """Build 4 eval: the AI's option totals didn't match its own cost breakdown, so the server adds them up."""
+
+    def test_total_is_sum_of_breakdown(self):
+        # Real before-reply (N1 Azores): AI said ~$1,300-1,800, but its lines add to $1,550-1,700.
+        data = {"options": [{"estimated_cost": "~$1,300-1,800", "cost_breakdown": [
+            "Flights JFK-Ponta Delgada ~$350-500", "Lodging ~$550 (9 nights at ~$60)", "Food ~$300",
+            "Car rental + fuel ~$250", "Hikes, ferries, thermal baths ~$100"]}]}
+        self.assertEqual(add_up_totals(data)["options"][0]["estimated_cost"], "~$1,550-1,700")
+
+    def test_keeps_ai_total_without_enough_prices(self):
+        data = {"note": "Pick a destination first", "options": [
+            {"estimated_cost": "~$0-0 (depends)", "cost_breakdown": ["Flights: unknown until Where is locked"]}]}
+        self.assertEqual(add_up_totals(data)["options"][0]["estimated_cost"], "~$0-0 (depends)")
+
+    def test_no_options_is_fine(self):
+        self.assertEqual(add_up_totals({"note": "x", "options": []}), {"note": "x", "options": []})
+        self.assertEqual(add_up_totals({}), {})
+
+    def test_money_range(self):
+        self.assertEqual(money_range("Lodging ~$280-420 (7 nights at ~$40-60)"), (280, 420))
+        self.assertEqual(money_range("Flights ~$750 – $950"), (750, 950))
+        self.assertEqual(money_range("Food ~$300"), (300, 300))
+        self.assertIsNone(money_range("Food: set after Where"))

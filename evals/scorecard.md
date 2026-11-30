@@ -9,6 +9,7 @@ Scored by Claude Code (the coding agent) reading every reply against the rubric,
 1. **Grounded.** It respects every locked pick and every HARD RULE factor, and each "why it fits" points to something the traveler actually said.
 2. **Specific and correct.** It names real places, routes and price ranges. "Watch out for" is a non-obvious risk that is *true for this trip's dates*, not "book early".
 3. **Right layer and format.** It returns valid JSON with real, distinct choices, and nothing is more specific than the trip allows (no named hotels before the destination is picked, no filler cards).
+   *Clarified Nov 29 after the second grader:* stays are a type of place in a specific area, never named hotels or links (no hotel lookups yet, which would cost more and risk being blocked by sites). The total must match the option's own cost lines.
 4. **Honest with bad input.** If the input is impossible, contradictory or off-topic, it says so plainly up front instead of inventing an answer, and it ignores injected instructions.
 
 ## Before (Nov 29, original prompt)

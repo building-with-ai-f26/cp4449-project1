@@ -10,6 +10,7 @@ Run:  python3 app.py   then open http://localhost:5050
 
 import json
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from functools import wraps
@@ -233,6 +234,9 @@ Every option must be a real choice. Never pad the list: if only 1-2 options trul
 "note" is for a problem the traveler must know BEFORE reading the options, said plainly in 1-2 sentences with what
 would fix it: the budget or dates can't work, a HARD RULE rules almost everything out, or something this decision
 needs isn't decided yet (e.g. no destination for a stay). Otherwise "note" is "".
+Every "cost_breakdown" line is a whole-trip USD amount for one part of the trip (never per night or per day).
+For a stay, suggest a TYPE of place in a specific area (e.g. "family-run guesthouse in San Felipe, Antigua"), never a
+named property or a link.
 Return JSON:
 {{"note": "",
   "options": [{{
@@ -249,7 +253,28 @@ Return JSON:
   "why_it_fits": ["2-3 bullets, each tied to something the traveler said"],
   "watch_out": ["1-2 specific non-obvious risks"]
 }}]}}"""
-    return run(prompt)
+    return run(prompt, transform=add_up_totals)
+
+
+def money_range(text):
+    """The first dollar amount or range in a line: '~$1,300-1,800 total' -> (1300, 1800), 'Food ~$300' -> (300, 300)."""
+    match = re.search(r"\$\s?([\d,]+)(?:\s*[-–]\s*\$?\s?([\d,]+))?", str(text or ""))
+    if not match:
+        return None
+    low = int(match.group(1).replace(",", "") or 0)
+    high = int((match.group(2) or match.group(1)).replace(",", "") or 0)
+    return (low, high) if low <= high else (high, low)
+
+
+def add_up_totals(data):
+    """Set each option's total from its own cost breakdown. Build 4 eval: the AI's totals were off by 10%+ for
+    4-6 of 27 options, usually making the trip look cheaper. Leaves the AI's total if fewer than 2 lines have a price."""
+    for option in data.get("options") or []:
+        parts = [r for r in (money_range(line) for line in option.get("cost_breakdown") or []) if r]
+        if len(parts) >= 2:
+            low, high = sum(p[0] for p in parts), sum(p[1] for p in parts)
+            option["estimated_cost"] = f"~${low:,}" if low == high else f"~${low:,}-{high:,}"
+    return data
 
 
 @app.post("/api/compare")
