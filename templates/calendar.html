@@ -148,6 +148,26 @@
     .foot-note { margin: 0 28px 40px; max-width: 560px; }
     @media (max-width: 760px) { .foot-note { margin: 0 16px 32px; } }
 
+    /* Sandbox: things you want to do but haven't put on a day yet. Drag one onto a day row. */
+    #sandbox .tbar { --bar: var(--pink); }
+    .sb-hint { padding: 12px 18px 4px; font-size: 14px; color: var(--mid); }
+    .sb-item { position: relative; margin: 10px 18px; padding: 8px 30px 8px 10px; border: 2px solid var(--ink); background: var(--cream); cursor: grab; }
+    .sb-item:active { cursor: grabbing; }
+    .sb-item.dragging { opacity: .4; }
+    .sb-item b { display: block; font-weight: 800; line-height: 1.3; }
+    .sb-item .meta { font-size: 14px; color: var(--mid); }
+    .sb-item select { margin-top: 6px; font: inherit; font-size: 14px; border: 2px solid var(--ink); background: var(--paper); padding: 1px 4px; max-width: 100%; }
+    .sb-item .x { position: absolute; top: 6px; right: 8px; border: none; background: none; font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+    .sb-add { border-top: var(--line); margin-top: 10px; }
+    .sb-add summary { padding: 12px 18px; font-weight: 800; cursor: pointer; list-style: none; }
+    .sb-add summary::-webkit-details-marker { display: none; }
+    .sb-add summary:hover { background: var(--cream); }
+    .sb-form { display: grid; gap: 8px; padding: 0 18px 16px; }
+    .sb-form label { font-size: 14px; font-weight: 700; display: grid; gap: 2px; }
+    .sb-form select { font: inherit; border: 2px solid var(--ink); background: var(--paper); padding: 6px 8px; }
+    .dayrow.drop { background: var(--cream); outline: 3px dashed var(--ink); outline-offset: -6px; }
+    .card .where-note { color: var(--mid); font-size: 14px; }
+
     /* Ripple flags (from "Save this version") */
     .flagged { outline: 3px dashed var(--ink); outline-offset: 8px; }
     .flag-list { background: var(--warn); border-bottom: 2px solid var(--ink); padding: 10px 18px; font-size: 14px; }
@@ -233,7 +253,7 @@
     .ai-note { background: var(--warn); border: 2px dashed var(--ink); padding: 6px 12px; font-weight: 600; margin: 14px 20px 0; }
     .opt details { color: var(--mid); }
     .opt summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--ink); }
-    .opt .btn { align-self: flex-start; margin-top: auto; }
+    .opt .actions { margin-top: auto; padding-top: 4px; }
     .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
   </style>
   {% if posthog_key %}
@@ -267,6 +287,7 @@
       <div class="days" id="days"></div>
       <div class="right">
         <section id="budget" class="win"></section>
+        <section id="sandbox" class="win"></section>
         <p class="note">Costs and travel times are AI estimates, not live prices. Double-check before booking.</p>
       </div>
     </div>
@@ -344,6 +365,10 @@
       legs: { "Antigua": { nightly: 35, order: 0 }, "Lake Atitlán": { nightly: 50, order: 1 }, "Tikal": { nightly: 35, order: 2 } },
       flights: { route: "JFK ⇄ Guatemala City", est_cost: 480 },
       foodPerDay: 15,
+      sandbox: [
+        { id: "sb1", title: "Café del Mundo", kind: "activity", leg: "Lake Atitlán", area: "", days: 1, est_cost: 10 },
+        { id: "sb2", title: "Hike San Pedro volcano", kind: "activity", leg: "Lake Atitlán", area: "San Pedro La Laguna", days: 1, est_cost: 25 },
+      ],
       days: [
         { items: [it("Fly JFK → Guatemala City", "flight", "Antigua", 0), it("Shuttle to Antigua", "transport", "Antigua", 30)] },
         { items: [it("Walk the old town + cafés", "activity", "Antigua", 20)] },
@@ -436,7 +461,7 @@
 
   // ---------- rendering ----------
   function render() {
-    renderHeader(); renderDays(); renderBudget();
+    renderHeader(); renderDays(); renderBudget(); renderSandbox();
     save();
   }
 
@@ -527,13 +552,13 @@
   function dayRow(d, i) {
     const cards = d.items.map(it => `
       <div class="card ${esc(it.kind)}">
-        <div>${KIND_ICON[it.kind] ? KIND_ICON[it.kind] + " " : ""}${esc(it.title)}${it.of > 1 ? ` <span class="part">(day ${it.part} of ${it.of})</span>` : ""}</div>
+        <div>${KIND_ICON[it.kind] ? KIND_ICON[it.kind] + " " : ""}${esc(it.title)}${it.of > 1 ? ` <span class="part">(day ${it.part} of ${it.of})</span>` : ""}${placeNote(it, i)}</div>
         ${it.watch_out && it.part === 1 ? `<div class="w">! ${esc(it.watch_out)}</div>` : ""}
         <button class="x" title="Remove" aria-label="Remove ${esc(it.title)}" onclick="unplace('${it.id}')">×</button>
       </div>`).join("");
     const cost = d.items.reduce((s, it) => s + (it.est_cost || 0), 0);
     return `
-      <div class="dayrow">
+      <div class="dayrow" ondragover="dragOver(event, this)" ondragleave="this.classList.remove('drop')" ondrop="dropOn(event, ${i})">
         <span class="date">${esc(plan.startDate ? dateFor(i) : `Day ${i + 1}`)}</span>
         <div>
         ${cards || `<div class="no-items">—</div>`}
@@ -559,6 +584,79 @@
         ${g.days.map(i => dayRow(plan.days[i], i)).join("")}
       </section>`).join("") + (plan.days.length ? `<div>${addDay}</div>` : `<div class="empty-days">No days yet. Pick <b>How many days</b>, or ${addDay}</div>`);
   }
+
+  // ---------- Sandbox: not on a day yet ----------
+  const KIND_WORD = { activity: "activity", transport: "getting around", rest: "rest", flight: "flight" };
+  // "Lake Atitlán (San Pedro La Laguna)", or just one of them, or "".
+  const placeText = (leg, area) => leg && area ? `${leg} (${area})` : (leg || area || "");
+  // On a day row, say where a sandbox item is when it's not where you sleep that day (or when it names a town).
+  function placeNote(it, i) {
+    const text = it.place && it.place !== dayLeg(i) ? placeText(it.place, it.area) : (it.area || "");
+    return text && it.part === 1 ? ` <span class="where-note">· ${esc(text)}</span>` : "";
+  }
+  // Stops you could pick when adding something: the ones on the calendar plus any in the sandbox.
+  const knownStops = () => [...new Set([...stopGroups().map(g => g.leg), ...plan.sandbox.map(x => x.leg)].filter(Boolean))];
+
+  function renderSandbox() {
+    const el = $("sandbox");
+    if (!el) return;
+    const dayOpts = plan.days.map((d, i) => `<option value="${i}">${esc(plan.startDate ? dateFor(i) : `Day ${i + 1}`)}${dayLeg(i) ? " · " + esc(dayLeg(i)) : ""}</option>`).join("");
+    el.innerHTML = `
+      ${tbar("sandbox")}
+      <div class="sb-hint">${plan.sandbox.length ? "Not on a day yet. Drag one onto a day." : "Things you want to do but haven't put on a day yet."}</div>
+      ${plan.sandbox.map(x => `
+        <div class="sb-item" draggable="true" ondragstart="dragStart(event, '${esc(x.id)}')" ondragend="this.classList.remove('dragging')">
+          <b>${esc(x.title)}</b>
+          <span class="meta">${[placeText(x.leg, x.area), KIND_WORD[x.kind] || x.kind, x.days > 1 ? `${x.days} days` : "", x.est_cost ? money(x.est_cost) : ""].filter(Boolean).map(esc).join(" · ")}</span>
+          ${plan.days.length ? `<div><select aria-label="Put ${esc(x.title)} on a day" onchange="if(this.value!=='')place('${esc(x.id)}', Number(this.value))">
+            <option value="">Put on a day…</option>${dayOpts}</select></div>` : ""}
+          <button class="x" title="Remove" aria-label="Remove ${esc(x.title)}" onclick="removeFromSandbox('${esc(x.id)}')">×</button>
+        </div>`).join("")}
+      <details class="sb-add" ${plan.sandbox.length ? "" : "open"}>
+        <summary>+ add something</summary>
+        <div class="sb-form">
+          <label>What<input type="text" id="sb-title" placeholder="e.g. Café del Mundo" onkeydown="if(event.key==='Enter')addToSandbox()" /></label>
+          <label>Stop<input type="text" id="sb-leg" list="sb-stops" placeholder="e.g. Lake Atitlán" /></label>
+          <datalist id="sb-stops">${knownStops().map(l => `<option value="${esc(l)}"></option>`).join("")}</datalist>
+          <label>Town (optional)<input type="text" id="sb-area" placeholder="e.g. San Marcos" /></label>
+          <label>Type<select id="sb-kind"><option value="activity">Activity</option><option value="transport">Getting around</option><option value="rest">Rest</option></select></label>
+          <label>Cost (optional)<input type="text" id="sb-cost" inputmode="numeric" placeholder="e.g. 15" /></label>
+          <button class="btn btn-sm" onclick="addToSandbox()">Add to sandbox</button>
+        </div>
+      </details>`;
+  }
+
+  function addToSandbox() {
+    const title = $("sb-title").value.trim();
+    if (!title) { $("sb-title").focus(); return; }
+    const cost = Number(($("sb-cost").value.replace(/,/g, "").match(/\d+/) || [0])[0]);
+    plan.sandbox.push({ id: uid(), title, kind: $("sb-kind").value, leg: $("sb-leg").value.trim(), area: $("sb-area").value.trim(), days: 1, est_cost: cost });
+    render();
+    $("sandbox").querySelector(".sb-add").open = true;
+    $("sb-title").focus();
+  }
+  function removeFromSandbox(id) { plan.sandbox = plan.sandbox.filter(x => x.id !== id); render(); }
+
+  // Put a sandbox item on day i (and the days after it, for multi-day items). Taking it off the day sends it back.
+  // It sleeps where that day already sleeps, unless it's travel: travel moves you to its stop.
+  function place(id, i) {
+    const k = plan.sandbox.findIndex(x => x.id === id);
+    if (k < 0 || !plan.days[i]) return;
+    const src = plan.sandbox[k], n = Math.max(1, src.days || 1), itemId = uid();
+    ensureDays(i + n);
+    const leg = src.kind === "transport" ? (src.leg || dayLeg(i)) : (dayLeg(i) || src.leg || null);
+    for (let p = 0; p < n; p++) {
+      plan.days[i + p].items.push({ uid: uid(), id: itemId, part: p + 1, of: n, title: src.title, kind: src.kind, leg,
+        place: src.leg || "", area: src.area || "", est_cost: p === 0 ? (src.est_cost || 0) : 0, watch_out: src.watch_out || "", src });
+    }
+    plan.sandbox.splice(k, 1);
+    render();
+  }
+
+  // Drag and drop (mouse). On phones, use the "Put on a day…" menu instead.
+  function dragStart(e, id) { e.dataTransfer.setData("text/plain", id); e.dataTransfer.effectAllowed = "move"; e.currentTarget.classList.add("dragging"); }
+  function dragOver(e, row) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; row.classList.add("drop"); }
+  function dropOn(e, i) { e.preventDefault(); e.currentTarget.classList.remove("drop"); place(e.dataTransfer.getData("text/plain"), i); }
 
   function diamond(text, small) { return `<div class="diamond ${small ? "small" : ""}"><span>${esc(text)}</span></div>`; }
 
@@ -740,7 +838,10 @@
             <ul>${(o.why_it_fits || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
             ${(o.watch_out || []).length ? `<ul class="wo">${o.watch_out.map(x => `<li>! ${esc(x)}</li>`).join("")}</ul>` : ""}
             ${(o.trip_summary || []).length ? `<details><summary>More detail</summary><ul>${o.trip_summary.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
-            <button class="btn btn-sm" onclick="choose(${i})">${r.chosen === o.name ? "✓ Chosen" : "Choose this"}</button>
+            <div class="actions">
+              <button class="btn btn-sm" onclick="choose(${i})">${r.chosen === o.name ? "✓ Chosen" : "Choose this"}</button>
+              ${key === "activities" ? `<button class="btn btn-sm" onclick="saveForLater(${i}, this)">${plan.sandbox.some(x => x.title === o.name) ? "✓ In sandbox" : "Save for later"}</button>` : ""}
+            </div>
           </div>`).join("")}</div>
       </section>
       <section class="panel pad">
@@ -772,6 +873,18 @@
       save(); renderResearch();
     } catch (e) { showError(e.message); done(btn); }
   }
+  // Activities research: keep an option in the sandbox to put on a day later. Guess its stop from the text.
+  function saveForLater(i, btn) {
+    const o = R(TOPIC).options[i];
+    if (plan.sandbox.some(x => x.title === o.name)) return;
+    const text = [o.name, ...(o.why_it_fits || []), ...(o.trip_summary || [])].join(" ");
+    const leg = Object.keys(plan.legs || {}).find(l => text.includes(l)) || "";
+    const cost = Number((String(o.estimated_cost || "").replace(/,/g, "").match(/\d+/) || [0])[0]);
+    plan.sandbox.push({ id: uid(), title: o.name, kind: "activity", leg, area: "", days: 1, est_cost: cost, watch_out: (o.watch_out || [])[0] || "" });
+    save();
+    btn.textContent = "✓ In sandbox";
+  }
+
   function choose(i) {
     const o = R(TOPIC).options[i];
     R(TOPIC).chosen = o.name;
