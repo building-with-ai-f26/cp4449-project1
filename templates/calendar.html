@@ -100,11 +100,6 @@
 
     /* Itinerary: one window per stop, one row per day */
     .days { display: flex; flex-direction: column; gap: 28px; }
-    .stop-group:nth-child(5n+1) { --bar: var(--peach); }
-    .stop-group:nth-child(5n+2) { --bar: var(--blue); }
-    .stop-group:nth-child(5n+3) { --bar: var(--green); }
-    .stop-group:nth-child(5n+4) { --bar: var(--pink); }
-    .stop-group:nth-child(5n+5) { --bar: var(--lilac); }
     .stop-group .tbar { text-transform: lowercase; }
     .dayrow { display: grid; grid-template-columns: 116px minmax(0, 1fr) 56px; gap: 14px; padding: 16px 18px; border-bottom: 2px solid var(--ink); align-items: start; }
     .dayrow:last-child { border-bottom: none; }
@@ -166,6 +161,14 @@
     .sb-form label { font-size: 14px; font-weight: 700; display: grid; gap: 2px; }
     .sb-form select { font: inherit; border: 2px solid var(--ink); background: var(--paper); padding: 6px 8px; }
     .dayrow.drop { background: var(--cream); outline: 3px dashed var(--ink); outline-offset: -6px; }
+    /* Travel box between two stop windows, joined to them by short lines */
+    .travel { position: relative; width: min(600px, 100%); margin: 0 auto; }
+    .travel::before, .travel::after { content: ""; position: absolute; left: 50%; height: 28px; border-left: 3px solid var(--ink); }
+    .travel::before { top: -31px; } .travel::after { bottom: -34px; }
+    .travel .tbar { --bar: var(--menu); text-transform: lowercase; }
+    .travel .dayrow { background: var(--cream); }
+    .travel .add-own { margin-top: 0; }
+    .travel .card { font-size: 16px; }
     .card .where-note { color: var(--mid); font-size: 14px; }
 
     /* Ripple flags (from "Save this version") */
@@ -549,19 +552,20 @@
   }
 
   // One row per day: date | what you're doing | that day's cost.
-  function dayRow(d, i) {
-    const cards = d.items.map(it => `
+  function dayRow(d, i, hidden = new Set()) {
+    const shown = d.items.filter(it => !hidden.has(it.uid));
+    const cards = shown.map(it => `
       <div class="card ${esc(it.kind)}">
         <div>${KIND_ICON[it.kind] ? KIND_ICON[it.kind] + " " : ""}${esc(it.title)}${it.of > 1 ? ` <span class="part">(day ${it.part} of ${it.of})</span>` : ""}${placeNote(it, i)}</div>
         ${it.watch_out && it.part === 1 ? `<div class="w">! ${esc(it.watch_out)}</div>` : ""}
         <button class="x" title="Remove" aria-label="Remove ${esc(it.title)}" onclick="unplace('${it.id}')">×</button>
       </div>`).join("");
-    const cost = d.items.reduce((s, it) => s + (it.est_cost || 0), 0);
+    const cost = shown.reduce((s, it) => s + (it.est_cost || 0), 0);
     return `
       <div class="dayrow" ondragover="dragOver(event, this)" ondragleave="this.classList.remove('drop')" ondrop="dropOn(event, ${i})">
-        <span class="date">${esc(plan.startDate ? dateFor(i) : `Day ${i + 1}`)}</span>
+        <span class="date">${esc(dayLabel(i))}</span>
         <div>
-        ${cards || `<div class="no-items">—</div>`}
+        ${cards || `<div class="no-items">${shown.length < d.items.length ? "Travel day" : "—"}</div>`}
         <div class="day-extra">
           <input type="text" class="add-own" placeholder="+ add something" aria-label="Add something to day ${i + 1}" onkeydown="if(event.key==='Enter'){addOwn(${i}, this.value)}" />
           <div class="daytools">
@@ -574,15 +578,53 @@
       </div>`;
   }
 
-  // One window per stop ("antigua — apr 10–12"), one row per day inside it.
+  const STOP_COLORS = ["--peach", "--blue", "--green", "--pink", "--lilac"];
+  const dayLabel = (i) => plan.startDate ? dateFor(i) : `Day ${i + 1}`;
+
+  // Travel box between two stops: the "getting around" items on the arrival day that take you to the new stop.
+  // They show here instead of in the day row. Empty box = type how you're getting there, or drop something on it.
+  function travelBox(from, to, i, items) {
+    const cards = items.map(it => `
+      <div class="card transport">${esc(it.title)}${placeNote(it, i)}
+        <button class="x" title="Remove" aria-label="Remove ${esc(it.title)}" onclick="unplace('${it.id}')">×</button></div>`).join("");
+    const cost = items.reduce((s, it) => s + (it.est_cost || 0), 0);
+    const toArg = JSON.stringify(to).replace(/"/g, "&quot;");
+    return `
+      <section class="win travel">
+        ${tbar(`travel · ${from || "?"} → ${to}`)}
+        <div class="dayrow" ondragover="dragOver(event, this)" ondragleave="this.classList.remove('drop')" ondrop="dropOn(event, ${i}, ${toArg})">
+          <span class="date">${esc(dayLabel(i))}</span>
+          <div>${cards || `<input type="text" class="add-own" placeholder="How are you getting there? e.g. Shuttle $25" aria-label="How you get from ${esc(from)} to ${esc(to)}" onkeydown="if(event.key==='Enter'){addTravel(${i}, ${toArg}, this.value)}" />`}</div>
+          <span class="c">${cost ? "$" + Math.round(cost) : "–"}</span>
+        </div>
+      </section>`;
+  }
+
+  // One window per stop ("antigua — apr 10–12"), one row per day inside it, with a travel box between stops.
   function renderDays() {
     if (isEmpty()) { $("days").innerHTML = ""; return; }   // the next-step window at the top says how to start
     const addDay = `<div class="add-day" role="button" tabindex="0" onclick="insertDay(${plan.days.length - 1})" onkeydown="if(event.key==='Enter')insertDay(${plan.days.length - 1})">+ add a day</div>`;
-    $("days").innerHTML = stopGroups().map(g => `
-      <section class="win stop-group">
+    const groups = stopGroups();
+    $("days").innerHTML = groups.map((g, gi) => {
+      const first = g.days[0];
+      const travel = gi > 0 && g.leg ? plan.days[first].items.filter(it => it.kind === "transport" && it.leg === g.leg) : [];
+      const hidden = new Set(travel.map(it => it.uid));
+      return (gi > 0 && g.leg ? travelBox(groups[gi - 1].leg, g.leg, first, travel) : "") + `
+      <section class="win stop-group" style="--bar: var(${STOP_COLORS[gi % STOP_COLORS.length]})">
         ${tbar(`${g.leg || "Not placed yet"} — ${dayRange(g.days[0], g.days[g.days.length - 1])}`)}
-        ${g.days.map(i => dayRow(plan.days[i], i)).join("")}
-      </section>`).join("") + (plan.days.length ? `<div>${addDay}</div>` : `<div class="empty-days">No days yet. Pick <b>How many days</b>, or ${addDay}</div>`);
+        ${g.days.map(i => dayRow(plan.days[i], i, i === first ? hidden : undefined)).join("")}
+      </section>`;
+    }).join("") + (plan.days.length ? `<div>${addDay}</div>` : `<div class="empty-days">No days yet. Pick <b>How many days</b>, or ${addDay}</div>`);
+  }
+
+  // Typed into an empty travel box: "Shuttle $25" -> a getting-around item on the arrival day that takes you to that stop.
+  function addTravel(i, to, text) {
+    text = String(text || "").trim();
+    if (!text) return;
+    const m = text.match(/\$\s?([\d,]+)/);
+    const title = m ? text.replace(m[0], "").trim() || text : text;
+    plan.days[i].items.unshift({ uid: uid(), id: uid(), part: 1, of: 1, title, kind: "transport", leg: to, est_cost: m ? Number(m[1].replace(/,/g, "")) : 0 });
+    render();
   }
 
   // ---------- Sandbox: not on a day yet ----------
@@ -639,14 +681,16 @@
 
   // Put a sandbox item on day i (and the days after it, for multi-day items). Taking it off the day sends it back.
   // It sleeps where that day already sleeps, unless it's travel: travel moves you to its stop.
-  function place(id, i) {
+  function place(id, i, travelTo) {
     const k = plan.sandbox.findIndex(x => x.id === id);
     if (k < 0 || !plan.days[i]) return;
     const src = plan.sandbox[k], n = Math.max(1, src.days || 1), itemId = uid();
     ensureDays(i + n);
-    const leg = src.kind === "transport" ? (src.leg || dayLeg(i)) : (dayLeg(i) || src.leg || null);
+    // Dropped on a travel box: it becomes the trip to that stop.
+    const kind = travelTo ? "transport" : src.kind;
+    const leg = travelTo || (src.kind === "transport" ? (src.leg || dayLeg(i)) : (dayLeg(i) || src.leg || null));
     for (let p = 0; p < n; p++) {
-      plan.days[i + p].items.push({ uid: uid(), id: itemId, part: p + 1, of: n, title: src.title, kind: src.kind, leg,
+      plan.days[i + p].items.push({ uid: uid(), id: itemId, part: p + 1, of: n, title: src.title, kind, leg,
         place: src.leg || "", area: src.area || "", est_cost: p === 0 ? (src.est_cost || 0) : 0, watch_out: src.watch_out || "", src });
     }
     plan.sandbox.splice(k, 1);
@@ -656,7 +700,7 @@
   // Drag and drop (mouse). On phones, use the "Put on a day…" menu instead.
   function dragStart(e, id) { e.dataTransfer.setData("text/plain", id); e.dataTransfer.effectAllowed = "move"; e.currentTarget.classList.add("dragging"); }
   function dragOver(e, row) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; row.classList.add("drop"); }
-  function dropOn(e, i) { e.preventDefault(); e.currentTarget.classList.remove("drop"); place(e.dataTransfer.getData("text/plain"), i); }
+  function dropOn(e, i, travelTo) { e.preventDefault(); e.currentTarget.classList.remove("drop"); place(e.dataTransfer.getData("text/plain"), i, travelTo); }
 
   function diamond(text, small) { return `<div class="diamond ${small ? "small" : ""}"><span>${esc(text)}</span></div>`; }
 
