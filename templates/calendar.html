@@ -5,187 +5,236 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nextstop · Trip calendar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
   <style>
-    /* Timetable look. Layout: Decisions (quiet sidebar, navigation) | itinerary (widest, the main content) | Budget (quiet sidebar).
-       Exactly three type sizes: --l for section headings and the total, --m for activities and decision values,
-       --s for dates, costs and status. Orange only for warnings and the one next step (the only filled button). */
+    /* Retro desktop look: content lives in "windows" (thick black outline, hard shadow, colored title bar) on a checkered background.
+       Layout: menu bar, then trip name + next-step window, then Decisions | itinerary (widest) | Budget. */
     :root {
-      --paper: #f2f0ea; --ink: #14171c; --signal: #e2541b;
-      --mid: #5f5f5f; --light: #8f8c85; --hair: rgba(20, 23, 28, .18); --hover: rgba(20, 23, 28, .06);
-      --display: "Libre Caslon Display", "Didot", "Bodoni 72", Georgia, serif;
-      --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-      --l: 30px; --m: 16px; --s: 13px;
+      --ink: #000; --paper: #fff; --mid: #555; --light: #8a8a8a;
+      --desk: #eeebf6; --check: #e3dff0; --menu: #d9d9d9;
+      --yellow: #f9dc6e; --cream: #fff6cc; --pink: #ee86b6; --peach: #f4b183; --blue: #9cc5f5;
+      --green: #a6d58e; --lilac: #c4b8f5; --warn: #fdeba3;
+      --font: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --line: 3px solid var(--ink); --shadow: 6px 6px 0 var(--ink);
       color-scheme: light;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: var(--m); line-height: 1.5;
-           -webkit-font-smoothing: antialiased; }
+    body { margin: 0; color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+           background-color: var(--desk);
+           background-image: conic-gradient(var(--check) 25%, transparent 0 50%, var(--check) 0 75%, transparent 0);
+           background-size: 8px 8px; }
     a { color: inherit; }
     h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; margin: 0; }
-    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-    .num, .date, .c, .d { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .num, .date, .c { font-variant-numeric: tabular-nums; }
 
-    /* Masthead */
-    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding: 18px 28px 0; }
-    .logo { font-family: var(--display); font-size: var(--l); line-height: 1; }
-    .logo span { color: var(--signal); }
-    .header-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: var(--s); }
-    .link-btn { background: none; border: none; color: var(--mid); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
-    .link-btn:hover { color: var(--ink); }
-    .masthead-rule { border: none; border-top: 4px solid var(--ink); margin: 12px 28px 28px; }
-    .masthead-rule.thin { display: none; }
-    #error { padding: 0 28px; }
-    .error { border-left: 4px solid var(--signal); padding: 6px 12px; margin-bottom: 14px; }
+    /* ---------- Menu bar ---------- */
+    .menubar { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap;
+               background: var(--menu); border-bottom: var(--line); padding: 10px 28px; }
+    .menubar nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; line-height: 1; }
+    .logo-mark { width: 38px; height: 38px; border: var(--line); border-radius: 9px; background: var(--yellow); display: grid; place-items: center; font-size: 18px; }
+    .menu-link { font-weight: 700; text-decoration: none; }
+    .menu-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .header-links { display: flex; gap: 26px; flex-wrap: wrap; }
+    .link-btn { background: none; border: none; color: var(--ink); cursor: pointer; font: inherit; font-weight: 600; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+    .link-btn:hover { text-decoration-thickness: 2px; }
+    #error { padding: 20px 28px 0; }
+    .error { background: var(--paper); border: var(--line); box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px; font-weight: 600; max-width: 760px; }
+    .error::before { content: "! "; }
 
-    /* ---------- Calendar: three columns, itinerary widest ---------- */
-    .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr) 230px; gap: 44px; padding: 0 28px 40px; align-items: start; }
-    .layout > div, .board { display: contents; }   /* let Decisions, days and Budget sit side by side in one grid */
-    #hl { grid-column: 1; grid-row: 1; } #days { grid-column: 2; grid-row: 1; } #budget { grid-column: 3; grid-row: 1; }
-    @media (max-width: 1000px) {
-      .layout { grid-template-columns: 220px minmax(0, 1fr); }
-      #budget { grid-column: 2; grid-row: 2; }
+    /* ---------- Window component ---------- */
+    .win { background: var(--paper); border: var(--line); box-shadow: var(--shadow); min-width: 0; }
+    .tbar { position: relative; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0 52px;
+            background: var(--bar, var(--menu)); border-bottom: var(--line); font-size: 15px; font-weight: 700; line-height: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* the two circles on the left of every title bar */
+    .tbar::before { content: ""; position: absolute; left: 12px; top: 6px; width: 40px; height: 18px;
+                    background: radial-gradient(circle, var(--paper) 0 6px, var(--ink) 6.5px 8.5px, transparent 9px) 0 0 / 22px 18px repeat-x; }
+    .wbody { padding: 18px 20px; }
+
+    /* ---------- Overview: header row ---------- */
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap; padding: 44px 28px 40px; }
+    .trip-name { font-size: 72px; font-weight: 800; line-height: .95; letter-spacing: -0.035em; margin: 0 0 18px; overflow-wrap: anywhere; }
+    .trip-sub { margin: 0; font-size: 20px; font-weight: 600; }
+    #next { width: 100%; max-width: 610px; }
+    #next .win { --bar: var(--yellow); }
+    #next .wbody { background: var(--cream); display: flex; align-items: center; gap: 20px; padding: 20px; }
+    #next .wbody > div { flex: 1; min-width: 0; }
+    #next h2 { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 4px; }
+    #next p { margin: 0; }
+
+    /* ---------- Overview: three columns ---------- */
+    .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr) 270px; gap: 40px; padding: 0 28px 60px; align-items: start; }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 260px minmax(0, 1fr); }
+      .right { grid-column: 2; }
     }
     @media (max-width: 760px) {
-      .layout { grid-template-columns: minmax(0, 1fr); padding: 0 16px 40px; }
-      #days { grid-column: 1; grid-row: 1; } #hl { grid-column: 1; grid-row: 2; } #budget { grid-column: 1; grid-row: 3; }
-      header { padding: 16px 16px 0; } .masthead-rule { margin-left: 16px; margin-right: 16px; } #error { padding: 0 16px; }
+      .menubar { padding: 10px 16px; }
+      .head-row { padding: 28px 16px 28px; }
+      .trip-name { font-size: 48px; }
+      .trip-sub { font-size: 17px; }
+      .layout { grid-template-columns: minmax(0, 1fr); padding: 0 16px 48px; gap: 28px; }
+      .right { grid-column: 1; }
+      #days { order: -1; }
+      #error { padding: 16px 16px 0; }
+      #next .wbody { flex-direction: column; align-items: flex-start; }
+      .dayrow { grid-template-columns: 84px minmax(0, 1fr) 44px; gap: 10px; padding: 14px; }
     }
-    .side-title { font-family: var(--display); font-size: var(--l); line-height: 1; margin: 0 0 12px; color: var(--mid); }
 
     /* Decisions: each row is one link to its research page */
-    #hl, #budget { position: sticky; top: 12px; color: var(--mid); }
-    .topic { display: block; text-decoration: none; padding: 8px 10px; margin: 0 -10px; cursor: pointer; }
-    .topic:hover { background: var(--hover); }
-    .topic-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .topic .name { font-weight: 600; color: var(--ink); }
-    .st { font-size: var(--s); color: var(--light); }
-    .st.s1, .st.s2 { color: var(--mid); }
-    .st.s3 { color: var(--ink); }
-    .pick { display: block; color: var(--mid); }
-    .pick .rough { font-style: italic; }
-    .topic.next { margin-block: 4px; }
-    .topic .btn { margin-top: 8px; }
+    #hl .tbar { --bar: var(--menu); }
+    .topic { display: block; text-decoration: none; padding: 14px 18px; border-bottom: var(--line); cursor: pointer; }
+    .topic:last-child { border-bottom: none; }
+    .topic:hover { background: var(--cream); }
+    .topic.next { background: var(--yellow); }
+    .topic .name { font-weight: 800; }
+    .st { font-size: 14px; color: var(--mid); }
+    .st::before { content: " · "; }
+    .pill { display: inline-block; font-size: 13px; font-weight: 700; line-height: 1; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 999px; margin-left: 4px; vertical-align: 1px; background: var(--paper); }
+    .pill.done { background: var(--green); }
+    .pick { display: block; margin-top: 2px; }
+    .pick .rough { font-style: italic; color: var(--mid); }
     .tbd { color: var(--light); }
 
-    /* Itinerary: days grouped under their stop */
-    .days { display: flex; flex-direction: column; gap: 32px; }
-    .stop-group > h3 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
-    .stop-group > h3 .where { font-weight: 700; font-size: var(--l); line-height: 1.1; }
-    .stop-group > h3 .date { font-size: var(--s); color: var(--mid); }
-    .daygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px 26px; }
-    .daycol { display: flex; flex-direction: column; min-width: 0; }
-    .dhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-    .dhead .d { font-weight: 600; font-size: var(--m); }
-    .dhead .date { font-size: var(--s); color: var(--mid); }
-    .cards { display: flex; flex-direction: column; gap: 10px; }
-    .card { position: relative; padding-right: 18px; }
-    .card .part, .card .c { color: var(--mid); font-size: var(--s); }
-    .card .w { color: var(--signal); font-size: var(--s); margin-top: 2px; }
-    .card .x { position: absolute; top: 0; right: 0; border: none; background: none; color: var(--mid); cursor: pointer; font: inherit; padding: 0; opacity: 0; }
+    /* Itinerary: one window per stop, one row per day */
+    .days { display: flex; flex-direction: column; gap: 28px; }
+    .stop-group:nth-child(5n+1) { --bar: var(--peach); }
+    .stop-group:nth-child(5n+2) { --bar: var(--blue); }
+    .stop-group:nth-child(5n+3) { --bar: var(--green); }
+    .stop-group:nth-child(5n+4) { --bar: var(--pink); }
+    .stop-group:nth-child(5n+5) { --bar: var(--lilac); }
+    .stop-group .tbar { text-transform: lowercase; }
+    .dayrow { display: grid; grid-template-columns: 116px minmax(0, 1fr) 56px; gap: 14px; padding: 16px 18px; border-bottom: 2px solid var(--ink); align-items: start; }
+    .dayrow:last-child { border-bottom: none; }
+    .dayrow .date { color: var(--mid); font-size: 15px; padding-top: 2px; }
+    .dayrow .c { color: var(--mid); font-size: 15px; text-align: right; padding-top: 2px; }
+    .card { position: relative; padding-right: 22px; font-size: 17px; }
+    .card + .card { margin-top: 4px; }
+    .card .part { color: var(--mid); font-size: 14px; }
+    .card .w { display: inline-block; margin-top: 8px; background: var(--warn); border: 2px dashed var(--ink); padding: 3px 10px; font-size: 15px; font-weight: 600; }
+    .card .x { position: absolute; top: 0; right: 0; border: none; background: none; color: var(--ink); cursor: pointer; font: inherit; font-weight: 700; padding: 0; opacity: 0; }
     .card:hover .x, .card .x:focus-visible { opacity: 1; }
     .card.custom { font-style: italic; }
-    /* Collapsed to zero height until you hover or tab into the day */
+    .no-items { color: var(--light); }
+    /* Add/remove tools stay collapsed until you hover or tab into the day */
     .day-extra { max-height: 0; overflow: hidden; opacity: 0; transition: opacity .15s; }
-    .daycol:hover .day-extra, .daycol:focus-within .day-extra { max-height: 90px; opacity: 1; }
+    .dayrow:hover .day-extra, .dayrow:focus-within .day-extra { max-height: 90px; opacity: 1; }
     input.add-own { margin-top: 10px; }
-    .daytools { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--s); }
-    .add-day { align-self: flex-start; color: var(--mid); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--s); }
-    .add-day:hover { color: var(--ink); }
-    .empty-days { color: var(--mid); max-width: 36ch; }
-    .hero { max-width: 560px; }
-    .hero h2 { font-family: var(--display); font-size: var(--l); line-height: 1.1; margin: 0 0 8px; }
-    .hero p { margin: 0 0 18px; color: var(--mid); }
+    .daytools { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; }
+    .add-day { align-self: flex-start; display: inline-block; background: var(--paper); border: var(--line); padding: 6px 14px; font-weight: 800; cursor: pointer; }
+    .add-day:hover { background: var(--cream); }
+    .empty-days { max-width: 40ch; }
 
     /* Budget: total, over/under, one subtotal per category that opens on click */
-    .big-total { font-family: var(--display); font-size: var(--l); line-height: 1; color: var(--ink); }
-    .of { margin: 6px 0 14px; font-size: var(--s); }
-    .of.over { color: var(--signal); }
-    .cat { border-top: 1px solid var(--hair); }
-    .cat summary { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; cursor: pointer; list-style: none; }
+    .right { display: flex; flex-direction: column; gap: 28px; }
+    #budget .tbar { --bar: var(--lilac); }
+    .total-box { padding: 18px 18px 18px; border-bottom: var(--line); }
+    .big-total { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .of { display: inline-block; margin-top: 12px; font-size: 15px; font-weight: 700; border: 2px solid var(--ink); padding: 2px 10px; background: var(--green); }
+    .of.over { background: var(--pink); }
+    .of:empty { display: none; }
+    .cat { border-bottom: 2px solid var(--ink); }
+    .cat:last-of-type { border-bottom: none; }
+    .cat summary { display: flex; justify-content: space-between; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font-size: 17px; }
     .cat summary::-webkit-details-marker { display: none; }
-    .cat summary::before { content: "+"; font-family: var(--mono); width: 14px; color: var(--light); }
-    .cat[open] summary::before { content: "−"; }
+    .cat summary:hover { background: var(--cream); }
     .cat summary .lbl { flex: 1; }
-    .cat summary:hover { color: var(--ink); }
-    .cat summary .num, .row .num { font-size: var(--s); }
-    .row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0 2px 14px; font-size: var(--s); }
-    .row .m { font-family: var(--mono); }
-    .cat[open] { padding-bottom: 8px; }
-    .bar { display: none; }
+    .cat summary .num { font-weight: 600; }
+    .row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 18px 2px 30px; font-size: 14px; color: var(--mid); }
+    .cat[open] { padding-bottom: 10px; }
+    .note { margin: 0; padding: 10px 14px; font-size: 14px; background: var(--paper); border: 2px solid var(--ink); }
+    .foot-note { margin: 0 28px 40px; max-width: 560px; }
+    @media (max-width: 760px) { .foot-note { margin: 0 16px 32px; } }
 
     /* Ripple flags (from "Save this version") */
-    .flagged { outline: 2px solid var(--signal); outline-offset: 6px; }
-    .diamond { margin-top: 14px; border-left: 4px solid var(--signal); padding: 4px 10px; font-size: var(--s); }
-    .flag-list { color: var(--signal); padding-bottom: 6px; font-size: var(--s); }
+    .flagged { outline: 3px dashed var(--ink); outline-offset: 8px; }
+    .flag-list { background: var(--warn); border-bottom: 2px solid var(--ink); padding: 10px 18px; font-size: 14px; }
     .flag-list ul { margin: 2px 0 0; padding-left: 16px; }
-    .note { color: var(--mid); font-size: var(--s); margin: 0 28px 30px; }
+    .diamond { margin: 0 18px 14px; background: var(--warn); border: 2px dashed var(--ink); padding: 4px 10px; font-size: 14px; font-weight: 600; }
 
-    /* ---------- Inputs and buttons. Only .primary is filled (orange); everything else is an outline. ---------- */
-    textarea, input[type=text] { width: 100%; font: inherit; color: var(--ink); background: transparent; border: none; border-bottom: 1px solid var(--ink);
-      border-radius: 0; padding: 5px 0; resize: none; }
-    textarea:focus, input[type=text]:focus { outline: none; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+    /* ---------- Inputs and buttons. Only .primary is filled (pink). ---------- */
+    textarea, input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink);
+      border-radius: 0; padding: 7px 10px; resize: none; }
+    textarea:focus, input[type=text]:focus { outline: none; box-shadow: 3px 3px 0 var(--ink); }
     ::placeholder { color: var(--light); }
-    .btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
-           padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
-    .btn:hover:not(:disabled) { background: var(--hover); }
-    .btn.primary { background: var(--signal); border-color: var(--signal); color: #fff; }
-    .btn.primary:hover:not(:disabled) { background: #c94612; border-color: #c94612; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 0;
+           box-shadow: 3px 3px 0 var(--ink); padding: 8px 16px; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+    .btn:hover:not(:disabled) { background: var(--cream); }
+    .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+    .btn.primary { background: var(--pink); }
+    .btn.primary:hover:not(:disabled) { background: #e874a9; }
+    #next .btn.primary { font-size: 18px; padding: 12px 20px; max-width: 200px; box-shadow: 4px 4px 0 var(--ink); }
     .btn:disabled { opacity: .55; cursor: wait; }
-    .btn-sm { padding: 3px 10px; font-size: var(--s); }
+    .btn-sm { padding: 4px 10px; font-size: 14px; box-shadow: 2px 2px 0 var(--ink); }
     .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .day-extra { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .day-extra { transition: none; } .btn:active:not(:disabled) { transform: none; } }
 
-    /* ---------- Start + research pages ---------- */
-    .page { max-width: 1040px; padding: 0 28px 60px; }
-    @media (max-width: 760px) { .page { padding: 0 16px 60px; } }
-    .back { color: var(--mid); text-decoration: none; font-size: var(--s); }
-    .back:hover { color: var(--ink); }
-    .page h1 { font-family: var(--display); font-size: var(--l); line-height: 1.1; margin: 8px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-    .page h1 .st { font-family: var(--sans); }
-    .lead { color: var(--mid); margin: 0 0 22px; }
-    .pad { border-top: 2px solid var(--ink); padding: 12px 0 26px; }
-    .pad h3 { font-weight: 700; margin: 0 0 8px; }
-    .hint { color: var(--mid); margin-bottom: 8px; font-size: var(--s); }
-    .knowns { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 18px; align-items: end; max-width: 760px; }
-    @media (max-width: 600px) { .knowns { grid-template-columns: minmax(0, 1fr); } }
-    .knowns label { font-weight: 600; padding: 6px 0 4px; }
-    .suggest { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 8px 0; max-width: 760px; }
-    .suggest .n { font-family: var(--mono); font-size: var(--s); color: var(--mid); }
+    /* ---------- Start + research pages: each numbered section is a window ---------- */
+    .page { max-width: 1040px; padding: 32px 28px 60px; }
+    @media (max-width: 760px) { .page { padding: 24px 16px 48px; } }
+    .back { font-weight: 700; text-decoration: none; }
+    .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .page h1 { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin: 14px 0 10px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    @media (max-width: 760px) { .page h1 { font-size: 40px; } }
+    .page h1 .st { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+    .page h1 .st::before { content: ""; }
+    .lead { margin: 0 0 26px; font-size: 18px; }
+    .pad { background: var(--paper); border: var(--line); box-shadow: var(--shadow); padding: 0 0 20px; margin-bottom: 28px; }
+    .pad > * { margin-left: 20px; margin-right: 20px; }
+    .pad > h3 { position: relative; height: 30px; display: flex; align-items: center; justify-content: center; margin: 0 0 18px; padding: 0 52px;
+                background: var(--bar, var(--menu)); border-bottom: var(--line); font-size: 15px; font-weight: 700; text-transform: lowercase; }
+    .pad > h3::before { content: ""; position: absolute; left: 12px; top: 6px; width: 40px; height: 18px;
+                        background: radial-gradient(circle, var(--paper) 0 6px, var(--ink) 6.5px 8.5px, transparent 9px) 0 0 / 22px 18px repeat-x; }
+    #view-research .pad:nth-of-type(1) { --bar: var(--peach); }
+    #view-research .pad:nth-of-type(2) { --bar: var(--blue); }
+    #view-research .pad:nth-of-type(3) { --bar: var(--green); }
+    #view-research .pad:nth-of-type(4) { --bar: var(--yellow); }
+    #view-start .pad { --bar: var(--yellow); }
+    #first .pad { --bar: var(--lilac); }
+    .pad > h3 + * { margin-top: 0; }
+    .pad > input[type=text], .pad > textarea { width: calc(100% - 40px); }
+    .hint { color: var(--mid); margin-bottom: 8px; font-size: 14px; }
+    .knowns { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 10px 18px; align-items: center; max-width: 760px; }
+    @media (max-width: 600px) { .knowns { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+    .knowns label { font-weight: 700; }
+    .suggest { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 2px solid var(--ink); max-width: 760px; }
+    .suggest:last-of-type { border-bottom: none; }
+    .suggest .n { font-weight: 800; }
     .suggest .r { color: var(--mid); }
-    .suggest .r b { display: block; color: var(--ink); font-weight: 600; }
+    .suggest .r b { display: block; color: var(--ink); font-weight: 800; }
     .suggest .r:only-child { grid-column: 1 / 3; }
     /* Factors */
     .factor { display: flex; align-items: center; gap: 16px; padding: 6px 0; flex-wrap: wrap; max-width: 760px; }
-    .factor .fname { flex: 1; min-width: 160px; font-weight: 500; }
-    .imp { display: flex; border: 1px solid var(--ink); }
-    .imp button { font-family: var(--mono); font-size: var(--s); border: none; background: transparent; color: var(--ink); padding: 2px 10px; cursor: pointer; }
-    .imp button + button { border-left: 1px solid var(--ink); }
-    .imp button.on { background: var(--ink); color: var(--paper); }
-    .hard { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; color: var(--mid); font-size: var(--s); width: 96px; }
+    .factor .fname { flex: 1; min-width: 160px; font-weight: 600; }
+    .imp { display: flex; border: 2px solid var(--ink); }
+    .imp button { font: inherit; font-size: 14px; font-weight: 700; border: none; background: var(--paper); color: var(--ink); padding: 2px 11px; cursor: pointer; }
+    .imp button + button { border-left: 2px solid var(--ink); }
+    .imp button.on { background: var(--yellow); }
+    .hard { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 14px; width: 100px; }
     .hard input { accent-color: var(--ink); width: 16px; height: 16px; }
-    .hard.on { color: var(--ink); font-weight: 600; }
-    .fx { border: none; background: none; color: var(--mid); cursor: pointer; font: inherit; }
-    .fx:hover { color: var(--ink); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0; }
-    .chip { font: inherit; font-size: var(--s); border: none; background: none; color: var(--mid); padding: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px; }
-    .chip:hover { color: var(--ink); }
+    .hard.on { font-weight: 800; }
+    .fx { border: none; background: none; color: var(--ink); cursor: pointer; font: inherit; font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 20px; }
+    .chip { font: inherit; font-size: 14px; font-weight: 600; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); padding: 2px 10px; cursor: pointer; }
+    .chip:hover { background: var(--cream); }
     /* AI options, side by side */
-    .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 28px; margin-top: 18px; }
-    .opt { display: flex; flex-direction: column; gap: 8px; }
-    .opt h4 { font-weight: 700; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-top: 20px; }
+    .opt { display: flex; flex-direction: column; gap: 8px; border: var(--line); box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; background: var(--paper); }
+    .opt.chosen { background: var(--cream); }
+    .opt h4 { font-weight: 800; font-size: 18px; line-height: 1.25; }
     .opt.chosen h4::before { content: "✓ "; }
-    .opt .cost { font-family: var(--mono); font-size: var(--s); }
+    .opt .cost { align-self: flex-start; font-weight: 700; font-size: 14px; border: 2px solid var(--ink); padding: 0 8px; background: var(--green); }
     .opt ul { margin: 0; padding-left: 18px; }
     .opt li + li { margin-top: 4px; }
-    .opt .wo { color: var(--signal); list-style: none; padding-left: 0; font-size: var(--s); }
-    .ai-note { color: var(--signal); margin: 12px 0 0; }
+    .opt .wo { list-style: none; padding: 6px 10px; font-size: 14px; font-weight: 600; background: var(--warn); border: 2px dashed var(--ink); }
+    .ai-note { background: var(--warn); border: 2px dashed var(--ink); padding: 6px 12px; font-weight: 600; margin: 14px 20px 0; }
     .opt details { color: var(--mid); }
-    .opt summary { cursor: pointer; font-size: var(--s); }
+    .opt summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--ink); }
     .opt .btn { align-self: flex-start; margin-top: auto; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
   </style>
   {% if posthog_key %}
   <script>
@@ -195,31 +244,36 @@
   {% endif %}
 </head>
 <body>
-  <header>
-    <div class="logo">next<span>stop</span></div>
+  <header class="menubar">
+    <nav>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
+      <a class="menu-link" href="/">My trip</a>
+      <a class="menu-link" href="/step-by-step">Step-by-step</a>
+    </nav>
     <div class="header-links">
-      <a class="link-btn" href="/step-by-step">Step-by-step view</a>
       <button class="link-btn" onclick="loadSample()">Load Guatemala sample</button>
       <button class="link-btn" onclick="startOver()">Start over</button>
     </div>
   </header>
-  <hr class="masthead-rule"><hr class="masthead-rule thin">
   <div id="error"></div>
 
   <div id="view-overview" hidden>
+    <div class="head-row">
+      <div><h1 class="trip-name" id="trip-name"></h1><p class="trip-sub" id="trip-sub"></p></div>
+      <div id="next"></div>
+    </div>
     <div class="layout">
-      <aside id="hl"></aside>
-      <div>
-        <div class="board">
-          <div class="days" id="days"></div>
-          <section id="budget"></section>
-        </div>
+      <aside id="hl" class="win"></aside>
+      <div class="days" id="days"></div>
+      <div class="right">
+        <section id="budget" class="win"></section>
+        <p class="note">Costs and travel times are AI estimates, not live prices. Double-check before booking.</p>
       </div>
     </div>
   </div>
   <div id="view-start" class="page" hidden></div>
   <div id="view-research" class="page" hidden></div>
-  <p class="note">Costs and travel times are AI estimates, not live prices. Double-check before booking.</p>
+  <p class="note foot-note" id="foot-note">Costs and travel times are AI estimates, not live prices. Double-check before booking.</p>
 
 <script>
   // The whole plan lives in this browser (and localStorage). The server only calls the AI.
@@ -382,7 +436,7 @@
 
   // ---------- rendering ----------
   function render() {
-    renderDays(); renderBudget();
+    renderHeader(); renderDays(); renderBudget();
     save();
   }
 
@@ -398,21 +452,58 @@
   // The next step = the first topic (in order) that isn't at least "working" yet. Only it gets the orange.
   const nextTopic = () => (TOPICS.find(([k]) => (plan.stages[k] || 0) < 2) || [])[0];
 
-  // Left side panel: each topic's status as text + an Open button to its research page.
-  // Decisions sidebar = navigation. Each row links to its research page; the next step gets the page's one orange button.
+  // A window's title bar (the two circles are drawn in CSS).
+  const tbar = (title) => `<div class="tbar">${esc(title)}</div>`;
+
+  // Decisions sidebar = navigation. Each row links to its research page; the next step's row is yellow,
+  // and the page's one pink button sits in the next-step window at the top.
   function renderStatic() {
     const next = isEmpty() ? null : nextTopic();
-    $("hl").innerHTML = `
-      <h2 class="side-title">Decisions</h2>
-      ${TOPICS.map(([key, label]) => {
-        const pick = pickOf(key), rough = (R(key).rough || "").trim();
-        return `
+    $("hl").innerHTML = tbar("decisions") + TOPICS.map(([key, label]) => {
+      const pick = pickOf(key), rough = (R(key).rough || "").trim(), st = plan.stages[key];
+      const status = key === next ? `<span class="pill">next</span>`
+                   : st === 3 ? `<span class="pill done">done</span>` : stageBadge(st);
+      return `
         <a class="topic ${key === next ? "next" : ""}" href="/research/${key}">
-          <span class="topic-head"><span class="name">${label}</span>${stageBadge(plan.stages[key])}</span>
+          <span class="name">${label}</span>${status}
           ${pick || rough ? `<span class="pick">${pick ? esc(pick) : `<span class="rough">${esc(rough)}</span>`}</span>` : ""}
-          ${key === next ? `<span class="btn primary">Research ${label.toLowerCase()} →</span>` : ""}
         </a>`;
-      }).join("")}`;
+    }).join("");
+
+    // next-step.txt: what to decide next, with the page's only filled button.
+    let body = "";
+    if (isEmpty()) {
+      body = `<div><h2>Your calendar is empty</h2><p>Start with what you already know.</p></div>
+        <a class="btn primary" href="/calendar/start">Start planning your trip →</a>`;
+    } else if (next) {
+      const [, label] = topicInfo(next);
+      const pick = pickOf(next) || (R(next).rough || "").trim();
+      body = `<div><h2>Next up: ${label}</h2>${pick ? `<p>${esc(pick)}</p>` : ""}</div>
+        <a class="btn primary" href="/research/${next}">Research ${label.toLowerCase()} →</a>`;
+    }
+    $("next").innerHTML = body ? `<section class="win">${tbar("next-step.txt")}<div class="wbody">${body}</div></section>` : "";
+  }
+
+  // Stops in itinerary order, grouping days in a row that sleep in the same place.
+  function stopGroups() {
+    const groups = [];
+    plan.days.forEach((d, i) => {
+      const leg = dayLeg(i) || "";
+      const last = groups[groups.length - 1];
+      if (last && last.leg === leg) last.days.push(i); else groups.push({ leg, days: [i] });
+    });
+    return groups;
+  }
+
+  // Big trip name ("Guatemala.") + "dates · N days · route", all from what's already in the plan.
+  function renderHeader() {
+    const where = (plan.where || "").trim();
+    const name = (where.split(":")[0] || "").trim() || "Your trip";
+    $("trip-name").textContent = /[.!?]$/.test(name) ? name : name + ".";
+    const stops = stopGroups().map(g => g.leg).filter(Boolean);
+    const route = stops.length ? stops.join(" → ") : (where.split(":")[1] || "").trim();
+    const n = plan.days.length;
+    $("trip-sub").textContent = [(plan.when || "").trim(), n ? `${n} day${n === 1 ? "" : "s"}` : "", route].filter(Boolean).join(" · ");
   }
 
   // Text boxes grow to fit what you type (no inner scrollbars).
@@ -432,18 +523,20 @@
     return a.split(" ")[0] === b.split(" ")[0] ? `${a}–${b.split(" ")[1]}` : `${a} – ${b}`;
   }
 
-  function dayColumn(d, i) {
+  // One row per day: date | what you're doing | that day's cost.
+  function dayRow(d, i) {
     const cards = d.items.map(it => `
       <div class="card ${esc(it.kind)}">
-        <div>${KIND_ICON[it.kind] ? KIND_ICON[it.kind] + " " : ""}${esc(it.title)}${it.est_cost ? ` <span class="c">$${Math.round(it.est_cost)}</span>` : ""}</div>
-        ${it.of > 1 ? `<div class="part">day ${it.part} of ${it.of}</div>` : ""}
+        <div>${KIND_ICON[it.kind] ? KIND_ICON[it.kind] + " " : ""}${esc(it.title)}${it.of > 1 ? ` <span class="part">(day ${it.part} of ${it.of})</span>` : ""}</div>
         ${it.watch_out && it.part === 1 ? `<div class="w">! ${esc(it.watch_out)}</div>` : ""}
         <button class="x" title="Remove" aria-label="Remove ${esc(it.title)}" onclick="unplace('${it.id}')">×</button>
       </div>`).join("");
+    const cost = d.items.reduce((s, it) => s + (it.est_cost || 0), 0);
     return `
-      <div class="daycol">
-        <div class="dhead"><span class="d">${i + 1}</span>${plan.startDate ? `<span class="date">${esc(dateFor(i))}</span>` : ""}</div>
-        <div class="cards">${cards}</div>
+      <div class="dayrow">
+        <span class="date">${esc(plan.startDate ? dateFor(i) : `Day ${i + 1}`)}</span>
+        <div>
+        ${cards || `<div class="no-items">—</div>`}
         <div class="day-extra">
           <input type="text" class="add-own" placeholder="+ add something" aria-label="Add something to day ${i + 1}" onkeydown="if(event.key==='Enter'){addOwn(${i}, this.value)}" />
           <div class="daytools">
@@ -451,29 +544,20 @@
             <button class="link-btn" onclick="removeDay(${i})">remove</button>
           </div>
         </div>
+        </div>
+        <span class="c">${cost ? "$" + Math.round(cost) : "–"}</span>
       </div>`;
   }
 
-  // Days wrap under one header per stop ("Antigua · Apr 10–12"), so the whole trip fits without sideways scrolling.
+  // One window per stop ("antigua — apr 10–12"), one row per day inside it.
   function renderDays() {
-    if (isEmpty()) {
-      $("days").innerHTML = `<div class="hero"><h2>Your calendar is empty</h2>
-        <p>Start with what you already know.</p>
-        <a class="btn primary" href="/calendar/start">Start planning your trip →</a></div>`;
-      return;
-    }
-    const groups = [];
-    plan.days.forEach((d, i) => {
-      const leg = dayLeg(i) || "";
-      const last = groups[groups.length - 1];
-      if (last && last.leg === leg) last.days.push(i); else groups.push({ leg, days: [i] });
-    });
+    if (isEmpty()) { $("days").innerHTML = ""; return; }   // the next-step window at the top says how to start
     const addDay = `<div class="add-day" role="button" tabindex="0" onclick="insertDay(${plan.days.length - 1})" onkeydown="if(event.key==='Enter')insertDay(${plan.days.length - 1})">+ add a day</div>`;
-    $("days").innerHTML = groups.map(g => `
-      <section class="stop-group">
-        <h3><span class="where">${esc(g.leg || "Not placed yet")}</span><span class="date">${dayRange(g.days[0], g.days[g.days.length - 1])}</span></h3>
-        <div class="daygrid">${g.days.map(i => dayColumn(plan.days[i], i)).join("")}</div>
-      </section>`).join("") + (plan.days.length ? addDay : `<div class="empty-days">No days yet. Pick <b>How many days</b>, or ${addDay}</div>`);
+    $("days").innerHTML = stopGroups().map(g => `
+      <section class="win stop-group">
+        ${tbar(`${g.leg || "Not placed yet"} — ${dayRange(g.days[0], g.days[g.days.length - 1])}`)}
+        ${g.days.map(i => dayRow(plan.days[i], i)).join("")}
+      </section>`).join("") + (plan.days.length ? `<div>${addDay}</div>` : `<div class="empty-days">No days yet. Pick <b>How many days</b>, or ${addDay}</div>`);
   }
 
   function diamond(text, small) { return `<div class="diamond ${small ? "small" : ""}"><span>${esc(text)}</span></div>`; }
@@ -499,10 +583,12 @@
       ["Food", plan.foodPerDay ? [line(`${b.days} days × ${money(plan.foodPerDay)}`, b.food)] : [], plan.foodPerDay ? b.food : null],
     ];
     el.innerHTML = `
-      <h2 class="side-title">Budget</h2>
+      ${tbar("budget")}
       ${f.length ? `<div class="flag-list">Since your saved version:<ul>${f.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-      <div class="big-total">${b.days ? "~" + money(b.total) : "<span class='tbd'>TBD</span>"}</div>
-      <div class="of ${over ? "over" : ""}">${target ? (over ? `${money(b.total - target)} over your ${money(target)}` : `${money(target - b.total)} left of ${money(target)}`) : ""}</div>
+      <div class="total-box">
+        <div class="big-total">${b.days ? "~" + money(b.total) : "<span class='tbd'>TBD</span>"}</div>
+        <div class="of ${over ? "over" : ""}">${target ? (over ? `${money(b.total - target)} over your ${money(target)}` : `${money(target - b.total)} left of ${money(target)}`) : ""}</div>
+      </div>
       ${cats.map(([name, lines, sub]) => `
         <details class="cat"><summary><span class="lbl">${name}</span><span class="num ${sub == null ? "tbd" : ""}">${sub == null ? "—" : money(sub)}</span></summary>
           ${lines.join("") || `<div class="row tbd">None yet</div>`}</details>`).join("")}
@@ -734,7 +820,7 @@
   // Show the right view for this URL.
   if (VIEW === "start") { $("view-start").hidden = false; renderStart(); }
   else if (VIEW === "research") { $("view-research").hidden = false; renderResearch(); }
-  else { $("view-overview").hidden = false; renderStatic(); render(); }
+  else { $("view-overview").hidden = false; $("foot-note").hidden = true; renderStatic(); render(); }
 </script>
 </body>
 </html>
