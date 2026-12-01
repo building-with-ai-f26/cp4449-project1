@@ -129,13 +129,18 @@ class CalendarPagesTest(unittest.TestCase):
         self.client = app.test_client()
 
     def test_pages_load(self):
-        for url in ["/", "/step-by-step", "/calendar", "/calendar/start", "/research/where", "/research/budget"]:
+        for url in ["/", "/calendar", "/calendar/start", "/research/where", "/research/budget"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
-    def test_home_is_the_calendar_but_old_trip_links_still_work(self):
+    def test_home_is_the_calendar_and_old_links_land_there(self):
         self.assertIn(b"Trip calendar", self.client.get("/").data)
-        self.assertNotIn(b"Trip calendar", self.client.get("/?trip=11111111-1111-1111-1111-111111111111").data)
-        self.assertNotIn(b"Trip calendar", self.client.get("/step-by-step").data)
+        # Old step-by-step saved-trip links open the calendar now (the step-by-step page was removed).
+        self.assertIn(b"Trip calendar", self.client.get("/?trip=11111111-1111-1111-1111-111111111111").data)
+
+    def test_old_step_by_step_url_redirects_home(self):
+        res = self.client.get("/step-by-step")
+        self.assertEqual(res.status_code, 301)
+        self.assertEqual(res.headers["Location"], "/")
 
     def test_unknown_research_topic_is_404(self):
         self.assertEqual(self.client.get("/research/nope").status_code, 404)

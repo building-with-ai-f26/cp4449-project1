@@ -5,7 +5,7 @@
 ## 1. Project Overview
 - **What this repo builds:** Nextstop, a layered trip planner. You enter what you know, pick one decision, and AI suggests options with trade-offs and "watch out for" warnings, compares the full trip for a shortlist, and suggests what to decide next (the user always chooses).
 - **Primary user & core workflow:** [See the living PRD in `docs/index.html`]
-- **Tech stack:** Python 3.12 / Flask / vanilla HTML+JS (`templates/index.html`) / OpenRouter API (default model `anthropic/claude-sonnet-5.5`). Trip state lives in the browser and is autosaved to Supabase (Postgres) through the server. No sign-in: a trip is opened by its private random-UUID link. Hosted on Render (free web service, gunicorn).
+- **Tech stack:** Python 3.12 / Flask / vanilla HTML+JS (`templates/calendar.html`) / OpenRouter API (default model `anthropic/claude-sonnet-5.5`). The trip plan lives in the browser (localStorage). Supabase (Postgres) trip saving still exists on the server (`/api/trips`), but no page uses it since the step-by-step page was removed; it's planned to come back for the calendar (private random-UUID link, no sign-in). Hosted on Render (free web service, gunicorn).
 - **Live URL:** https://nextstop-x4bo.onrender.com
 
 ## 2. Commands
@@ -34,16 +34,19 @@
 
 ## 2b. Project Structure
 ```
-app.py                 Flask server: prompts, OpenRouter calls, JSON cleanup. 3 API routes:
-                         POST /api/options  → 3–4 options for one decision (respects per-decision preferences)
-                         POST /api/compare  → full-trip comparison table for a 2–3 option shortlist
+app.py                 Flask server: pages, prompts, OpenRouter calls, JSON cleanup. 4 AI routes:
+                         POST /api/options  → 3–4 options for one decision (preferences + ruled-out options)
+                         POST /api/compare  → full-trip comparison table for a 2–3 option shortlist (no page uses it yet)
                          POST /api/next     → ranks which undecided category to decide next
-                       + 3 trip routes (Supabase via REST, secret key, server only):
+                         POST /api/sandbox  → building blocks (legs + items) for the calendar
+                       + 3 trip routes (Supabase via REST, secret key, server only; no page uses them yet):
                          POST /api/trips → create, GET/PUT /api/trips/<uuid> → load/save
-templates/index.html   The whole app UI (vanilla HTML/JS). Holds trip state in the browser:
-                         { origin, notes, decided: {category: choice}, prefs: {category: preferences} }
-                         Screens: Knowns → Preferences → Options → Compare → What's next → Done
-tests/test_app.py      Deterministic unit tests (no AI calls): describe_trip(), to_category_key()
+templates/calendar.html The whole app UI (vanilla HTML/JS), one template with 3 views:
+                         /  (calendar: decisions | days by stop + travel boxes | budget + sandbox),
+                         /calendar/start (what you know), /research/<topic> (factors → AI options → pick).
+                         The plan is kept in localStorage. /step-by-step redirects to / (page removed).
+tests/test_app.py      Deterministic unit tests (no AI calls): prompt helpers, security, rate limits, saved trips
+tests/test_api_routes.py Route tests for every API with a fake AI (normal + edge cases)
 supabase/migrations/   SQL schema changes, numbered (0001_create_trips.sql). The only way the schema changes
 scripts/backup.py      Exports all trips to backups/ (git-ignored). Run before touching prod
 render.yaml            Render Blueprint: build/start commands, auto-deploy after checks, PR previews, env vars
@@ -53,7 +56,7 @@ docs/index.html        Product Page + living PRD + build log, served by GitHub P
 docs/images/           Screenshots and workflow diagrams used on the Product Page
 journal/, Plan.md      Optional course scratch notes (not the source of truth; docs/index.html is)
 ```
-**Data flow for one action:** browser sends `trip` + the decision → `app.py` turns it into text with `describe_trip()` → OpenRouter → JSON reply is cleaned, parsed (one retry on bad JSON) → page renders cards/table. Saving: 800 ms after each change the page PUTs the trip to `/api/trips/<uuid>`, and Flask writes it to Supabase with the secret key.
+**Data flow for one action:** the research page builds a `trip` from the plan (`tripForAI()`) and sends it with the decision → `app.py` turns it into text with `describe_trip()` → OpenRouter → JSON reply is cleaned, parsed (one retry on bad JSON) → page renders option cards. Saving: every change is written to the browser's localStorage.
 
 **Analytics:** PostHog (pageviews, autocapture clicks, session replay) runs on both the local app and the Product Page.
 
