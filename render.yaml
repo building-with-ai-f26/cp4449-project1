@@ -36,3 +36,5 @@ services:
         sync: false   # DEV project, used only by PR previews
       - key: SUPABASE_DEV_SECRET_KEY
         sync: false
+      - key: PUBLISH_KEY
+        sync: false   # secret: the "Publish to class" password

@@ -19,6 +19,8 @@
     @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 760px) { .head-row { padding: 28px 16px; } .page { padding: 0 16px 48px; } }
     @media (max-width: 520px) { .menubar nav { gap: 14px; } .menubar .logo { font-size: 0; } }
+    .publish { border-top: 2px dashed var(--ink); padding-top: 10px; display: grid; gap: 8px; }
+    .publish input { flex: 1; min-width: 150px; }
     .kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
 
     /* Read the room */
@@ -68,6 +70,7 @@
     <nav>
       <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
       <a class="menu-link" href="/" id="mytrip-link">My trip</a>
+      <a class="menu-link" href="/class-trip">Class trip</a>
       <a class="menu-link" href="/group/{{ poll_id }}">My vote</a>
       <a class="menu-link" href="" aria-current="page">Group results</a>
     </nav>
@@ -124,8 +127,45 @@
         <button class="btn btn-sm" onclick="copyInvite(this)">Copy invite message</button>
         ${navigator.share ? `<button class="btn btn-sm" onclick="navigator.share({ text: invite() }).catch(() => {})">Share…</button>` : ""}
         <a class="btn btn-sm" href="${esc(voteUrl())}" target="_blank" rel="noopener">See what they see</a>
-      </div></div>`;
+      </div><div id="publish" class="publish"></div></div>`;
+    checkPublished();
   }
+  // ---------- Publish: put this trip + vote on everyone's "Class trip" tab ----------
+  // The password is never saved. Publishing returns an editor key, kept in this browser so the calendar can keep
+  // the public copy of the trip up to date (and so you can unpublish).
+  const PUB = "nextstop-published";
+  let pub = null;
+  const myPub = () => { try { const p = JSON.parse(localStorage.getItem(PUB)); return p && p.poll_id === POLL ? p : null; } catch (e) { return null; } };
+  async function checkPublished() {
+    try { const r = await fetch("/api/published"); pub = r.ok ? await r.json() : null; } catch (e) { pub = null; }
+    renderPublish();
+  }
+  function renderPublish() {
+    $("publish").innerHTML = pub && pub.poll_id === POLL
+      ? `<b>✓ On everyone's Class trip tab</b><div class="row2"><a class="btn btn-sm" href="/class-trip" target="_blank" rel="noopener">See it</a>
+         ${myPub() ? `<button class="btn btn-sm" onclick="unpublish(this)">Stop publishing</button>` : ""}</div>`
+      : `<b>Show this trip to the class</b><div class="row2">
+         <input type="password" id="pubkey" placeholder="Publish password" aria-label="Publish password" autocomplete="off" />
+         <button class="btn btn-sm" onclick="publish(this)">Publish to class</button></div>`;
+  }
+  async function publish(btn) {
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/published", { method: "POST", body: JSON.stringify({ poll_id: POLL }),
+        headers: { "Content-Type": "application/json", "X-Publish-Key": $("pubkey").value, "X-Planner-Key": KEY } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Couldn't publish. Try again.");
+      localStorage.setItem(PUB, JSON.stringify({ poll_id: POLL, key: data.editor_key }));
+      pub = { poll_id: POLL }; $("error").textContent = ""; renderPublish();
+    } catch (e) { $("error").textContent = e.message; btn.disabled = false; }
+  }
+  async function unpublish(btn) {
+    btn.disabled = true;
+    const res = await fetch("/api/published", { method: "DELETE", headers: { "X-Editor-Key": myPub().key } }).catch(() => null);
+    if (res && (res.ok || res.status === 404)) { localStorage.removeItem(PUB); pub = null; renderPublish(); }
+    else { $("error").textContent = "Couldn't unpublish. Try again."; btn.disabled = false; }
+  }
+
   async function copyInvite(btn) {
     try { await navigator.clipboard.writeText(invite()); btn.textContent = "✓ Copied"; }
     catch (e) { btn.textContent = "Select the link above and copy it"; }
@@ -230,8 +270,9 @@
   }
 
   load();
-  // Live: check for new votes every 5 seconds while this tab is open and visible.
-  setInterval(() => { if (!document.hidden && deck) load(); }, 5000);
+  // Live: check for new votes while this tab is open and visible.
+  // Everyone's view refreshes slower: a whole class may share one IP address and one rate limit.
+  setInterval(() => { if (!document.hidden && deck) load(); }, PLANNER ? 5000 : 30000);
 </script>
 </body>
 </html>

@@ -115,8 +115,9 @@
 <body>
   <header class="menubar">
     <nav><span class="logo"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</span>
-      <a class="menu-link" href="/group/{{ poll_id }}" aria-current="page">My vote</a>
-      <a class="menu-link" id="results-link" href="/group/{{ poll_id }}/results">Group results</a></nav>
+      <a class="menu-link" href="/class-trip" {% if live %}aria-current="page"{% endif %}>Class trip</a>
+      {% if poll_id %}{% if not live %}<a class="menu-link" href="/group/{{ poll_id }}" aria-current="page">My vote</a>{% endif %}
+      <a class="menu-link" id="results-link" href="/group/{{ poll_id }}/results">Group results</a>{% endif %}</nav>
   </header>
   <main class="deck">
     <div class="progress"><span id="count"></span><div class="dots" id="dots"></div></div>
@@ -129,6 +130,7 @@
   // Friends' side of a group vote. The deck was written once by the AI when the planner made the link;
   // this page only shows it and sends back one vote. Nothing here calls the AI.
   const POLL = {{ poll_id | tojson }};
+  const LIVE = {{ (live or false) | tojson }};   // the Class trip tab: the planner's latest trip, not the copy from vote day
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + Math.round(n).toLocaleString();
@@ -144,7 +146,7 @@
   // The planner (whose calendar in this browser made this vote) gets their full results page instead.
   try {
     const g = (JSON.parse(localStorage.getItem("nextstop-calendar-v1")) || {}).group || {};
-    if (g.id === POLL && g.key) $("results-link").href = `/group/${POLL}/status#key=${encodeURIComponent(g.key)}`;
+    if (POLL && g.id === POLL && g.key) $("results-link").href = `/group/${POLL}/status#key=${encodeURIComponent(g.key)}`;
   } catch (e) {}
   let me = { name: "", answers: { days: null, shopping: null, stay: null, structure: null, comment: "" } };
   try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.answers) { me = s; sent = !!s.sent; } } catch (e) {}
@@ -298,9 +300,12 @@
     } catch (e) { $("error").textContent = e.message; btn.disabled = false; btn.textContent = "Send my vote"; }
   }
 
-  fetch(`/api/groups/${POLL}`).then(r => r.json().then(d => ({ ok: r.ok, d }))).then(({ ok, d }) => {
+  const getJSON = (url) => fetch(url).then(r => r.json().catch(() => ({})).then(d => ({ ok: r.ok, d })));
+  if (!POLL) $("slide").innerHTML = `<section class="win slide">${tbar("class-trip")}<div class="wbody"><h2>Nothing is published yet.</h2></div></section>`;
+  else Promise.all([getJSON(`/api/groups/${POLL}`), LIVE ? getJSON("/api/published") : null]).then(([{ ok, d }, pub]) => {
     if (!ok) throw new Error(d.error === "Not found." ? "This vote link doesn't exist. Ask the planner for a new one." : d.error);
     deck = d.deck;
+    if (pub && pub.ok && pub.d.poll_id === POLL) deck.decided = pub.d.decided;
     SLIDES = ALL_SLIDES.filter(([k]) => ["trip", "daybyday", "you"].includes(k) || deck.topics.includes(k));
     if (sent) step = SLIDES.length - 1;
     render();

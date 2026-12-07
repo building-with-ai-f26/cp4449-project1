@@ -489,8 +489,8 @@ class GroupVoteHelpersTest(unittest.TestCase):
         self.assertEqual([(d["key"], d["option"]) for d in a["decisions"]], [("days", 1), ("stay", None)])
 
 
-class GroupVoteRoutesTest(unittest.TestCase):
-    """Group vote routes against a fake in-memory database. The AI and Wikipedia are faked too, so this costs nothing."""
+class FakeDbTest(unittest.TestCase):
+    """Shared setup: a fake in-memory database, and a faked AI, so these tests cost nothing."""
 
     def setUp(self):
         import app as app_module
@@ -498,7 +498,7 @@ class GroupVoteRoutesTest(unittest.TestCase):
         app_module.limiter.reset()
         self.m = app_module
         self.client = app_module.app.test_client()
-        self.tables = {"group_polls": [], "group_votes": [], "trips": []}
+        self.tables = {"group_polls": [], "group_votes": [], "trips": [], "published_trips": []}
         self.patches = [mock.patch.object(app_module, "SUPABASE_URL", "https://dev.example.supabase.co"),
                         mock.patch.object(app_module, "SUPABASE_SECRET_KEY", "test-secret"),
                         mock.patch.object(app_module.requests, "request", side_effect=self.fake_db),
@@ -517,11 +517,19 @@ class GroupVoteRoutesTest(unittest.TestCase):
         rows = self.tables[url.rsplit("/", 1)[1]]
         if method == "POST":
             row = {"id": str(uuid_mod.uuid4()), **json}
+            conflict = (params or {}).get("on_conflict")
+            if conflict:   # upsert: replace the row with the same key
+                rows[:] = [r for r in rows if r.get(conflict) != row[conflict]]
             rows.append(row)
             data = [row]
         else:
             filters = {k: v[3:] for k, v in (params or {}).items() if k not in ("select", "order")}
             data = [r for r in rows if all(str(r.get(k)) == v for k, v in filters.items())]
+            if method == "PATCH":
+                for r in data:
+                    r.update(json)
+            if method == "DELETE":
+                rows[:] = [r for r in rows if r not in data]
         res = mock.Mock(content=b"x")
         res.json.return_value = data
         res.raise_for_status.return_value = None
@@ -535,6 +543,10 @@ class GroupVoteRoutesTest(unittest.TestCase):
         res = self.client.post("/api/groups", json=body)
         self.assertEqual(res.status_code, 201)
         return res.get_json()
+
+
+class GroupVoteRoutesTest(FakeDbTest):
+    """Group vote routes against the fake database."""
 
     def test_create_saves_the_deck_and_only_a_hash_of_the_key(self):
         data = self.make_poll()
@@ -644,6 +656,67 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.assertEqual(self.client.get(f"/group/{poll['id']}").status_code, 200)
         self.assertEqual(self.client.get(f"/group/{poll['id']}/status").status_code, 200)
         self.assertEqual(self.client.get("/group/not-a-uuid").status_code, 404)
+
+
+class ClassTripTest(FakeDbTest):
+    """Publishing one trip + vote to everyone's Class trip tab. Same fake database as the group vote tests."""
+
+    def setUp(self):
+        super().setUp()
+        from unittest import mock
+        p = mock.patch.object(self.m, "PUBLISH_KEY", "class-pass")
+        p.start()
+        self.patches.append(p)
+
+    def publish(self, poll, password="class-pass", planner_key=None):
+        return self.client.post("/api/published", json={"poll_id": poll["id"]},
+                                headers={"X-Publish-Key": password, "X-Planner-Key": planner_key or poll["key"]})
+
+    def test_publishing_needs_the_password_and_your_own_vote(self):
+        poll = self.make_poll()
+        self.assertEqual(self.publish(poll, password="guess").status_code, 403)
+        self.assertEqual(self.publish(poll, planner_key="not-mine").status_code, 404)
+        self.assertEqual(self.tables["published_trips"], [])
+        self.m.PUBLISH_KEY = ""
+        self.assertEqual(self.publish(poll, password="").status_code, 503)   # no password set = publishing off
+
+    def test_everyone_can_see_the_published_trip(self):
+        self.assertEqual(self.client.get("/api/published").status_code, 404)
+        self.assertEqual(self.client.get("/class-trip").status_code, 200)     # "nothing published yet"
+        poll = self.make_poll()
+        res = self.publish(poll)
+        self.assertEqual(res.status_code, 201)
+        key = res.get_json()["editor_key"]
+        self.assertNotIn(key, str(self.tables["published_trips"]))         # only its hash is saved
+        data = self.client.get("/api/published").get_json()
+        self.assertEqual((data["poll_id"], data["decided"]["title"]), (poll["id"], "China"))
+        page = self.client.get("/class-trip")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(poll["id"].encode(), page.data)
+
+    def test_only_the_editor_key_updates_or_unpublishes(self):
+        poll = self.make_poll()
+        key = self.publish(poll).get_json()["editor_key"]
+        new = {"decided": {"title": "China (updated)", "cities": [{"name": "Beijing"}]}}
+        self.assertEqual(self.client.put("/api/published", json=new, headers={"X-Editor-Key": "guess"}).status_code, 404)
+        self.assertEqual(self.client.put("/api/published", json=new, headers={"X-Editor-Key": key}).status_code, 200)
+        self.assertEqual(self.client.get("/api/published").get_json()["decided"]["title"], "China (updated)")
+        self.assertEqual(self.client.delete("/api/published", headers={"X-Editor-Key": "guess"}).status_code, 404)
+        self.assertEqual(self.client.delete("/api/published", headers={"X-Editor-Key": key}).status_code, 200)
+        self.assertEqual(self.client.get("/api/published").status_code, 404)
+
+    def test_publishing_again_replaces_the_tab_and_the_old_key(self):
+        first, second = self.make_poll(), self.make_poll()
+        old = self.publish(first).get_json()["editor_key"]
+        self.publish(second)
+        self.assertEqual(len(self.tables["published_trips"]), 1)
+        self.assertEqual(self.client.get("/api/published").get_json()["poll_id"], second["id"])
+        self.assertEqual(self.client.delete("/api/published", headers={"X-Editor-Key": old}).status_code, 404)
+
+    def test_password_guessing_is_slowed_down(self):
+        poll = self.make_poll()
+        codes = [self.publish(poll, password=f"guess{i}").status_code for i in range(6)]
+        self.assertEqual(codes, [403] * 5 + [429])
 
 
 class GroupTopicsTest(unittest.TestCase):

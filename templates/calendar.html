@@ -299,6 +299,7 @@
       <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
       <a class="menu-link" href="/">My trip</a>
       <a class="menu-link" href="/step-by-step">Step-by-step</a>
+      <a class="menu-link" href="/class-trip">Class trip</a>
     </nav>
     <div class="header-links">
       <button class="link-btn" onclick="loadChina()">Load China group trip</button>
@@ -433,7 +434,24 @@
     try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.days)) return { ...emptyPlan(), ...s, stages: s.stages || {}, research: s.research || {} }; } catch (e) {}
     return emptyPlan();   // new visitors start with an empty calendar
   }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch (e) {} }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch (e) {} syncPublished(); }
+
+  // If you published this trip to the Class trip tab (from the group vote page), keep the public copy in step.
+  // Only while this calendar still holds the trip that made that vote, so loading a sample never leaks onto the tab.
+  let pubTimer = null;
+  function syncPublished() {
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem("nextstop-published")); } catch (e) {}
+    if (!p || !p.key || !plan.group || plan.group.id !== p.poll_id) return;
+    clearTimeout(pubTimer);
+    pubTimer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/published", { method: "PUT", body: JSON.stringify({ decided: groupDecided() }),
+          headers: { "Content-Type": "application/json", "X-Editor-Key": p.key } });
+        if (res.status === 404) localStorage.removeItem("nextstop-published");   // unpublished, or replaced
+      } catch (e) {}
+    }, 1500);
+  }
   function showError(msg) { $("error").innerHTML = msg ? `<div class="error">${esc(msg)}</div>` : ""; }
 
   function dateFor(i) {
@@ -1145,7 +1163,7 @@
   // Show the right view for this URL.
   if (VIEW === "start") { $("view-start").hidden = false; renderStart(); }
   else if (VIEW === "research") { $("view-research").hidden = false; renderResearch(); }
-  else { $("view-overview").hidden = false; $("foot-note").hidden = true; renderStatic(); render(); }
+  else { $("view-overview").hidden = false; $("foot-note").hidden = true; renderStatic(); render(); syncPublished(); }
 </script>
 </body>
 </html>

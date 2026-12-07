@@ -594,7 +594,7 @@ def save_trip(trip_id):
 # The calendar sends what the planner has already decided. The AI turns it into a short deck (the trip so far + the
 # choices still open for one stop), saved ONCE as a poll: every friend sees the same deck, and opening it costs no AI.
 # Friends vote at /group/<id>. The planner watches /group/<id>/status?key=... The key is private: only its hash is stored.
-GROUP_LIMIT = os.getenv("GROUP_RATE_LIMIT", "60 per minute;1000 per hour")  # roomy: a classroom shares one IP
+GROUP_LIMIT = os.getenv("GROUP_RATE_LIMIT", "200 per minute;3000 per hour")  # roomy: a whole class can share one IP
 group_limit = limiter.shared_limit(GROUP_LIMIT, scope="group")
 MAX_VOTES = 60
 SHOPPING = ["Skip it", "Half day", "Full day"]
@@ -991,6 +991,86 @@ def group_advice(poll_id):
     if not summary["count"]:
         return jsonify({"error": "No votes yet. Share the link first."}), 400
     return run(group_advice_prompt(deck, summary), transform=clean_advice)
+
+
+# ---------- Class trip: one published trip + its group vote, public under the "Class trip" tab ----------
+# Publishing needs PUBLISH_KEY (a password only the site owner knows) plus the poll's planner key. It returns an
+# editor key that the planner's browser keeps, so their calendar can keep the public copy up to date or unpublish it.
+PUBLISH_KEY = os.getenv("PUBLISH_KEY", "")
+publish_limit = limiter.shared_limit("5 per minute;20 per hour", scope="publish")  # slow down password guessing
+CLASS_SLOT = {"slot": "eq.class"}
+
+
+def published_row():
+    rows = db("GET", params={**CLASS_SLOT, "select": "poll_id,decided,editor_key_hash,updated_at"}, table="published_trips")
+    return rows[0] if rows else None
+
+
+def editor_row():
+    """The published row, only for the editor key it was published with. Anything else looks like nothing (404)."""
+    row = published_row()
+    if not row or not hmac.compare_digest(row["editor_key_hash"], hash_key(request.headers.get("X-Editor-Key", ""))):
+        raise NotFound()
+    return row
+
+
+@app.post("/api/published")
+@publish_limit
+@saving
+def publish():
+    if not PUBLISH_KEY:
+        return jsonify({"error": "Publishing is turned off on this server."}), 503
+    if not hmac.compare_digest(request.headers.get("X-Publish-Key", "").encode(), PUBLISH_KEY.encode()):
+        return jsonify({"error": "That publish password isn't right."}), 403
+    poll_id = trip_id_or_404(str((request.get_json(silent=True) or {}).get("poll_id", "")))
+    deck, _ = planner_poll(poll_id)   # also checks X-Planner-Key: you can only publish your own vote
+    editor_key = secrets.token_urlsafe(18)
+    db("POST", params={"on_conflict": "slot"}, prefer="resolution=merge-duplicates,return=minimal",
+       body={"slot": "class", "poll_id": poll_id, "decided": deck["decided"], "editor_key_hash": hash_key(editor_key),
+             "updated_at": datetime.now(timezone.utc).isoformat()}, table="published_trips")
+    return jsonify({"editor_key": editor_key}), 201
+
+
+@app.get("/api/published")
+@group_limit
+@saving
+def get_published():
+    row = published_row()
+    if not row:
+        return jsonify({"error": "Nothing is published yet."}), 404
+    return jsonify({"poll_id": row["poll_id"], "decided": row["decided"], "updated_at": row["updated_at"]})
+
+
+@app.put("/api/published")
+@trip_limit
+@saving
+def update_published():
+    """The planner's calendar keeps the public copy of the trip in step with their edits."""
+    editor_row()
+    decided = clean_decided((request.get_json(silent=True) or {}).get("decided"))
+    db("PATCH", params=CLASS_SLOT, prefer="return=minimal", table="published_trips",
+       body={"decided": decided, "updated_at": datetime.now(timezone.utc).isoformat()})
+    return jsonify({"ok": True})
+
+
+@app.delete("/api/published")
+@trip_limit
+@saving
+def unpublish():
+    editor_row()
+    db("DELETE", params=CLASS_SLOT, prefer="return=minimal", table="published_trips")
+    return jsonify({"ok": True})
+
+
+@app.route("/class-trip")
+def class_trip_page():
+    """The published trip's deck, with the planner's latest trip instead of the copy saved when the vote was made."""
+    try:
+        row = published_row()
+    except Exception:   # saving off or the database is down: show "nothing published"
+        row = None
+    return render_template("group.html", poll_id=row["poll_id"] if row else None, live=True,
+                           posthog_key=os.getenv("POSTHOG_KEY", ""), posthog_host=os.getenv("POSTHOG_HOST", "https://us.i.posthog.com"))
 
 
 @app.route("/group/<poll_id>")
