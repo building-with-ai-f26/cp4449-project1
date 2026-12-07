@@ -117,7 +117,11 @@
   function render() {
     $("sub").textContent = `Group vote · ${deck.focus} · ${sum.count} ${sum.count === 1 ? "person has" : "people have"} voted`;
     renderRead();
-    $("results").innerHTML = [daysWin(), stayWin(), shoppingWin(), structureWin(), commentsWin()].join("");
+    // Only the topics this vote asked about (votes made before topics existed asked about all four).
+    const topics = deck.topics || ["days", "shopping", "stay", "structure"];
+    const wins = { days: daysWin, stay: stayWin, shopping: shoppingWin, structure: structureWin };
+    $("results").innerHTML = ["days", "stay", "shopping", "structure"].filter(t => topics.includes(t)).map(t => wins[t]())
+      .concat(commentsWin()).join("");
   }
 
   const spread = (dist) => {

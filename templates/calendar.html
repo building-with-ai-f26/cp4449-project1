@@ -178,6 +178,25 @@
     #group select { font: inherit; border: 2px solid var(--ink); background: var(--paper); padding: 6px 8px; }
     #group input[readonly] { font-size: 14px; }
     #group .btn { justify-content: center; }
+    /* Ask-the-group popup (a <dialog> over the page) */
+    #group-dialog { padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); color: var(--ink); --bar: var(--yellow); }
+    #group-dialog::backdrop { background: rgba(40, 30, 70, .45); }
+    #group-dialog .wbody { display: grid; gap: 16px; padding: 22px 24px; }
+    #group-dialog h2 { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    #group-dialog p { margin: 4px 0 0; }
+    #group-dialog label { font-weight: 700; display: grid; gap: 4px; }
+    #group-dialog select { font: inherit; border: 2px solid var(--ink); background: var(--paper); padding: 6px 8px; }
+    #group-dialog fieldset { border: 2px solid var(--ink); margin: 0; padding: 8px 14px 12px; display: grid; gap: 4px; }
+    #group-dialog legend { font-weight: 700; padding: 0 6px; }
+    .topic-check { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 12px !important; padding: 8px 0; cursor: pointer; font-weight: 400 !important; }
+    .topic-check + .topic-check { border-top: 2px solid var(--ink); }
+    .topic-check input { accent-color: var(--ink); width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+    .topic-check .hint { display: block; margin: 0; }
+    .trip-line { font-size: 18px; }
+    .dialog-error { color: var(--ink); font-weight: 700; margin: 0; }
+    .dialog-error:empty { display: none; }
+    .dialog-error:not(:empty)::before { content: "! "; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
 
     /* Ripple flags (from "Save this version") */
     .flagged { outline: 3px dashed var(--ink); outline-offset: 8px; }
@@ -305,6 +324,7 @@
       </div>
     </div>
   </div>
+  <dialog id="group-dialog" class="win" aria-label="Ask the group"></dialog>
   <div id="view-start" class="page" hidden></div>
   <div id="view-research" class="page" hidden></div>
   <p class="note foot-note" id="foot-note">Costs and travel times are AI estimates, not live prices. Double-check before booking.</p>
@@ -996,36 +1016,74 @@
     const title = ((plan.where || "").split(":")[0] || "").trim() || "Our trip";
     return { title, when: plan.when, origin: plan.origin, budget: plan.budget, people: plan.group?.people || "", cities, hops };
   }
+  // What the group can help decide (keys match the server's GROUP_TOPICS). The planner ticks any of them.
+  const GROUP_TOPICS = [
+    ["days", "What kind of days", "3 styles of days to rate, e.g. city and food vs a nature day trip"],
+    ["shopping", "A shopping day", "Skip it, half day or full day"],
+    ["stay", "Where to stay", "Price vs location: $ far out, $$ middle, $$$ best spot"],
+    ["structure", "How planned", "Reserve everything ↔ go with the flow"],
+  ];
+  // The sidebar window: a button that opens the popup, or the live vote's links.
   function renderGroup() {
-    const g = plan.group, stops = stopGroups().map(x => x.leg).filter(Boolean);
+    const g = plan.group;
     let body;
     if (g && g.id) {
       const url = `${location.origin}/group/${g.id}`;
-      body = `<div><b>Voting on ${esc(g.focus)}</b><div class="hint">Send the link to the group chat.</div></div>
+      body = `<div><b>Voting on ${esc(g.focus)}</b><div class="hint">${esc((g.topics || []).map(t => (GROUP_TOPICS.find(x => x[0] === t) || [])[1]).filter(Boolean).join(" · "))}</div></div>
         <input type="text" readonly value="${esc(url)}" onclick="this.select()" aria-label="Voting link" />
         <button class="btn btn-sm" onclick="copyGroupInvite(this)">Copy invite message</button>
         <a class="btn btn-sm" href="/group/${esc(g.id)}/status#key=${encodeURIComponent(g.key)}">Watch the votes →</a>
-        <button class="link-btn" style="justify-self:start; font-size:14px" onclick="plan.group = { people: g.people }; render()">Start a new vote</button>`;
-    } else if (stops.length) {
-      body = `<div class="hint">Your friends see a quick deck of what's planned, then vote on one stop: what to do, where to stay, how planned it is.</div>
-        <label>Stop they help decide<select id="g-focus">${stops.map(s => `<option ${s === (g?.focus || stops[stops.length - 1]) ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
-        <label>About how many people?<input type="text" id="g-people" maxlength="20" value="${esc(g?.people || "")}" placeholder="e.g. 20" /></label>
-        <button class="btn" id="g-btn" onclick="makeGroup()">Make the group vote</button>`;
+        <button class="link-btn" style="justify-self:start; font-size:14px" onclick="openGroupDialog()">Start a new vote</button>`;
     } else {
-      body = `<div class="hint">Put at least one stop on your calendar, then ask your group to help decide it.</div>`;
+      body = `<div class="hint">Your friends get a quick deck of what's planned, then vote on the parts you pick.</div>
+        <button class="btn" onclick="openGroupDialog()">Ask the group…</button>`;
     }
     $("group").innerHTML = tbar("group-vote") + `<div class="wbody">${body}</div>`;
   }
+
+  // The popup: which trip this is, which stop, and what the group should help with.
+  function openGroupDialog() {
+    const g = plan.group || {}, stops = stopGroups().map(x => x.leg).filter(Boolean);
+    const picked = g.topics || GROUP_TOPICS.map(t => t[0]);
+    const route = stops.join(" → ");
+    const trip = groupDecided().title;
+    $("group-dialog").innerHTML = tbar("ask-the-group") + `<div class="wbody">
+      <div><h2>Ask the group</h2>
+        <p class="trip-line"><b>${esc(trip)}</b>${route ? ` · ${esc(route)}` : ""}${plan.when ? ` · ${esc(plan.when)}` : ""}</p>
+        <p class="hint">Not this trip? <button class="link-btn" onclick="loadChina()">Load the China group trip</button> (replaces this calendar)</p></div>
+      ${stops.length ? `
+        <label>Which stop do they help decide?
+          <select id="g-focus">${stops.map(s => `<option ${s === (g.focus || stops[stops.length - 1]) ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+        <fieldset><legend>What should they help with?</legend>
+          ${GROUP_TOPICS.map(([k, label, note]) => `<label class="topic-check">
+            <input type="checkbox" value="${k}" ${picked.includes(k) ? "checked" : ""} />
+            <span><b>${label}</b><span class="hint">${esc(note)}</span></span></label>`).join("")}
+        </fieldset>
+        <label>About how many people?<input type="text" id="g-people" maxlength="20" value="${esc(g.people || "")}" placeholder="e.g. 20" /></label>
+        <p class="dialog-error" id="g-error"></p>
+        <div class="dialog-actions">
+          <button class="btn" onclick="$('group-dialog').close()">Cancel</button>
+          <button class="btn primary" id="g-btn" onclick="makeGroup()">Make the group vote</button>
+        </div>` : `
+        <p>Put at least one stop on your calendar first, then ask your group to help decide it.</p>
+        <div class="dialog-actions"><button class="btn" onclick="$('group-dialog').close()">Close</button></div>`}
+    </div>`;
+    $("group-dialog").showModal();
+  }
   async function makeGroup() {
     const btn = $("g-btn");
-    plan.group = { focus: $("g-focus").value, people: $("g-people").value.trim() };
+    const topics = [...$("group-dialog").querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
+    if (!topics.length) { $("g-error").textContent = "Tick at least one thing for the group to help with."; return; }
+    plan.group = { focus: $("g-focus").value, people: $("g-people").value.trim(), topics };
     save();
+    $("g-error").textContent = "";
     busy(btn, "Writing the deck… (~30s)");
     try {
-      const data = await post("/api/groups", { decided: groupDecided(), focus: plan.group.focus });
+      const data = await post("/api/groups", { decided: groupDecided(), focus: plan.group.focus, topics });
       plan.group = { ...plan.group, id: data.id, key: data.key };
-      showError(""); render();
-    } catch (e) { showError(e.message); done(btn); }
+      $("group-dialog").close();
+      render();
+    } catch (e) { $("g-error").textContent = e.message; done(btn); }
   }
   async function copyGroupInvite(btn) {
     const g = plan.group, title = groupDecided().title;
@@ -1048,7 +1106,7 @@
       startDate: "2027-03-13",
       stages: { where: 3, dates: 3, length: 3, activities: 2, stay: 2, flights: 1, budget: 2 },
       legs: { "Beijing": { nightly: 0, order: 0 }, "Shanghai": { nightly: 0, order: 1 } },
-      group: { focus: "Shanghai", people: "20" },
+      group: { focus: "Shanghai", people: "20", topics: ["days", "shopping", "stay", "structure"] },
       days: [
         { items: [it("Fly New York → Beijing", "flight", "Beijing"), it("Check in, rest", "rest", "Beijing")] },
         { items: [it("Forbidden City", "activity", "Beijing", 0, { watch_out: "Book with your passport: opens 8pm Beijing time, 7 days ahead. Closed Mondays." })] },

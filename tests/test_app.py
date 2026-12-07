@@ -602,3 +602,48 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.assertEqual(self.client.get(f"/group/{poll['id']}").status_code, 200)
         self.assertEqual(self.client.get(f"/group/{poll['id']}/status").status_code, 200)
         self.assertEqual(self.client.get("/group/not-a-uuid").status_code, 404)
+
+
+class GroupTopicsTest(unittest.TestCase):
+    """The planner ticks what the group helps with. Only those topics reach the AI, the deck and the results."""
+
+    def test_topics_keep_deck_order_and_need_one(self):
+        from app import clean_topics
+        from werkzeug.exceptions import BadRequest
+        self.assertEqual(clean_topics(["structure", "days", "evil"]), ["days", "structure"])
+        for bad in [[], ["evil"], "days", None]:
+            with self.assertRaises(BadRequest):
+                clean_topics(bad)
+
+    def test_prompt_only_asks_for_ticked_topics(self):
+        from app import clean_decided, group_deck_prompt
+        p = group_deck_prompt(clean_decided({"cities": [{"name": "Shanghai"}]}), "Shanghai", ["shopping", "structure"])
+        self.assertIn('"shopping": one sentence', p)
+        self.assertNotIn("hotel tiers", p)
+        self.assertNotIn('"days": [', p)
+
+    def test_deck_without_stay_doesnt_need_hotels(self):
+        from app import build_deck, clean_decided
+        deck = build_deck({"shopping": "Nanjing Road", "stay": "junk"}, clean_decided({"cities": [{"name": "Shanghai"}]}),
+                          "Shanghai", ["shopping"])
+        self.assertEqual(deck["topics"], ["shopping"])
+        self.assertEqual((deck["days"], deck["stay"], deck["structure"]), ([], [], ""))
+        self.assertEqual(deck["shopping"], "Nanjing Road")
+
+    def test_results_for_the_ai_cover_only_ticked_topics(self):
+        from app import describe_results, summarize_votes
+        deck = {"focus": "Shanghai", "topics": ["stay"], "days": [], "stay": []}
+        text = describe_results(deck, summarize_votes(deck, [{"name": "Sam", "answers": {"stay": 1}}]))
+        self.assertIn("Where to stay", text)
+        self.assertNotIn("Shopping", text)
+        self.assertNotIn("Structure", text)
+
+    def test_route_rejects_no_topics_without_calling_the_ai(self):
+        from unittest import mock
+        import app as app_module
+        app_module.limiter.reset()
+        with mock.patch.object(app_module, "ask_ai") as ai:
+            res = app_module.app.test_client().post("/api/groups", json={
+                "focus": "Shanghai", "topics": [], "decided": {"cities": [{"name": "Shanghai"}]}})
+            self.assertEqual(res.status_code, 400)
+            ai.assert_not_called()

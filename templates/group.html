@@ -84,13 +84,20 @@
   try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.answers) { me = s; sent = !!s.sent; } } catch (e) {}
   const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify({ ...me, sent })); } catch (e) {} };
 
-  const SLIDES = [
-    ["the-trip-so-far", "--yellow", slideTrip],
-    [null, "--peach", slideDays],
-    ["where-we-stay", "--blue", slideStay],
-    ["how-structured", "--green", slideStructure],
-    ["you", "--lilac", slideYou],
+  // Every slide the deck can have. The planner picked which topics to ask about (deck.topics); the trip
+  // and "you" slides are always there.
+  const ALL_SLIDES = [
+    ["trip", "the-trip-so-far", "--yellow", slideTrip],
+    ["days", null, "--peach", slideDays],
+    ["shopping", "shopping-day", "--pink", slideShopping],
+    ["stay", "where-we-stay", "--blue", slideStay],
+    ["structure", "how-structured", "--green", slideStructure],
+    ["you", "you", "--lilac", slideYou],
   ];
+  let SLIDES = [];
+
+  const TOPIC_WORDS = { days: "what we do", shopping: "a shopping day", stay: "where we stay", structure: "how planned it is" };
+  const openTopics = () => (deck.topics || Object.keys(TOPIC_WORDS)).map(t => TOPIC_WORDS[t]).join(", ");
 
   function slideTrip() {
     const d = deck.decided, n = d.cities.length;
@@ -100,7 +107,7 @@
         <div class="city ${focus ? "focus" : ""}" style="--bar: var(${COLORS[i % COLORS.length]})">
           <b>${esc(c.name)}</b> · ${c.nights} night${c.nights === 1 ? "" : "s"}${focus ? ` <span class="pill">you help decide this</span>` : ""}
           <div class="nights">${"<i></i>".repeat(Math.min(c.nights, 20))}</div>
-          ${focus ? `<div class="hint">Still open: what we do, where we stay, how planned it is.</div>`
+          ${focus ? `<div class="hint">You'll help decide: ${esc(openTopics())}.</div>`
                   : c.plans.length ? `<b>Planned:</b>${list(c.plans)}` : `<div class="hint">Nothing planned yet.</div>`}
         </div>`;
     }).join("");
@@ -133,13 +140,16 @@
             </div>
             <div class="ends"><span></span><span>1 = meh · 5 = love it</span></div>
           </div>
-        </div>`).join("")}
-      <div class="opt">
-        <h4>A full shopping day?</h4>
-        ${deck.shopping ? `<div class="where">${esc(deck.shopping)}</div>` : ""}
-        <div class="seg" role="group" aria-label="Shopping day">${SHOPPING.map((s, i) =>
-          `<button class="${me.answers.shopping === i ? "on" : ""}" onclick="setAnswer('shopping', ${i})">${s}</button>`).join("")}</div>
-      </div>`;
+        </div>`).join("")}`;
+  }
+
+  function slideShopping() {
+    return `
+      <div><h2>A shopping day in ${esc(deck.focus)}?</h2>
+        <p class="hint">How much of the trip should go to shopping?</p></div>
+      ${deck.shopping ? `<div class="opt"><div>${esc(deck.shopping)}</div></div>` : ""}
+      <div class="seg" role="group" aria-label="Shopping day">${SHOPPING.map((s, i) =>
+        `<button class="${me.answers.shopping === i ? "on" : ""}" onclick="setAnswer('shopping', ${i})">${s}</button>`).join("")}</div>`;
   }
 
   function slideStay() {
@@ -184,7 +194,7 @@
   function setAnswer(k, v) { me.answers[k] = me.answers[k] === v ? null : v; keep(); render(); }
 
   function render() {
-    const [title, bar, fn] = SLIDES[step];
+    const [, title, bar, fn] = SLIDES[step];
     const last = step === SLIDES.length - 1;
     $("count").textContent = `${step + 1} / ${SLIDES.length}`;
     $("dots").innerHTML = SLIDES.map((_, i) => `<span class="${i === step ? "on" : ""}"></span>`).join("");
@@ -212,6 +222,8 @@
   fetch(`/api/groups/${POLL}`).then(r => r.json().then(d => ({ ok: r.ok, d }))).then(({ ok, d }) => {
     if (!ok) throw new Error(d.error === "Not found." ? "This vote link doesn't exist. Ask the planner for a new one." : d.error);
     deck = d.deck;
+    const topics = deck.topics || ["days", "shopping", "stay", "structure"];
+    SLIDES = ALL_SLIDES.filter(([k]) => k === "trip" || k === "you" || topics.includes(k));
     if (sent) step = SLIDES.length - 1;
     render();
   }).catch(e => { $("slide").innerHTML = ""; $("error").textContent = e.message || "Couldn't load the vote. Try again."; });
