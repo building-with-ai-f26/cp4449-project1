@@ -282,6 +282,12 @@
     .home-item b::after { content: " →"; }
     .home-item span { color: var(--mid); font-size: 15px; }
     .home-item:hover { background: var(--cream); }
+    /* Saved templates on the start page */
+    .templates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 20px 14px; }
+    .templates:empty { display: none; }
+    .templates .tpl { display: inline-flex; align-items: center; }
+    .save-tpl { display: flex; gap: 10px; align-items: center; margin-top: 14px; max-width: 760px; }
+    .save-tpl .btn { white-space: nowrap; }
     /* AI options, side by side */
     .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-top: 20px; }
     .opt { display: flex; flex-direction: column; gap: 8px; border: var(--line); box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; background: var(--paper); }
@@ -873,6 +879,7 @@
       <h1>Start planning your trip</h1>
       <p class="lead">Rough is fine. Skip what you don't know.</p>
       <section class="panel pad">
+        <div class="templates" id="templates"></div>
         <div class="knowns">
           <label for="k-origin">Leaving from</label><input type="text" id="k-origin" value="${esc(plan.origin)}" placeholder="e.g. New York" />
           ${TOPICS.map(([key, label, , ph]) => `<label for="k-${key}">${label}</label>
@@ -882,9 +889,52 @@
           <button class="btn primary" id="first-btn" onclick="saveKnowns(true)">Suggest what to decide first</button>
           <button class="btn" onclick="saveKnowns(false)">I'll choose</button>
         </div>
+        <div class="save-tpl">
+          <input type="text" id="t-name" maxlength="40" placeholder="Name it to reuse later, e.g. Spring hiking trip" onkeydown="if(event.key==='Enter'){saveTemplate()}" />
+          <button class="btn btn-sm" onclick="saveTemplate()">Save as template</button>
+        </div>
       </section>
       <section id="first"></section>`;
+    renderTemplates();
   }
+
+  // ---------- Saved templates: reuse what you typed on the start page ----------
+  // Kept in this browser only, separate from the trip, so "Start over" doesn't erase them.
+  const TEMPLATES = "nextstop-templates-v1";
+  function loadTemplates() {
+    try { const t = JSON.parse(localStorage.getItem(TEMPLATES)); return Array.isArray(t) ? t : []; } catch (e) { return []; }
+  }
+  function storeTemplates(list) { try { localStorage.setItem(TEMPLATES, JSON.stringify(list)); } catch (e) {} }
+  function readKnowns() {
+    const fields = { origin: $("k-origin").value.trim() };
+    for (const [key] of TOPICS) fields[key] = $("k-" + key).value.trim();
+    return fields;
+  }
+  function renderTemplates() {
+    const list = loadTemplates();
+    $("templates").innerHTML = list.length ? `<b>Start from:</b> ${list.map((t, i) => `<span class="tpl">
+      <button class="chip" onclick="useTemplate(${i})">${esc(t.name)}</button><button class="fx" title="Delete this template" onclick="deleteTemplate(${i})">×</button></span>`).join("")}` : "";
+  }
+  // Fills the boxes only. Nothing is saved to the trip until you click one of the buttons below them.
+  function useTemplate(i) {
+    const t = loadTemplates()[i];
+    if (!t) return;
+    $("k-origin").value = t.fields.origin || "";
+    for (const [key] of TOPICS) $("k-" + key).value = t.fields[key] || "";
+  }
+  function saveTemplate() {
+    const name = $("t-name").value.trim(), fields = readKnowns();
+    if (!name) return showError("Give the template a name first.");
+    if (!Object.values(fields).some(Boolean)) return showError("Fill in at least one box first.");
+    // Same name replaces the old one; keep the 12 newest.
+    const list = loadTemplates().filter(t => t.name.toLowerCase() !== name.toLowerCase());
+    list.push({ name, fields });
+    storeTemplates(list.slice(-12));
+    $("t-name").value = "";
+    showError("");
+    renderTemplates();
+  }
+  function deleteTemplate(i) { const list = loadTemplates(); list.splice(i, 1); storeTemplates(list); renderTemplates(); }
 
   // Save what they know, then either let AI rank the topics or let them pick one themselves.
   async function saveKnowns(useAI) {
