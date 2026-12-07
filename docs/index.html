@@ -144,6 +144,9 @@
       color: var(--muted);
     }
     .table-wrap { overflow-x: auto; margin: 8px 0 16px; }
+    .log { background: #f4f1ea; padding: 10px 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; white-space: pre; }
+    .video-wrap { position: relative; aspect-ratio: 16 / 9; margin: 8px 0; }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 8px; }
     .scorecard { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--card); }
     .scorecard th, .scorecard td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     .scorecard th { background: var(--tag-bg); }
@@ -180,10 +183,18 @@
     <section id="live-demo">
       <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
       <p>
-        <strong>Current Status:</strong> Build 3: deployed publicly, with a security audit<br />
-        <strong>Live app:</strong> <a href="https://nextstop-x4bo.onrender.com">nextstop-x4bo.onrender.com</a> (free hosting: the first visit after it's been idle can take ~30–60 seconds to wake up)<br />
-        <strong>Demo:</strong> Screenshots below. Trip: from New York, hiking and lakes, $1,000, ~10 days, mid-April. 2-minute video comes in Build 5.
+        <strong>Current Status:</strong> Build 5: launched. Live, monitored, with a tested rollback and a spending cap<br />
+        <strong>Live app:</strong> <a href="https://nextstop-x4bo.onrender.com" onclick="window.posthog && posthog.capture('clicked_live_app')">nextstop-x4bo.onrender.com</a> (free hosting: the first visit after it's been idle can take ~30–60 seconds to wake up)<br />
+        <strong>Try it (about 3 minutes):</strong> Start planning your trip → fill in what you know (rough is fine) → <em>Suggest what to decide first</em> → open a topic → add a factor or two → <em>Get AI options</em> → <em>Choose this</em> → <em>Lock it in</em> → back on the calendar, <em>next-step.txt</em> says what to research next.
       </p>
+
+      <h3>2-Minute Video: the problem, a full run on the live app, and the evidence</h3>
+      <!-- TODO(Build 5): replace VIDEO_ID with the unlisted YouTube video's id (the part after watch?v=). -->
+      <div class="video-wrap"><iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Nextstop 2-minute demo" allowfullscreen></iframe></div>
+      <p class="meta">Can't see the video? <a href="https://www.youtube.com/watch?v=VIDEO_ID">Watch it on YouTube</a>.</p>
+
+      <h3>Earlier version (Builds 1–2): the step-by-step flow</h3>
+      <p class="meta">These screenshots are from the first version. The calendar replaced it as the home page in Build 4, and the video above shows the current app. Trip: from New York, hiking and lakes, $1,000, ~10 days, mid-April.</p>
       <h3>Step 1 · Enter what you know, and pick what to decide first</h3>
       <img class="shot" src="images/step1-knowns.png" alt="Nextstop form: known trip details filled in, with Where selected as the first decision" />
       <h3>Step 2 · AI options with cost breakdown, trip at a glance, why it fits, and watch-out warnings</h3>
@@ -212,16 +223,16 @@
       <p><strong>The painful "Before" workflow:</strong> For my solo Guatemala trip, I started with what I knew: 10 free days between jobs, wanting moderate hiking and a first backpacking trip, and wanting it cheap. Then I compared Guatemala, Colombia, Costa Rica, and the Dolomites across dozens of tabs, and worked out dates by digging through airlines, airports, and connections. "Cheapest" isn't "best": I once flew London → NY through Lisbon to save $200, and it added about 5 hours I didn't see coming. One-prompt AI planners skip all of this and hand you an itinerary you didn't really decide.</p>
       <a href="images/before-guatemala-workflow.png"><img class="shot" src="images/before-guatemala-workflow.png" alt="My hand-drawn Figma map of how I planned my Guatemala trip: knowns (10 days, hiking, cheap) lead to choosing between Guatemala, Colombia, Costa Rica, and the Dolomites, then deciding dates through flights, where 'cheapest' vs 'best' branches into connections, airport delays, and total travel time" /></a>
       <p class="meta">My actual "before" workflow for the Guatemala trip, mapped in Figma. Click to enlarge.</p>
-      <p><strong>The "After" workflow with this product:</strong> A layered planner. I enter my <em>knowns</em> and choose <em>what to decide first</em>. The AI suggests 2–4 options, with why each fits me and the hidden trade-offs. Before committing, I can shortlist 2–3 options and <em>see the full picture</em> of each side by side (rough cost, flights, best dates, activities, lodging). I lock the decision, the AI suggests what to decide next (I make the final call), and I repeat until the trip is planned.</p>
+      <p><strong>The "After" workflow with this product:</strong> A layered planner built around a trip calendar. I enter my <em>knowns</em> (rough is fine), and the AI suggests <em>what to decide first</em>. Each decision has its own research page: I say which factors matter (1–3, or a hard rule), and the AI suggests 2–4 options with why each fits me, the cost breakdown, and "watch out for" warnings. I choose one and lock it in. The calendar shows the whole trip day by day (stops, travel between them, running budget), and the AI suggests what to research next. I make every final call.</p>
       <p class="meta">The 7 trip categories: Where · When · Length of travel · Cost/Budget · Transportation · Accommodation · Top-level activities</p>
       <a href="images/trip-categories.png"><img class="shot" src="images/trip-categories.png" alt="Figma concept map: Travel App splits into group trip (up to 15 people) and individual trip; a trip is made of Where, When, Cost/Budget, Transportation, Accommodation, Top-level activities, and Length of travel, and you can start with whichever you know first" /></a>
       <p class="meta">Early concept map: a trip is 7 decisions, and you can start with whichever one you already know. Click to enlarge.</p>
 
       <h3>2. Scope & Explicit Non-Goals</h3>
       <ul>
-        <li><strong>In Scope (Core Workflow):</strong> Enter knowns → pick the first decision → AI suggests options with trade-offs → compare the full picture for a 2–3 option shortlist → lock it → AI suggests the next decision (you choose).</li>
+        <li><strong>In Scope (Core Workflow, as launched):</strong> Enter knowns → AI suggests what to decide first → research one decision (factors → AI options with trade-offs and warnings) → choose and lock it → see it on the trip calendar → AI suggests what to research next (you choose).</li>
         <li><strong>Out of Scope #1:</strong> Booking or payments (we link out instead)</li>
-        <li><strong>Out of Scope #2:</strong> Real-time price checking or price-drop alerts (AI estimates only until Build 3 tests real data)</li>
+        <li><strong>Out of Scope #2:</strong> Real-time price checking or price-drop alerts. Every price is an AI estimate and is labeled as one. Real data is backlog #4.</li>
         <li><strong>Out of Scope #3:</strong> Group trip mode in the first version (same loop with several people's knowns, planned for a later build)</li>
       </ul>
 
@@ -239,12 +250,12 @@
       <p><strong>Positioning:</strong> Travel AI is crowded (Mindtrip, Layla, Wanderlog, ChatGPT). Nextstop's edge is the approach: layered, you decide, with trade-offs, the full picture, and "watch out for" warnings. It also has structure: it remembers your locked decisions, shows side-by-side comparisons, and guides your next step, so you aren't managing a long back-and-forth chat.</p>
       <p><strong>Agent vision (Build 3+):</strong> An agent searches real sources (flights, hotels, Airbnb, Vrbo) to replace AI estimates with real prices and connections.</p>
       <p><strong>What I learned testing it:</strong> I had an agent search Airbnb, Vrbo, and hotel sites and report back. It worked, but these sites' terms of service prohibit bots and scrapers, and automated searching can get accounts flagged. So Nextstop will use <em>official data sources</em> (partner programs and flight-data APIs) instead of scraping. It will never log in to, book from, or message from a user's travel accounts.</p>
-      <p><strong>How it works (Build 2):</strong></p>
+      <p><strong>How it works (as launched, Build 5):</strong></p>
       <ol>
-        <li><strong>Browser page</strong> holds the whole trip: your knowns, locked decisions, and per-decision preferences. It autosaves (800 ms after each change) through the server to Supabase, and the trip reopens from its private link.</li>
-        <li>When you ask for options, the page sends the trip to the <strong>Python/Flask server</strong>, which keeps the OpenRouter API key private in a git-ignored <code>.env</code> file.</li>
-        <li>The server turns the trip into a prompt and calls <strong>Claude Sonnet 5.5 via OpenRouter</strong>. It has three jobs: options for one decision, a full-picture comparison for a shortlist, and ranking what to decide next.</li>
-        <li>The AI replies in JSON. The server cleans it up and retries once if it's broken, and the page renders option cards, a comparison table, or the next-step list.</li>
+        <li><strong>Browser page</strong> (the calendar, start page and research pages) holds the whole trip: your knowns, factors, options, picks, days and budget. It saves to the browser's own storage after every change, so the trip is still there when you come back on the same device. (The older step-by-step page still saves to Supabase with a private link. Bringing that to the calendar is on the backlog.)</li>
+        <li>When you ask the AI something, the page sends the trip to the <strong>Python/Flask server</strong> on Render, which keeps the OpenRouter API key private in its environment settings (a git-ignored <code>.env</code> file locally).</li>
+        <li>The server turns the trip into a prompt (with today's date) and calls <strong>Claude Sonnet 5.5 via OpenRouter</strong>. Its jobs: options for one decision, what to decide next, building blocks for the calendar sandbox, and (on the older page) a full-picture comparison for a shortlist.</li>
+        <li>The AI replies in JSON. The server cleans it up, adds up each option's cost lines itself, and retries once if the JSON is broken. The page renders option cards, the next-step suggestion, or calendar blocks.</li>
         <li><strong>PostHog</strong> records pageviews, clicks, and session replays on the app and on this page.</li>
       </ol>
       <p>Currently all AI estimates; real flight and lodging data are next on the backlog (#4).</p>
@@ -253,7 +264,7 @@
       <ul>
         <li><strong>Hosting: Render</strong> (free web service, Python 3.12, gunicorn) at <a href="https://nextstop-x4bo.onrender.com">nextstop-x4bo.onrender.com</a>. Render fits a Flask server, keeps the OpenRouter key in its encrypted environment settings (never in git), and gives every pull request its own preview URL. Production deploys automatically from <code>main</code>, but only after the GitHub Actions checks pass. A bad deploy can be rolled back in one click from Render's deploy history.</li>
         <li><strong>Database: Supabase (Postgres), no sign-in.</strong> Each trip is one row in <code>trips</code>, keyed by a random UUID, and the private link (<code>?trip=&lt;uuid&gt;</code>) is the only way to open it. The browser never talks to Supabase. Flask reads and writes through the REST API with the server-only secret key, behind a per-visitor rate limit. Row Level Security is on with no policies, so the public key can read or change nothing (tested). There are two projects: <em>dev</em> for local work and PR previews, and <em>prod</em> for the live site only. Schema changes go through numbered migrations in <code>supabase/migrations/</code>, applied to dev first and to prod only after a backup (<code>scripts/backup.py</code>). Sign-in is still the next step (backlog #5).</li>
-        <li><strong>Security choices:</strong> the API key stays on the server. Each visitor gets 10 AI calls/minute and 60/hour, shared across all AI routes, with a friendly "slow down" message after that. Requests are capped at 20 KB, bad input gets a clean error instead of a crash, and there is a hard monthly spending cap on OpenRouter. Every pull request runs the tests, a dependency audit (<code>pip-audit</code>) and a secret scan. Full results and an attack log are in <a href="https://github.com/building-with-ai-f26/cp4449-project1/blob/main/SECURITY.md">SECURITY.md</a>.</li>
+        <li><strong>Security choices:</strong> the API key stays on the server. Each visitor gets 10 AI calls/minute and 60/hour, shared across all AI routes, with a friendly "slow down" message after that. Requests are capped at 20 KB, bad input gets a clean error instead of a crash, and the OpenRouter workspace has a hard $10 lifetime budget, so AI calls stop once it's reached (screenshot in the Build 5 log). Every pull request runs the tests, a dependency audit (<code>pip-audit</code>) and a secret scan. Full results and an attack log are in <a href="https://github.com/building-with-ai-f26/cp4449-project1/blob/main/SECURITY.md">SECURITY.md</a>.</li>
         <li><strong>What the audit caught:</strong> my first live rate-limit test failed. Render puts two proxies (Cloudflare and Render's own) in front of the app, so the app was rate-limiting <em>Render's</em> internal address instead of the visitor's. A visitor could make about 24+ calls a minute, and two routes were never limited. I found the cause with a diagnostic on a preview deploy, fixed it, and added regression tests.</li>
       </ul>
 
@@ -283,6 +294,13 @@
         <li><strong>Phone first?</strong> The classmate test was on a phone, and dragging onto a calendar is harder there.</li>
       </ol>
       <p><strong>Next step:</strong> sketch the workflow in FigJam/Excalidraw. (1) The overview with topic cards. (2) Two research pages that look different (Length and Accommodations). (3) The arrow for a hotel found in Length landing in Accommodations. Then update this section and build in small PRs.</p>
+      <p><strong>What actually shipped (Nov 25 – Dec 1):</strong></p>
+      <ul>
+        <li><strong>The calendar is home</strong> (<code>/</code>), with a retro desktop look: a decisions window, the days grouped by stop with travel boxes between stops, a running budget, and <em>next-step.txt</em>, which points to the one thing to research next.</li>
+        <li><strong>One research page per topic</strong>, all with the same four parts: rough idea → my factors (1–3, or a hard rule) → AI options → my pick. The topic-specific layouts (a slider for Length, hotel cards for Stay) didn't make it. One shared layout was faster to build and test.</li>
+        <li><strong>Finds became the sandbox.</strong> Activities you like go to "Save for later", and the AI can suggest building blocks you drag onto a day. Filing a find into a <em>different</em> topic wasn't built yet.</li>
+        <li><strong>Answers to the open questions:</strong> (1) The traveler files everything. The AI only suggests. (2) Topics are fixed for now. (3) Decisions don't ripple yet: changing Length doesn't re-plan the days. (4) A new trip starts on an empty calendar with one button, "Start planning your trip". (5) Phone: still desktop-first. Dragging onto days is hard on a phone.</li>
+      </ul>
 
       <h3 id="eval">Output Quality Eval (PRD v4, Build 4 · Track A)</h3>
       <p><strong>Why this track:</strong> Nextstop's whole promise is that the AI's options are <em>specific to you and true for your dates</em>. Generic or wrong advice is the biggest risk. So I tested the "Get AI options" button (<code>/api/options</code>), used on every research page, with 10 inputs, scored each reply, fixed what failed, and re-ran the exact same 10.</p>
@@ -376,31 +394,32 @@
       <h3>Product Backlog</h3>
       <p>I keep the backlog as GitHub Issues, so each item is tied to the commits that ship it: <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues">all backlog issues</a> · <a href="https://github.com/orgs/building-with-ai-f26/projects/2">Nextstop Roadmap board</a> (visible to class members). The rule: get the core one-decision-at-a-time loop solid before adding bigger features.</p>
       <ul>
-        <li><strong>Now (Build 3):</strong> <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/1">#1 Ideas vs. locked decisions</a>. The first page should hold starting ideas ("mid-April") that you lock in later, not lock them immediately. <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/2">#2 PostHog funnel events</a> to see where people drop off. <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/3">#3 Warm travel UI theme</a>.</li>
-        <li><strong>Next:</strong> <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/4">#4 Real flight &amp; lodging data</a> from official sources, which tests the riskiest assumption.</li>
-        <li><strong>Later:</strong> <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/5">#5 Multiple plans</a>: branch a trip (Apr 10–20 vs. 11–21, $1,000 vs. $2,000) and compare plans side by side. Deliberately held until the core flow works and testers ask for it.</li>
+        <li><strong>Done:</strong> <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/1">#1 Ideas vs. locked decisions</a> (rough ideas you lock later) and <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/3">#3 Warm travel UI theme</a> (later replaced by the retro desktop look).</li>
+        <li><strong>Ready to merge after launch:</strong> three reviewed PRs that finish moving the old page into the calendar: "Not quite right?" rules options out and asks again (#24), route tests for every API with a fake AI (#25), and removing the old step-by-step page (#26).</li>
+        <li><strong>Next:</strong> <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/4">#4 Real flight, lodging &amp; holiday data</a> from official sources. This tests the riskiest assumption and fixes the one eval case that still fails (Japan holidays). Then <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/2">#2 PostHog funnel events</a> (start → options → lock), so drop-off is measured instead of read from replays.</li>
+        <li><strong>Later:</strong> <a href="https://github.com/building-with-ai-f26/cp4449-project1/issues/5">#5 Multiple plans</a> and online saving for the calendar (a private link, so a trip works across devices and can be shared), compare a shortlist in the calendar, and editing items on days. Group trips after that.</li>
       </ul>
 
       <h3>4. Unit Economics & Analytics Snapshot (Updated Weekly)</h3>
       <div class="grid-2">
         <div class="stat-box">
           <div class="stat-label">Cumulative Build Spend</div>
-          <div class="stat-value">~$2.64 (API) · $0 hosting</div>
+          <div class="stat-value">$2.43 of a $10 lifetime cap (OpenRouter, Dec 6) · $0 hosting</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Est. Cost Per User Run</div>
           <div class="stat-value">~$0.015 per options call · ~$0.02–0.05 per decision · hosting $0/mo (Render free)</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">User Evidence (Analytics from Build 2)</div>
-          <div class="stat-value">PostHog verified Nov 15: 2 visitors · 7 pageviews · 4 sessions (all my own testing so far)</div>
+          <div class="stat-label">User Evidence (PostHog, live site)</div>
+          <div class="stat-value">[TODO Build 5: visitors · pageviews · sessions, last 30 days] · 2 unassisted tests recorded (classmate on phone, Nov 23; [TODO name/role], Dec 6–7)</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Sponsor Call (Week 6)</div>
           <div class="stat-value">TBD</div>
         </div>
       </div>
-      <p class="meta"><strong>Cost per run, explained:</strong> Claude Sonnet 5.5 on OpenRouter costs $2 per million input tokens and $10 per million output tokens. A measured options call used 770 input + 1,375 output tokens ≈ <strong>$0.015</strong> (a second run on Nov 15 cost $0.013 on my OpenRouter balance). One decision = options + (optional) compare + next, so about $0.02–0.05 (compare and next are estimated, not yet measured). A full trip of ~7 decisions is roughly <strong>$0.15–0.35</strong>. Hosting is $0 while it runs locally.</p>
+      <p class="meta"><strong>Cost per run, explained:</strong> Claude Sonnet 5.5 on OpenRouter costs $2 per million input tokens and $10 per million output tokens. A measured options call used 770 input + 1,375 output tokens ≈ <strong>$0.015</strong> (a second run on Nov 15 cost $0.013 on my OpenRouter balance). One decision = options + (optional) compare + next, so about $0.02–0.05 (compare and next are estimated, not yet measured). A full trip of ~7 decisions is roughly <strong>$0.15–0.35</strong>. Hosting is $0 on Render's free plan.</p>
       <img class="shot" src="images/build2-posthog.png" alt="PostHog web analytics for the last 7 days: 2 visitors, 7 page views, 4 sessions, first traffic on Nov 15" />
     </section>
 
@@ -458,10 +477,28 @@
       <div class="log-entry">
         <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
         <ul>
-          <li><strong>Launch Ops & Safety:</strong> [Verified no exposed keys, set spend cap, tested 2-minute rollback]</li>
-          <li><strong>2-Minute Video & Final Polish:</strong> [Link/embed above]</li>
-          <li><strong>Cost & time this week:</strong> $[0.00] · [0] hours</li>
+          <li><strong>Deployed and linked:</strong> Live on Render since Build 3 (<a href="https://nextstop-x4bo.onrender.com">nextstop-x4bo.onrender.com</a>), linked at the top of this page. Every merge to <code>main</code> deploys automatically, but only after the tests, dependency audit and secret scan pass.</li>
+          <li><strong>Someone else, unassisted:</strong> [TODO: who (role, e.g. "a friend who plans our group trips"), what they were told (only the link), how long it took, how far they got, where they hesitated]. PostHog recorded the session from the live site (replay screenshot below).</li>
+          <li><strong>No exposed keys (checked Dec 6):</strong> (1) <em>Git history:</em> I searched every commit on every branch for OpenRouter (<code>sk-or-…</code>) and Supabase (<code>sb_secret_…</code>, JWT) key patterns. The only match is the fake placeholder in <code>.env.example</code>, and <code>.env</code> was never committed. (2) <em>Browser code:</em> I downloaded the live page's HTML. The only key in it is PostHog's <code>phc_</code> key, which is public by design. The templates contain no secret keys, because the browser only talks to Flask. (3) <em>Every PR</em> also runs an automated secret scan in GitHub Actions.</li>
+          <li><strong>Spending cap:</strong> the OpenRouter workspace has a hard <strong>$10 lifetime budget</strong>. $2.43 has been spent so far, all builds included. On top of that, each visitor is limited to 10 AI calls a minute and 60 an hour.</li>
+          <li><strong>Logs:</strong> <em>Build logs</em> are in Render → Events → click a deploy: they show <code>pip install</code> and the gunicorn start. <em>Runtime logs</em> are in Render → Logs: each request, plus the app's own <code>[ai]</code>/<code>[db]</code> error lines, which never include keys or trip details. The roll-forward in Render's log (IP addresses removed), matching my timing script to the second:
+            <pre class="log">==&gt; Running 'gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT'
+[2026-12-07 03:40:45 +0000] [61] [INFO] Starting gunicorn 27.0.1
+[2026-12-07 03:40:46 +0000] [64] [INFO] Booting worker with pid: 64
+"HEAD / HTTP/1.1" 200   (Render's health check)
+==&gt; Your service is live 🎉
+[03:40:48] "GET / HTTP/1.1" 200 63337 "curl/8.7.1"   (my timing script)</pre>
+            [TODO: one screenshot of a normal deploy's build log (pip install), from Render → Events]</li>
+          <li><strong>Rollback in under two minutes:</strong> Render → Events → the previous deploy → <em>Rollback</em>. Timed on Dec 6 with a script that checked the live site every 2 seconds for a feature only the newest version has. I clicked Rollback at 10:39 PM, and the old version was serving by <strong>10:39:34 PM: under 35 seconds</strong>, with the site returning 200 throughout. Rolling forward again took about a minute (the newest version was back at 10:40:48 PM). Then I turned auto-deploy back on ("After CI checks pass"). Render turns it off after a rollback, and that step is in AGENTS.md.</li>
+          <li><strong>2-Minute Video:</strong> embedded at the top of this page. It covers the problem, one full run on the live app (knowns → research → options → lock → calendar → next step), and the evidence: a PostHog replay, the eval scorecard and the passing tests.</li>
+          <li><strong>PRD v5 (final):</strong> the "After" workflow, scope and "How it works" now describe the launched calendar app instead of the step-by-step flow. "What actually shipped" answers the PRD v4 open questions, the spending cap is corrected from "monthly" to the real $10 lifetime budget, and the backlog is reordered for after launch.</li>
+          <li><strong>Things learned with AI:</strong> launching is mostly checking what you already built. The deploy has been live since Build 3, and the work this week was proving it's safe: no keys anywhere, a real spending cap, logs I can find, and a rollback I can do fast. Writing the PRD down also showed it had fallen behind the app. It still described a Compare step that the calendar doesn't have.</li>
+          <li><strong>What broke / changed:</strong> the Product Page said "monthly spending cap", but the real setting is a lifetime budget. Fixed. I also chose to launch from the stable <code>main</code> and leave three finished PRs (#24–#26) for after launch rather than change the app the night before.</li>
+          <li><strong>Cost & time this week:</strong> $[TODO: OpenRouter spend this week, from the Activity page] ($2.43 total on OpenRouter as of Dec 6) · Render hosting $0 · ~[TODO] hours</li>
         </ul>
+        <img class="shot" src="images/build5-openrouter-cap.png" alt="OpenRouter workspace settings: Budgets and data, workspace budget Lifetime $10, current period spend $2.43 of $10.00" />
+        <p class="meta">OpenRouter's hard $10 lifetime budget for the workspace: $2.43 spent so far.</p>
+        <!-- TODO(Build 5): add screenshots: images/build5-posthog-replay.png (unassisted tester), images/build5-render-build-log.png, images/build5-render-runtime-log.png, images/build5-rollback.png -->
       </div>
     </section>
   </div>
