@@ -403,7 +403,7 @@
       <div class="grid-2">
         <div class="stat-box">
           <div class="stat-label">Cumulative Build Spend</div>
-          <div class="stat-value">$2.43 of a $10 lifetime cap (OpenRouter, Dec 6) · $0 hosting</div>
+          <div class="stat-value">$3.02 of a $10 lifetime cap (OpenRouter, Dec 7) · $0 hosting</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Est. Cost Per User Run</div>
@@ -411,7 +411,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">User Evidence (PostHog, live site)</div>
-          <div class="stat-value">[TODO Build 5: visitors · pageviews · sessions, last 30 days] · 2 unassisted tests recorded (classmate on phone, Nov 23; [TODO name/role], Dec 6–7)</div>
+          <div class="stat-value">PostHog, last 7 days (Dec 1–7): 22 active users · 25 sessions · 20 first-time users · ~12 min average session. This counts the app and this page together, and includes my own devices. One recorded outside test so far (classmate on phone, Nov 23).</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Sponsor Call (Week 6)</div>
@@ -477,27 +477,29 @@
         <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
         <ul>
           <li><strong>Deployed and linked:</strong> Live on Render since Build 3 (<a href="https://nextstop-x4bo.onrender.com">nextstop-x4bo.onrender.com</a>), linked at the top of this page. Every merge to <code>main</code> deploys automatically, but only after the tests, dependency audit and secret scan pass.</li>
-          <li><strong>Someone else, unassisted:</strong> [TODO: who (role, e.g. "a friend who plans our group trips"), what they were told (only the link), how long it took, how far they got, where they hesitated]. PostHog recorded the session from the live site (replay screenshot below).</li>
+          <li><strong>Someone else, unassisted:</strong> not done again this build. No outside tester was available before the deadline, so the evidence is still the Build 3 classmate test: they opened the live link on their phone with no help and used it for about 3½ minutes, recorded by PostHog session replay. That was on the earlier step-by-step version, so an unassisted test of the calendar flow is the first thing to do after launch. PostHog does show 20 first-time users in the last 7 days (screenshot below), but that includes this page's visitors and my own devices, so I don't count it as a test.</li>
           <li><strong>No exposed keys (checked Dec 6):</strong> (1) <em>Git history:</em> I searched every commit on every branch for OpenRouter (<code>sk-or-…</code>) and Supabase (<code>sb_secret_…</code>, JWT) key patterns. The only match is the fake placeholder in <code>.env.example</code>, and <code>.env</code> was never committed. (2) <em>Browser code:</em> I downloaded the live page's HTML. The only key in it is PostHog's <code>phc_</code> key, which is public by design. The templates contain no secret keys, because the browser only talks to Flask. (3) <em>Every PR</em> also runs an automated secret scan in GitHub Actions.</li>
-          <li><strong>Spending cap:</strong> the OpenRouter workspace has a hard <strong>$10 lifetime budget</strong>. $2.43 has been spent so far, all builds included. On top of that, each visitor is limited to 10 AI calls a minute and 60 an hour.</li>
+          <li><strong>Spending cap:</strong> the OpenRouter workspace has a hard <strong>$10 lifetime budget</strong>. $3.02 has been spent so far (Dec 7), all builds included. On top of that, each visitor is limited to 10 AI calls a minute and 60 an hour.</li>
           <li><strong>Logs:</strong> <em>Build logs</em> are in Render → Events → click a deploy: they show <code>pip install</code> and the gunicorn start. <em>Runtime logs</em> are in Render → Logs: each request, plus the app's own <code>[ai]</code>/<code>[db]</code> error lines, which never include keys or trip details. The roll-forward in Render's log (IP addresses removed), matching my timing script to the second:
             <pre class="log">==&gt; Running 'gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT'
 [2026-12-07 03:40:45 +0000] [61] [INFO] Starting gunicorn 27.0.1
 [2026-12-07 03:40:46 +0000] [64] [INFO] Booting worker with pid: 64
 "HEAD / HTTP/1.1" 200   (Render's health check)
 ==&gt; Your service is live 🎉
-[03:40:48] "GET / HTTP/1.1" 200 63337 "curl/8.7.1"   (my timing script)</pre>
-            [TODO: one screenshot of a normal deploy's build log (pip install), from Render → Events]</li>
+[03:40:48] "GET / HTTP/1.1" 200 63337 "curl/8.7.1"   (my timing script)</pre></li>
           <li><strong>Rollback in under two minutes:</strong> Render → Events → the previous deploy → <em>Rollback</em>. Timed on Dec 6 with a script that checked the live site every 2 seconds for a feature only the newest version has. I clicked Rollback at 10:39 PM, and the old version was serving by <strong>10:39:34 PM: under 35 seconds</strong>, with the site returning 200 throughout. Rolling forward again took about a minute (the newest version was back at 10:40:48 PM). Then I turned auto-deploy back on ("After CI checks pass"). Render turns it off after a rollback, and that step is in AGENTS.md.</li>
-          <li><strong>2-Minute Video:</strong> embedded at the top of this page. It covers the problem, one full run on the live app (knowns → research → options → lock → calendar → next step), and the evidence: a PostHog replay, the eval scorecard and the passing tests.</li>
+          <li><strong>2-Minute Video:</strong> embedded at the top of this page. It covers the problem, one full run on the live app (knowns → research → options → lock → calendar → next step), and the analytics and test evidence. It was recorded on the newest version (home page, saved templates, group vote), which goes live after this build's merges.</li>
           <li><strong>PRD v5 (final):</strong> the "After" workflow, scope and "How it works" now describe the launched calendar app instead of the step-by-step flow. "What actually shipped" answers the PRD v4 open questions, the spending cap is corrected from "monthly" to the real $10 lifetime budget, and the backlog is reordered for after launch.</li>
           <li><strong>Things learned with AI:</strong> launching is mostly checking what you already built. The deploy has been live since Build 3, and the work this week was proving it's safe: no keys anywhere, a real spending cap, logs I can find, and a rollback I can do fast. Writing the PRD down also showed it had fallen behind the app. It still described a Compare step that the calendar doesn't have.</li>
           <li><strong>What broke / changed:</strong> the Product Page said "monthly spending cap", but the real setting is a lifetime budget. Fixed. I also chose to launch from the stable <code>main</code> and leave three finished PRs (#24–#26) for after launch rather than change the app the night before.</li>
-          <li><strong>Cost & time this week:</strong> $[TODO: OpenRouter spend this week, from the Activity page] ($2.43 total on OpenRouter as of Dec 6) · Render hosting $0 · ~[TODO] hours</li>
+          <li><strong>Cost & time this week:</strong> $3.02 total on OpenRouter as of Dec 7, of the $10 cap ($0.59 more than on Dec 6) · Render hosting $0 · ~4 hours</li>
         </ul>
         <img class="shot" src="images/build5-openrouter-cap.png" alt="OpenRouter workspace settings: Budgets and data, workspace budget Lifetime $10, current period spend $2.43 of $10.00" />
         <p class="meta">OpenRouter's hard $10 lifetime budget for the workspace: $2.43 spent so far.</p>
-        <!-- TODO(Build 5): add screenshots: images/build5-posthog-replay.png (unassisted tester), images/build5-render-build-log.png, images/build5-render-runtime-log.png, images/build5-rollback.png -->
+        <img class="shot" src="images/build5-render-rollback.png" alt="Render Events for the nextstop service: rollback to the Sandbox deploy at 10:39 PM, then the Travel boxes deploy live again at 10:40 PM on December 6" />
+        <p class="meta">Render Events from the rollback test: back to the previous deploy, then forward to the latest, within about two minutes.</p>
+        <img class="shot" src="images/build5-posthog.png" alt="PostHog product analytics, last 7 days: 22 active users, 25 sessions, 20 first-time users, about 12 minutes average session" />
+        <p class="meta">PostHog, last 7 days: the app and this page together, my own devices included.</p>
       </div>
     </section>
   </div>
