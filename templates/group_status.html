@@ -68,11 +68,7 @@
 <body>
   <header class="menubar">
     <nav>
-      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
-      <a class="menu-link" href="/" id="mytrip-link">My trip</a>
-      <a class="menu-link" href="/class-trip">Class trip</a>
-      <a class="menu-link" href="/group/{{ poll_id }}">My vote</a>
-      <a class="menu-link" href="" aria-current="page">Group results</a>
+      <a class="menu-link" href="/">← Home</a>
     </nav>
   </header>
   <div class="head-row">
@@ -119,7 +115,7 @@
 
   function renderShare() {
     $("title").textContent = deck.decided.title.replace(/[.!?]?$/, ".");
-    if (!PLANNER) { $("share").remove(); $("read").remove(); $("mytrip-link").remove(); return; }
+    if (!PLANNER) { $("share").remove(); $("read").remove(); return; }
     $("share").innerHTML = tbar("invite.txt") + `<div class="wbody">
       <b>Send this to the group chat</b>
       <input type="text" readonly value="${esc(voteUrl())}" onclick="this.select()" aria-label="Voting link" />

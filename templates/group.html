@@ -114,15 +114,13 @@
 </head>
 <body>
   <header class="menubar">
-    <nav><span class="logo"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</span>
-      <a class="menu-link" href="/class-trip" {% if live %}aria-current="page"{% endif %}>Class trip</a>
-      {% if poll_id %}{% if not live %}<a class="menu-link" href="/group/{{ poll_id }}" aria-current="page">My vote</a>{% endif %}
-      <a class="menu-link" id="results-link" href="/group/{{ poll_id }}/results">Group results</a>{% endif %}</nav>
+    <nav><a class="menu-link" href="/">← Home</a></nav>
   </header>
   <main class="deck">
     <div class="progress"><span id="count"></span><div class="dots" id="dots"></div></div>
     <div id="slide"><p>Loading the trip…</p></div>
     <p class="error" id="error" role="alert"></p>
+    {% if poll_id %}<p style="margin-top:28px"><a class="menu-link" id="results-link" href="/group/{{ poll_id }}/results">See group results →</a></p>{% endif %}
     <p class="note" style="margin-top:28px">Prices and rules are AI estimates. Check before booking.</p>
   </main>
 

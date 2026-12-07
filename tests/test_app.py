@@ -132,9 +132,24 @@ class CalendarPagesTest(unittest.TestCase):
         for url in ["/", "/step-by-step", "/calendar", "/calendar/start", "/research/where", "/research/budget"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
-    def test_home_is_the_calendar_but_old_trip_links_still_work(self):
-        self.assertIn(b"Trip calendar", self.client.get("/").data)
+    def test_home_lists_where_to_go_and_old_trip_links_still_work(self):
+        home = self.client.get("/").data
+        for item in (b"New trip", b"View group China trip", b"Load Guatemala sample", b'href="/class-trip"'):
+            self.assertIn(item, home)
+        self.assertIn(b"Trip calendar", self.client.get("/calendar").data)
         self.assertNotIn(b"Trip calendar", self.client.get("/?trip=11111111-1111-1111-1111-111111111111").data)
+
+    def test_every_page_but_home_has_only_a_home_link_on_top(self):
+        home_nav = self.client.get("/").data.decode().split("<nav>", 1)[1].split("</nav>", 1)[0]
+        self.assertNotIn("Home", home_nav)
+        self.assertIn("nextstop", home_nav)
+        for path in ("/calendar", "/calendar/start", "/research/where", "/class-trip",
+                     "/group/11111111-1111-1111-1111-111111111111",
+                     "/group/11111111-1111-1111-1111-111111111111/results"):
+            page = self.client.get(path).data.decode()
+            nav = page.split("<nav>", 1)[1].split("</nav>", 1)[0]
+            self.assertIn('href="/">← Home</a>', nav, path)
+            self.assertEqual(nav.count("<a "), 1, path)
         self.assertNotIn(b"Trip calendar", self.client.get("/step-by-step").data)
 
     def test_unknown_research_topic_is_404(self):
