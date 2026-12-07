@@ -383,55 +383,68 @@ class GroupVoteHelpersTest(unittest.TestCase):
     """Group trip: the deck, the votes and the group page's numbers. Plain functions, no AI or database."""
 
     AI_DECK = {"vibe": {"city": "80", "note": "Mostly city"}, "hops": ["~4.5 hrs"], "watch_outs": ["Check visas"],
-               "days": [{"name": "City + food", "est_cost": "~$150", "pros": ["a"], "cons": ["b"]},
-                        {"name": "Water town day", "est_cost": 90}, {"name": ""}],
-               "shopping": "Nanjing Road", "structure": "Book the big sights",
-               "stay": [{"area": "Far", "nightly": "$70"}, {"area": "Mid", "nightly": 120}, {"area": "Bund", "nightly": 260}]}
+               "days": {"tldr": "Food or nature?", "options": [
+                   {"name": "City + food", "est_cost": "~$150", "photo": "The Bund", "pros": ["Cheap metro"], "cons": ["Crowds"]},
+                   {"name": "Water town day", "est_cost": 90, "photo": "Zhujiajiao"}, {"name": ""}]},
+               "shopping": {"tldr": "Half day is enough", "options": [{"where": "Museum instead"}, {"where": "Nanjing Road"}, {}]},
+               "stay": {"tldr": "Location costs more", "options": [{"area": "Pudong", "nightly": "$70"}, {"area": "Jing'an", "nightly": 120},
+                                                                   {"area": "The Bund", "nightly": 260, "photo": "The Bund"}]},
+               "structure": {"tldr": "Book the big stuff", "must_book": "Trains", "ends": [{"pros": ["Sure seats"]}]}}
 
     def decided(self):
         from app import clean_decided
         return clean_decided({"title": "China", "cities": [{"name": "Beijing", "nights": 4, "plans": ["Forbidden City"]},
                                                            {"name": "Shanghai", "nights": "5"}],
-                              "hops": ["High-speed train", "extra hop with no city"]})
+                              "hops": ["High-speed train", "extra hop with no city"],
+                              "days": [{"label": "Sat, Mar 13", "city": "Beijing", "items": ["Fly in"]}, "junk"],
+                              "costs": [{"label": "Flights", "amount": None}, {"label": "Getting around", "amount": "85"}],
+                              "total": 91})
 
-    def test_decided_is_kept_as_written_and_hops_line_up_with_cities(self):
+    def test_decided_is_kept_as_written(self):
         d = self.decided()
         self.assertEqual(d["cities"][0], {"name": "Beijing", "nights": 4, "plans": ["Forbidden City"]})
-        self.assertEqual(d["cities"][1]["nights"], 5)
-        self.assertEqual(d["hops"], ["High-speed train"])
+        self.assertEqual(d["hops"], ["High-speed train"])                     # one hop per gap between cities
+        self.assertEqual(d["days"], [{"label": "Sat, Mar 13", "city": "Beijing", "items": ["Fly in"]}])
+        self.assertEqual(d["costs"], [{"label": "Flights", "amount": None},   # not priced yet stays None, not $0
+                                      {"label": "Getting around", "amount": 85}])
+        self.assertEqual(d["total"], 91)
 
     def test_decided_ignores_junk(self):
         from app import clean_decided
-        d = clean_decided({"cities": [{"name": ""}, "x", {"name": {"evil": 1}}], "title": ["x"], "hops": "x"})
-        self.assertEqual(d["cities"], [])
-        self.assertEqual(d["title"], "Our trip")
-        self.assertEqual(d["hops"], [])
+        d = clean_decided({"cities": [{"name": ""}, "x", {"name": {"evil": 1}}], "title": ["x"], "hops": "x", "days": "x"})
+        self.assertEqual((d["cities"], d["title"], d["hops"], d["days"], d["costs"]), ([], "Our trip", [], [], []))
 
     def test_deck_keeps_decisions_and_cleans_the_ai(self):
-        from app import build_deck, STAY_TIERS
+        from app import build_deck, SHOPPING, STAY_TIERS, STRUCTURE_ENDS
         deck = build_deck(self.AI_DECK, self.decided(), "Shanghai")
         self.assertEqual(deck["decided"], self.decided())               # the AI can't rewrite what's decided
-        self.assertEqual([d["name"] for d in deck["days"]], ["City + food", "Water town day"])
-        self.assertEqual(deck["days"][0]["est_cost"], 150)
-        self.assertEqual([t["label"] for t in deck["stay"]], STAY_TIERS)  # tiers always in $, $$, $$$ order
-        self.assertEqual(deck["stay"][0]["nightly"], 70)
-        self.assertEqual(deck["vibe"]["city"], 80)
+        self.assertEqual(deck["v"], 2)
+        self.assertEqual([o["name"] for o in deck["days"]["options"]], ["City + food", "Water town day"])
+        self.assertEqual(deck["days"]["options"][0]["est_cost"], 150)
+        self.assertEqual(deck["days"]["options"][0]["photo_title"], "The Bund")
+        self.assertEqual([o["name"] for o in deck["shopping"]["options"]], SHOPPING)   # fixed names, in order
+        self.assertEqual([o["name"] for o in deck["stay"]["options"]], STAY_TIERS)
+        self.assertEqual(deck["stay"]["options"][0]["nightly"], 70)
+        self.assertEqual(deck["stay"]["options"][0]["photo_title"], "Pudong")        # no photo given: use the area
+        self.assertEqual([e["name"] for e in deck["structure"]["ends"]], list(STRUCTURE_ENDS))
+        self.assertEqual(deck["structure"]["ends"][1], {"name": "Go with the flow", "pros": [], "cons": []})
 
     def test_incomplete_deck_is_an_error(self):
         from app import build_deck
-        with self.assertRaises(ValueError):
-            build_deck({**self.AI_DECK, "stay": self.AI_DECK["stay"][:2]}, self.decided(), "Shanghai")
-        with self.assertRaises(ValueError):
-            build_deck([], self.decided(), "Shanghai")
+        for broken in [{**self.AI_DECK, "stay": {"options": self.AI_DECK["stay"]["options"][:2]}},
+                       {**self.AI_DECK, "days": {"options": [{"name": "Only one"}]}},
+                       {**self.AI_DECK, "shopping": {}}, []]:
+            with self.assertRaises(ValueError):
+                build_deck(broken, self.decided(), "Shanghai")
 
     def test_vote_keeps_only_valid_answers(self):
-        from app import clean_vote
-        deck = {"days": [{}, {}]}
-        v = clean_vote(deck, {"name": "  Sam ", "answers": {"days": [5, 0, 3], "shopping": 7, "stay": True,
+        from app import build_deck, clean_vote
+        deck = build_deck(self.AI_DECK, self.decided(), "Shanghai")
+        v = clean_vote(deck, {"name": "  Sam ", "answers": {"days": 1, "shopping": 7, "stay": True,
                                                             "structure": "4", "comment": "x" * 500}})
         self.assertEqual(v["name"], "Sam")
-        self.assertEqual(v["answers"]["days"], [5, 0])     # one rating per option, 0 = dealbreaker
-        self.assertIsNone(v["answers"]["shopping"])       # out of range
+        self.assertEqual(v["answers"]["days"], 1)
+        self.assertIsNone(v["answers"]["shopping"])       # there's no 8th option
         self.assertIsNone(v["answers"]["stay"])           # True is not a choice
         self.assertIsNone(v["answers"]["structure"])      # a string is not a number
         self.assertEqual(len(v["answers"]["comment"]), 400)
@@ -440,37 +453,102 @@ class GroupVoteHelpersTest(unittest.TestCase):
         from app import clean_vote
         from werkzeug.exceptions import BadRequest
         with self.assertRaises(BadRequest):
-            clean_vote({"days": []}, {"name": "   ", "answers": {}})
+            clean_vote({}, {"name": "   ", "answers": {}})
 
     def test_summary_math(self):
-        from app import summarize_votes
-        deck = {"days": [{"name": "A"}, {"name": "B"}]}
+        from app import build_deck, summarize_votes
+        deck = build_deck(self.AI_DECK, self.decided(), "Shanghai")
         vote = lambda name, days, shop=None, stay=None, st=None, c="": {"name": name, "answers": {
             "days": days, "shopping": shop, "stay": stay, "structure": st, "comment": c}}
-        votes = [vote("Sam", [1, 1]), vote("Ana", [5, 0], 2, 2, 5, "veggie"), vote("Bo", [5, 4], 2, 1, 1),
-                 vote("Cy", [1, 4], 0, 1, 3), vote("Di", [4, None], 1, 0, 2), vote("sam ", [2, 5], 2, 2, 4)]
+        votes = [vote("Sam", 0), vote("Ana", 1, 2, 2, 5, "veggie"), vote("Bo", 1, 2, 1, 1), vote("Cy", 0, 0, 1, 2),
+                 vote("Di", None, 1, 0, 2), vote("sam ", 1, 2, 2, 4)]
         s = summarize_votes(deck, votes)
         self.assertEqual(s["count"], 5)                    # Sam voted twice: only the latest counts
-        self.assertEqual(s["days"][0]["avg"], 3.4)         # 2, 5, 5, 1, 4
-        self.assertTrue(s["days"][0]["split"])             # 2 low, 3 high
-        self.assertEqual(s["days"][1]["dealbreakers"], 1)
-        self.assertEqual(s["days"][1]["n"], 3)             # the dealbreaker and the blank aren't ratings
+        self.assertEqual(s["days"]["counts"], [1, 3])
+        self.assertEqual(s["days"]["labels"], ["City + food", "Water town day"])
+        self.assertEqual(s["days"]["top"], 1)
+        self.assertFalse(s["days"]["split"])               # 3 of 4 is a majority
         self.assertEqual(s["shopping"]["counts"], [1, 1, 3])
-        self.assertEqual(s["shopping"]["top"], 2)
-        self.assertFalse(s["shopping"]["split"])           # 3 of 5 is a majority
         self.assertTrue(s["stay"]["split"])                # 1, 2, 2: nobody has half
+        self.assertEqual(s["structure"]["avg"], 2.8)       # Sam 4, Ana 5, Bo 1, Cy 2, Di 2
+        self.assertTrue(s["structure"]["split"])
         self.assertEqual(s["comments"], [{"name": "Ana", "text": "veggie"}])
 
     def test_empty_summary(self):
-        from app import summarize_votes
-        s = summarize_votes({"days": [{"name": "A"}]}, [])
+        from app import build_deck, summarize_votes
+        s = summarize_votes(build_deck(self.AI_DECK, self.decided(), "Shanghai"), [])
         self.assertEqual(s["count"], 0)
-        self.assertIsNone(s["days"][0]["avg"])
-        self.assertIsNone(s["shopping"]["top"])
+        self.assertIsNone(s["days"]["top"])
+        self.assertIsNone(s["structure"]["avg"])
+
+    def test_advice_keeps_known_decisions_and_option_numbers(self):
+        from app import clean_advice
+        a = clean_advice({"headline": "Food wins", "decisions": [{"key": "days", "option": 1, "pick": "Water town"},
+                                                                 {"key": "stay", "option": "2"}, {"key": "evil"}]})
+        self.assertEqual([(d["key"], d["option"]) for d in a["decisions"]], [("days", 1), ("stay", None)])
+
+
+class GroupPhotoTest(unittest.TestCase):
+    """Option photos come from Wikipedia, and only from Wikimedia's image host."""
+
+    def fake_get(self, data, status=200):
+        from unittest import mock
+        res = mock.Mock(status_code=status)
+        res.json.return_value = data
+        return mock.patch("app.requests.get", return_value=res)
+
+    def test_big_original_gets_a_sharper_thumbnail(self):
+        from app import photo_for
+        data = {"type": "standard", "thumbnail": {"source": "https://upload.wikimedia.org/a/320px-Bund.jpg"},
+                "originalimage": {"width": 4000}, "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/The_Bund"}}}
+        with self.fake_get(data) as get:
+            self.assertEqual(photo_for("The Bund"), {"url": "https://upload.wikimedia.org/a/960px-Bund.jpg",
+                                                     "page": "https://en.wikipedia.org/wiki/The_Bund"})
+            self.assertIn("The_Bund", get.call_args[0][0])
+
+    def test_accepts_wikimedias_thumbnail_host(self):
+        # Seen live (Dec 2026): summaries now point at thumb.wikimedia.org, not upload.wikimedia.org.
+        from app import photo_for
+        src = "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Bund_2.jpg/330px-The_Bund_2.jpg?utm_source=x"
+        with self.fake_get({"type": "standard", "thumbnail": {"source": src}, "originalimage": {"width": 4000}}):
+            self.assertEqual(photo_for("The Bund")["url"], src.replace("/330px-", "/960px-"))
+
+    def test_rejects_other_hosts_missing_pages_and_disambiguation(self):
+        from app import photo_for
+        with self.fake_get({"thumbnail": {"source": "https://evil.example/x.jpg"}}):
+            self.assertIsNone(photo_for("Somewhere"))
+        with self.fake_get({"type": "disambiguation", "thumbnail": {"source": "https://upload.wikimedia.org/x.jpg"}}):
+            self.assertIsNone(photo_for("Mercury"))
+        with self.fake_get({}, status=404):
+            self.assertIsNone(photo_for("Not a page"))
+        self.assertIsNone(photo_for(""))
+
+    def test_small_original_keeps_its_thumbnail(self):
+        from app import photo_for
+        src = "https://upload.wikimedia.org/a/330px-Small.jpg"
+        with self.fake_get({"thumbnail": {"source": src}, "originalimage": {"width": 800}}):
+            self.assertEqual(photo_for("Small")["url"], src)
+
+    def test_network_error_means_no_photo(self):
+        import requests
+        from unittest import mock
+        from app import photo_for
+        with mock.patch("app.requests.get", side_effect=requests.ConnectionError("down")):
+            self.assertIsNone(photo_for("The Bund"))
+
+    def test_add_photos_fills_every_option(self):
+        from unittest import mock
+        import app as app_module
+        deck = app_module.build_deck(GroupVoteHelpersTest.AI_DECK, GroupVoteHelpersTest().decided(), "Shanghai")
+        with mock.patch.object(app_module, "photo_for", side_effect=lambda t: {"url": t} if t else None):
+            app_module.add_photos(deck)
+        self.assertEqual(deck["days"]["options"][0]["photo"], {"url": "The Bund"})
+        self.assertIsNone(deck["shopping"]["options"][0]["photo"])
+        self.assertNotIn("photo_title", deck["stay"]["options"][0])
 
 
 class GroupVoteRoutesTest(unittest.TestCase):
-    """Group vote routes against a fake in-memory database. The AI is faked too, so this costs nothing."""
+    """Group vote routes against a fake in-memory database. The AI and Wikipedia are faked too, so this costs nothing."""
 
     def setUp(self):
         import app as app_module
@@ -482,6 +560,7 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.patches = [mock.patch.object(app_module, "SUPABASE_URL", "https://dev.example.supabase.co"),
                         mock.patch.object(app_module, "SUPABASE_SECRET_KEY", "test-secret"),
                         mock.patch.object(app_module.requests, "request", side_effect=self.fake_db),
+                        mock.patch.object(app_module, "photo_for", return_value=None),
                         mock.patch.object(app_module, "ask_ai", return_value=GroupVoteHelpersTest.AI_DECK)]
         for p in self.patches:
             p.start()
@@ -507,9 +586,11 @@ class GroupVoteRoutesTest(unittest.TestCase):
         res.raise_for_status.return_value = None
         return res
 
-    def make_poll(self):
+    def make_poll(self, topics=None):
         body = {"focus": "Shanghai", "decided": {"title": "China", "cities": [{"name": "Beijing", "nights": 4},
                                                                               {"name": "Shanghai", "nights": 5}]}}
+        if topics:
+            body["topics"] = topics
         res = self.client.post("/api/groups", json=body)
         self.assertEqual(res.status_code, 201)
         return res.get_json()
@@ -521,6 +602,7 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.assertNotIn(data["key"], str(saved))
         self.assertEqual(saved["planner_key_hash"], self.m.hash_key(data["key"]))
         self.assertEqual(saved["deck"]["focus"], "Shanghai")
+        self.assertIn("photo", saved["deck"]["days"]["options"][0])
 
     def test_focus_must_be_one_of_the_stops(self):
         res = self.client.post("/api/groups", json={"focus": "Paris", "decided": {"cities": [{"name": "Beijing"}]}})
@@ -536,10 +618,18 @@ class GroupVoteRoutesTest(unittest.TestCase):
     def test_friends_can_load_the_deck_and_vote(self):
         poll = self.make_poll()
         self.assertEqual(self.client.get(f"/api/groups/{poll['id']}").get_json()["deck"]["focus"], "Shanghai")
-        res = self.client.post(f"/api/groups/{poll['id']}/votes", json={"name": "Sam", "answers": {"days": [5, 0], "stay": 1}})
+        res = self.client.post(f"/api/groups/{poll['id']}/votes", json={"name": "Sam", "answers": {"days": 1, "stay": 2}})
         self.assertEqual(res.status_code, 201)
         vote = self.tables["group_votes"][0]
-        self.assertEqual((vote["poll_id"], vote["name"], vote["answers"]["days"]), (poll["id"], "Sam", [5, 0]))
+        self.assertEqual((vote["poll_id"], vote["name"], vote["answers"]["days"], vote["answers"]["stay"]),
+                         (poll["id"], "Sam", 1, 2))
+
+    def test_older_decks_say_so_instead_of_breaking(self):
+        old_id = "3f2b8c1e-4a5d-4e6f-9a7b-1c2d3e4f5a6b"
+        self.tables["group_polls"].append({"id": old_id, "planner_key_hash": self.m.hash_key("k"), "deck": {"focus": "X"}})
+        self.assertEqual(self.client.get(f"/api/groups/{old_id}").status_code, 410)
+        self.assertEqual(self.client.post(f"/api/groups/{old_id}/votes", json={"name": "Sam"}).status_code, 410)
+        self.assertEqual(self.client.get(f"/api/groups/{old_id}/status", headers={"X-Planner-Key": "k"}).status_code, 410)
 
     def test_vote_on_unknown_or_bad_poll(self):
         self.assertEqual(self.client.post("/api/groups/3f2b8c1e-4a5d-4e6f-9a7b-1c2d3e4f5a6b/votes",
@@ -571,16 +661,16 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.ai.assert_not_called()
 
     def test_advice_reads_the_votes(self):
-        poll = self.make_poll()
-        self.client.post(f"/api/groups/{poll['id']}/votes", json={"name": "Sam", "answers": {"comment": "more food"}})
-        self.ai.return_value = {"headline": "Food wins", "decisions": [{"key": "days", "pick": "City + food"},
-                                                                       {"key": "evil", "pick": "x"}]}
+        poll = self.make_poll(["days", "stay"])
+        self.client.post(f"/api/groups/{poll['id']}/votes", json={"name": "Sam", "answers": {"days": 1, "comment": "more food"}})
+        self.ai.return_value = {"headline": "Food wins", "decisions": [{"key": "days", "option": 0, "pick": "City + food"}]}
         res = self.client.post(f"/api/groups/{poll['id']}/advice", headers={"X-Planner-Key": poll["key"]})
         self.assertEqual(res.status_code, 200)
-        self.assertEqual([d["key"] for d in res.get_json()["decisions"]], ["days"])
+        self.assertEqual(res.get_json()["decisions"][0]["option"], 0)
         prompt = self.ai.call_args[0][0]
         self.assertIn("Sam: more food", prompt)
-        self.assertIn("1 people voted", prompt)
+        self.assertIn("What kind of days: City + food 0, Water town day 1", prompt)
+        self.assertNotIn("Shopping day:", prompt)           # not one of this vote's topics
 
     def test_ai_group_routes_are_rate_limited(self):
         # Rule 8: both AI routes share the AI budget. Bad bodies (400/404) still count, and no AI call happens.
@@ -618,25 +708,25 @@ class GroupTopicsTest(unittest.TestCase):
     def test_prompt_only_asks_for_ticked_topics(self):
         from app import clean_decided, group_deck_prompt
         p = group_deck_prompt(clean_decided({"cities": [{"name": "Shanghai"}]}), "Shanghai", ["shopping", "structure"])
-        self.assertIn('"shopping": one sentence', p)
+        self.assertIn('"shopping": whether to spend time shopping', p)
         self.assertNotIn("hotel tiers", p)
-        self.assertNotIn('"days": [', p)
+        self.assertNotIn('"days": {', p)
 
-    def test_deck_without_stay_doesnt_need_hotels(self):
+    def test_deck_with_only_shopping(self):
         from app import build_deck, clean_decided
-        deck = build_deck({"shopping": "Nanjing Road", "stay": "junk"}, clean_decided({"cities": [{"name": "Shanghai"}]}),
-                          "Shanghai", ["shopping"])
+        deck = build_deck(GroupVoteHelpersTest.AI_DECK, clean_decided({"cities": [{"name": "Shanghai"}]}), "Shanghai", ["shopping"])
         self.assertEqual(deck["topics"], ["shopping"])
-        self.assertEqual((deck["days"], deck["stay"], deck["structure"]), ([], [], ""))
-        self.assertEqual(deck["shopping"], "Nanjing Road")
+        self.assertNotIn("days", deck)
+        self.assertNotIn("stay", deck)
+        self.assertEqual(len(deck["shopping"]["options"]), 3)
 
     def test_results_for_the_ai_cover_only_ticked_topics(self):
-        from app import describe_results, summarize_votes
-        deck = {"focus": "Shanghai", "topics": ["stay"], "days": [], "stay": []}
+        from app import build_deck, clean_decided, describe_results, summarize_votes
+        deck = build_deck(GroupVoteHelpersTest.AI_DECK, clean_decided({"cities": [{"name": "Shanghai"}]}), "Shanghai", ["stay"])
         text = describe_results(deck, summarize_votes(deck, [{"name": "Sam", "answers": {"stay": 1}}]))
-        self.assertIn("Where to stay", text)
+        self.assertIn("Where to stay: Nice hotel, far out 0, Good hotel, middle spot 1", text)
         self.assertNotIn("Shopping", text)
-        self.assertNotIn("Structure", text)
+        self.assertNotIn("How planned", text)
 
     def test_route_rejects_no_topics_without_calling_the_ai(self):
         from unittest import mock

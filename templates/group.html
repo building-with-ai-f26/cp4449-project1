@@ -8,41 +8,98 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='retro.css') }}" />
   <style>
-    /* A deck of 5 slides for friends on their phones: the trip so far, then one decision per slide, then their name. */
+    /* Friends' deck, one slide at a time: the trip, day by day, one slide per decision, then their name.
+       Visual first: numbers, chips and photos; sentences only for the one-line TL;DR. */
     .deck { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
     .progress { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-weight: 700; }
     .dots { display: flex; gap: 6px; }
     .dots span { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
     .dots span.on { background: var(--ink); }
-    .slide .wbody { display: flex; flex-direction: column; gap: 16px; }
-    .slide h2 { font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .slide .wbody { display: flex; flex-direction: column; gap: 18px; }
+    .slide h2 { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .slide h3 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    .kicker { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); margin-bottom: 4px; }
     .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
     .nav .btn { min-width: 110px; }
 
-    /* Slide 1: the route, drawn as one block per night */
-    .route { display: flex; flex-direction: column; gap: 0; }
-    .city { border: var(--line); background: var(--cream); padding: 10px 14px; }
-    .city b { font-size: 20px; font-weight: 800; }
-    .nights { display: flex; gap: 4px; margin: 6px 0 8px; flex-wrap: wrap; }
-    .nights i { width: 18px; height: 18px; border: 2px solid var(--ink); background: var(--bar); }
-    .city ul { margin: 0; padding-left: 18px; }
-    .city.focus { background: var(--paper); border-style: dashed; }
-    .hop { margin-left: 22px; border-left: 3px solid var(--ink); padding: 8px 0 8px 14px; font-size: 15px; font-weight: 600; }
+    /* Chips: short facts instead of sentences */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--ink); padding: 2px 9px; font-size: 14px; font-weight: 600; background: var(--paper); line-height: 1.35; }
+    .chip.pro { background: #dff0d3; }
+    .chip.con { background: #f9d9e7; }
+    .chip.pro::before { content: "✓"; font-weight: 800; }
+    .chip.con::before { content: "✕"; font-weight: 800; }
+    .tldr { background: var(--cream); border: var(--line); padding: 10px 14px; font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .tldr b { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
+    .labeled { border-left: 4px solid var(--ink); padding: 0 0 0 10px; font-size: 15px; }
+    .labeled b { font-weight: 800; }
+    .know { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: k; }
+    .know li { counter-increment: k; display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; }
+    .know li::before { content: counter(k); width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%;
+                       display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--yellow); }
+
+    /* Slide 1: the trip at a glance */
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--line); }
+    .facts div { padding: 10px 12px; border-right: 2px solid var(--ink); }
+    .facts div:last-child { border-right: none; }
+    .facts b { display: block; font-size: 30px; font-weight: 800; line-height: 1.05; }
+    .facts span { font-size: 14px; color: var(--mid); }
+    .route { display: flex; align-items: stretch; }
+    .stop { flex: 1; min-width: 0; border: var(--line); background: var(--bar); padding: 10px 12px; }
+    .stop b { font-size: 20px; font-weight: 800; display: block; }
+    .stop.focus { background: var(--paper); border-style: dashed; }
+    .hop { align-self: center; padding: 0 8px; font-size: 13px; font-weight: 700; text-align: center; max-width: 110px; }
+    .hop .arrow { font-size: 22px; display: block; line-height: 1; }
+    .costs { border: var(--line); }
+    .costs .r { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 14px; border-bottom: 2px solid var(--ink); align-items: center; }
+    .costs .r:last-child { border-bottom: none; }
+    .costs .bar { grid-column: 1 / -1; height: 8px; border: 2px solid var(--ink); background: var(--paper); position: relative; }
+    .costs .bar i { position: absolute; inset: 0 auto 0 0; background: var(--peach); }
+    .costs .r.total { background: var(--cream); font-weight: 800; font-size: 18px; }
+    .costs .tbd { color: var(--light); font-size: 14px; }
     .meter { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-weight: 700; font-size: 15px; }
     .meter .bar { height: 18px; border: 2px solid var(--ink); background: var(--green); position: relative; }
     .meter .bar i { position: absolute; inset: 0 auto 0 0; background: var(--blue); border-right: 2px solid var(--ink); }
-    .stack { display: flex; flex-direction: column; gap: 10px; }
 
-    /* Slide 2-3: options you rate or pick */
-    .seg button.no { flex: 1.6; white-space: nowrap; }
-    .rate { display: grid; gap: 4px; margin-top: 4px; }
-    .rate .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--mid); }
-    .tier { cursor: pointer; text-align: left; font: inherit; color: inherit; }
-    .tier.on { background: var(--cream); outline: 3px solid var(--ink); outline-offset: 3px; }
-    .tier .money { font-size: 26px; font-weight: 800; line-height: 1; }
-    .tier .on-mark { display: none; font-weight: 800; }
-    .tier.on .on-mark { display: inline; }
-    .ends2 { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 15px; margin-top: 6px; }
+    /* Slide 2: day by day */
+    .city-days { border: var(--line); }
+    .city-days > h3 { margin: 0; padding: 6px 14px; background: var(--bar); border-bottom: var(--line); text-transform: none; letter-spacing: 0; font-size: 16px; }
+    .day { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 14px; border-bottom: 2px solid var(--ink); align-items: center; }
+    .day:last-child { border-bottom: none; }
+    .day .d { color: var(--mid); font-size: 14px; }
+    .day.open { background: repeating-linear-gradient(-45deg, var(--paper) 0 8px, var(--cream) 8px 16px); }
+    .day.open .o { font-weight: 800; }
+
+    /* Decision slides: option cards with a photo, chips, and a "Choose this" button */
+    .opt { padding: 0; gap: 0; overflow: hidden; }
+    .opt .photo { margin: 0; border-bottom: var(--line); position: relative; background: var(--menu); }
+    .opt .photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .opt .photo a { position: absolute; right: 6px; bottom: 6px; font-size: 11px; background: var(--paper); border: 2px solid var(--ink); padding: 0 5px; text-decoration: none; }
+    .opt .inner { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
+    .opt .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .opt h4 { font-size: 21px; }
+    .price { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .price small { font-size: 13px; font-weight: 600; color: var(--mid); }
+    .tier { font-size: 13px; font-weight: 800; }
+    .choose { width: 100%; margin-top: 2px; }
+    .opt.on { background: var(--cream); outline: 3px solid var(--ink); outline-offset: 3px; }
+    .opt.on .choose { background: var(--yellow); }
+
+    /* How planned: the two ends, then a slider */
+    .ends { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .ends { grid-template-columns: 1fr; } }
+    .slider { border: var(--line); padding: 16px 16px 12px; background: var(--paper); }
+    .slider .val { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .slider .val.unset { color: var(--light); }
+    .slider .labels { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-top: 4px; }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; background: transparent; cursor: pointer; margin: 0; }
+    input[type=range]::-webkit-slider-runnable-track { height: 14px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--blue), var(--green)); }
+    input[type=range]::-moz-range-track { height: 10px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--blue), var(--green)); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; background: var(--yellow); border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+    input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 0; }
+    input[type=range].unset::-webkit-slider-thumb { background: var(--paper); }
+    input[type=range].unset::-moz-range-thumb { background: var(--paper); }
+
     label.field { display: grid; gap: 4px; font-weight: 700; }
     .thanks { text-align: center; padding: 30px 10px; }
     .thanks .big { font-size: 56px; font-weight: 800; line-height: 1; }
@@ -62,120 +119,118 @@
     <div class="progress"><span id="count"></span><div class="dots" id="dots"></div></div>
     <div id="slide"><p>Loading the trip…</p></div>
     <p class="error" id="error" role="alert"></p>
-    <p class="note" style="margin-top:28px">Costs, travel times and booking rules are AI estimates, not live prices or official rules. Double-check before booking.</p>
+    <p class="note" style="margin-top:28px">Costs, times and booking rules are AI estimates, not live prices or official rules. Double-check before booking. Photos from Wikipedia.</p>
   </main>
 
 <script>
   // Friends' side of a group vote. The deck was written once by the AI when the planner made the link;
   // this page only shows it and sends back one vote. Nothing here calls the AI.
   const POLL = {{ poll_id | tojson }};
-  const SHOPPING = ["Skip it", "Half day", "Full day"];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + Math.round(n).toLocaleString();
   const tbar = (t) => `<div class="tbar">${esc(t)}</div>`;
-  const list = (items, cls) => items && items.length ? `<ul class="${cls}">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const chips = (items, cls = "") => items && items.length ? `<div class="chips">${items.map(x => `<span class="chip ${cls}">${esc(x)}</span>`).join("")}</div>` : "";
   const COLORS = ["--peach", "--blue", "--green", "--pink", "--lilac"];
+  const STRUCTURE_WORDS = ["", "Reserve everything", "Mostly reserved", "A bit of both", "Mostly go with the flow", "Go with the flow"];
 
-  let deck = null, step = 0, sent = false;
-  // Your answers. days[i]: 1-5, or 0 = "no way" (dealbreaker). Saved in this browser so a reload doesn't lose them.
-  const SAVE = "nextstop-vote-" + POLL;
-  let me = { name: "", answers: { days: [], shopping: null, stay: null, structure: null, comment: "" } };
+  let deck = null, step = 0, sent = false, SLIDES = [];
+  // Your answers: days / shopping / stay = the index of the option you chose; structure = 1-5 on the slider.
+  // Saved in this browser so a reload doesn't lose them.
+  const SAVE = "nextstop-vote2-" + POLL;
+  let me = { name: "", answers: { days: null, shopping: null, stay: null, structure: null, comment: "" } };
   try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.answers) { me = s; sent = !!s.sent; } } catch (e) {}
   const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify({ ...me, sent })); } catch (e) {} };
 
-  // Every slide the deck can have. The planner picked which topics to ask about (deck.topics); the trip
-  // and "you" slides are always there.
-  const ALL_SLIDES = [
-    ["trip", "the-trip-so-far", "--yellow", slideTrip],
-    ["days", null, "--peach", slideDays],
-    ["shopping", "shopping-day", "--pink", slideShopping],
-    ["stay", "where-we-stay", "--blue", slideStay],
-    ["structure", "how-structured", "--green", slideStructure],
-    ["you", "you", "--lilac", slideYou],
-  ];
-  let SLIDES = [];
-
-  const TOPIC_WORDS = { days: "what we do", shopping: "a shopping day", stay: "where we stay", structure: "how planned it is" };
-  const openTopics = () => (deck.topics || Object.keys(TOPIC_WORDS)).map(t => TOPIC_WORDS[t]).join(", ");
-
+  // ---------- Slide 1: where, how long, what it costs so far ----------
   function slideTrip() {
-    const d = deck.decided, n = d.cities.length;
-    const route = d.cities.map((c, i) => {
-      const focus = c.name === deck.focus;
-      return (i > 0 && d.hops[i - 1] ? `<div class="hop">↓ ${esc(d.hops[i - 1])}${deck.hops[i - 1] ? `<div class="hint">${esc(deck.hops[i - 1])}</div>` : ""}</div>` : i > 0 ? `<div class="hop">↓</div>` : "") + `
-        <div class="city ${focus ? "focus" : ""}" style="--bar: var(${COLORS[i % COLORS.length]})">
-          <b>${esc(c.name)}</b> · ${c.nights} night${c.nights === 1 ? "" : "s"}${focus ? ` <span class="pill">you help decide this</span>` : ""}
-          <div class="nights">${"<i></i>".repeat(Math.min(c.nights, 20))}</div>
-          ${focus ? `<div class="hint">You'll help decide: ${esc(openTopics())}.</div>`
-                  : c.plans.length ? `<b>Planned:</b>${list(c.plans)}` : `<div class="hint">Nothing planned yet.</div>`}
-        </div>`;
-    }).join("");
-    const v = deck.vibe || {};
+    const d = deck.decided, v = deck.vibe || {};
+    const stops = d.cities.map((c, i) => (i ? `<div class="hop"><span class="arrow">→</span>${esc(d.hops[i - 1] || "")}</div>` : "") + `
+      <div class="stop ${c.name === deck.focus ? "focus" : ""}" style="--bar: var(${COLORS[i % COLORS.length]})">
+        <b>${esc(c.name)}</b>${c.nights} night${c.nights === 1 ? "" : "s"}${c.name === deck.focus ? `<br><span class="pill">you help plan</span>` : ""}
+      </div>`).join("");
+    const top = Math.max(1, ...d.costs.map(c => c.amount || 0));
+    const costs = d.costs.map(c => `<div class="r"><span>${esc(c.label)}</span>
+      <span class="num ${c.amount == null ? "tbd" : ""}">${c.amount == null ? "not priced yet" : money(c.amount)}</span>
+      ${c.amount ? `<div class="bar"><i style="width:${Math.round(c.amount / top * 100)}%"></i></div>` : ""}</div>`).join("");
     return `
-      <div><h2>${esc(d.title)}</h2>
-        <p class="trip-sub">${esc([d.when, d.people && `${d.people} of us`, d.origin && `from ${d.origin}`].filter(Boolean).join(" · "))}</p></div>
-      ${d.budget ? `<div><span class="cost">Budget: ${esc(d.budget)}</span></div>` : ""}
-      <div class="route">${route}</div>
-      ${v.note ? `<div class="stack"><div class="meter"><span>Nature</span><div class="bar"><i style="width:${v.city}%"></i></div><span>City</span></div>
-        <div class="hint">The planned part so far: ${v.city}% city. ${esc(v.note)}</div></div>` : ""}
-      ${deck.watch_outs.length ? `<div class="stack"><b>Before anyone books</b>${deck.watch_outs.map(w => `<div class="wo">${esc(w)}</div>`).join("")}</div>` : ""}`;
+      <div><div class="kicker">Where we're going</div><h2>${esc(d.title)}</h2>
+        <p class="trip-sub" style="margin-top:6px">${esc([d.when, d.origin && `from ${d.origin}`].filter(Boolean).join(" · "))}</p></div>
+      <div class="facts">
+        <div><b>${d.days.length || "?"}</b><span>days</span></div>
+        <div><b>${d.cities.length}</b><span>${d.cities.length === 1 ? "city" : "cities"}</span></div>
+        <div><b>${esc(d.people || "?")}</b><span>people</span></div>
+      </div>
+      <div><h3>Route</h3><div class="route">${stops}</div></div>
+      ${costs ? `<div><h3>Cost so far, per person</h3><div class="costs">${costs}
+        <div class="r total"><span>Total so far</span><span class="num">${money(d.total)}</span></div></div>
+        ${d.budget ? `<p class="hint" style="margin:6px 0 0">Budget: ${esc(d.budget)}</p>` : ""}</div>` : ""}
+      ${v.note ? `<div><h3>City or nature so far?</h3><div class="meter"><span>Nature</span><div class="bar"><i style="width:${v.city}%"></i></div><span>City</span></div>
+        <p class="hint" style="margin:6px 0 0">${esc(v.note)}</p></div>` : ""}`;
   }
 
+  // ---------- Slide 2: every day as planned so far ----------
   function slideDays() {
+    const d = deck.decided, groups = [];
+    d.days.forEach(day => {
+      const last = groups[groups.length - 1];
+      if (last && last.city === day.city) last.days.push(day); else groups.push({ city: day.city, days: [day] });
+    });
+    const color = (city) => { const i = d.cities.findIndex(c => c.name === city); return i < 0 ? "--menu" : COLORS[i % COLORS.length]; };
+    const body = groups.map(g => `
+      <div class="city-days" style="--bar: var(${color(g.city)})">
+        <h3>${esc(g.city || "Getting there")} · ${g.days.length} day${g.days.length === 1 ? "" : "s"}</h3>
+        ${g.days.map(day => day.items.length
+          ? `<div class="day"><span class="d">${esc(day.label)}</span>${chips(day.items)}</div>`
+          : `<div class="day open"><span class="d">${esc(day.label)}</span><span class="o">${g.city === deck.focus ? "Open · you help decide" : "Open"}</span></div>`).join("")}
+      </div>`).join("");
     return `
-      <div><h2>What kind of ${esc(deck.focus)} days?</h2>
-        <p class="hint">Rate each plan. "No way" = you'd rather skip the trip than do this.</p></div>
-      ${deck.days.map((o, i) => `
-        <div class="opt">
-          <h4>${esc(o.name)}</h4>
-          ${o.est_cost ? `<div><span class="cost">~${money(o.est_cost)} per person</span></div>` : ""}
-          ${o.where ? `<div class="where">📍 ${esc(o.where)}</div>` : ""}
-          ${list(o.pros, "pros")}${list(o.cons, "cons")}
-          ${o.watch_out ? `<div class="wo">${esc(o.watch_out)}</div>` : ""}
-          <div class="rate">
-            <div class="seg" role="group" aria-label="Rate ${esc(o.name)}">
-              <button class="no ${me.answers.days[i] === 0 ? "on" : ""}" onclick="setDay(${i}, 0)">No way</button>
-              ${[1, 2, 3, 4, 5].map(n => `<button class="${me.answers.days[i] === n ? "on" : ""}" onclick="setDay(${i}, ${n})">${n}</button>`).join("")}
-            </div>
-            <div class="ends"><span></span><span>1 = meh · 5 = love it</span></div>
-          </div>
-        </div>`).join("")}`;
+      <div><div class="kicker">What's planned so far</div><h2>Day by day</h2></div>
+      ${body || `<p>No days planned yet.</p>`}
+      ${deck.watch_outs.length ? `<div><h3>Good to know before booking</h3><ol class="know">${deck.watch_outs.map(w => `<li>${esc(w)}</li>`).join("")}</ol></div>` : ""}`;
   }
 
-  function slideShopping() {
-    return `
-      <div><h2>A shopping day in ${esc(deck.focus)}?</h2>
-        <p class="hint">How much of the trip should go to shopping?</p></div>
-      ${deck.shopping ? `<div class="opt"><div>${esc(deck.shopping)}</div></div>` : ""}
-      <div class="seg" role="group" aria-label="Shopping day">${SHOPPING.map((s, i) =>
-        `<button class="${me.answers.shopping === i ? "on" : ""}" onclick="setAnswer('shopping', ${i})">${s}</button>`).join("")}</div>`;
-  }
+  // ---------- Decision slides: "Decision N", TL;DR, option cards, then the vote ----------
+  const DECISIONS = {
+    days: () => `What we do in ${deck.focus}`,
+    shopping: () => `A shopping day?`,
+    stay: () => `Where we stay in ${deck.focus}`,
+    structure: () => `How planned should it be?`,
+  };
+  const decisionNumber = (key) => deck.topics.indexOf(key) + 1;
+  const head = (key, tldr) => `
+    <div><div class="kicker">Decision ${decisionNumber(key)} of ${deck.topics.length}</div><h2>${esc(DECISIONS[key]())}</h2></div>
+    ${tldr ? `<div class="tldr"><b>TL;DR</b>${esc(tldr)}</div>` : ""}`;
 
-  function slideStay() {
+  function card(key, o, i) {
+    const on = me.answers[key] === i;
+    const price = o.nightly ? `${money(o.nightly)}<small> /night</small>` : o.est_cost ? `${money(o.est_cost)}<small> pp</small>` : "";
     return `
-      <div><h2>Where we stay in ${esc(deck.focus)}: what's it worth?</h2>
-        <p class="hint">Better location costs more. Tap the one you'd pay for.</p></div>
-      ${deck.stay.map((t, i) => `
-        <button class="opt tier ${me.answers.stay === i ? "on" : ""}" onclick="setAnswer('stay', ${i})" aria-pressed="${me.answers.stay === i}">
-          <div class="money">${"$".repeat(i + 1)} <span class="on-mark">✓ my pick</span></div>
-          <h4>${esc(t.label)}</h4>
-          <div>${t.nightly ? `<span class="cost">~${money(t.nightly)} / room / night</span>` : ""}</div>
-          <div class="where">📍 ${esc(t.area)}${t.to_sights ? ` · ${esc(t.to_sights)} to the sights` : ""}</div>
-          ${list(t.get, "pros")}${list(t.give_up, "cons")}
-        </button>`).join("")}`;
+      <div class="opt ${on ? "on" : ""}">
+        ${o.photo ? `<figure class="photo"><img src="${esc(o.photo.url)}" alt="${esc(o.area || o.where || o.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" />
+          ${o.photo.page ? `<a href="${esc(o.photo.page)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</figure>` : ""}
+        <div class="inner">
+          <div class="top"><div>${key === "stay" ? `<div class="tier">${"$".repeat(i + 1)}</div>` : ""}<h4>${esc(o.name)}</h4></div>
+            ${price ? `<span class="price">${price}</span>` : ""}</div>
+          ${o.area || o.where || o.to_sights ? chips([o.area || o.where, o.to_sights && `${o.to_sights} to sights`].filter(Boolean).map(x => "📍 " + x)) : ""}
+          ${chips(o.pros, "pro")}${chips(o.cons, "con")}
+          ${o.watch_out ? `<div class="labeled"><b>Watch out:</b> ${esc(o.watch_out)}</div>` : ""}
+          <button class="btn choose" onclick="choose('${key}', ${i})" aria-pressed="${on}">${on ? "✓ Your pick" : "Choose this"}</button>
+        </div>
+      </div>`;
   }
+  const slidePick = (key) => () => head(key, deck[key].tldr) + deck[key].options.map((o, i) => card(key, o, i)).join("");
 
   function slideStructure() {
-    const v = me.answers.structure;
-    return `
-      <div><h2>How planned should ${esc(deck.focus)} be?</h2>
-        <p class="hint">Some things have to be booked no matter what. This is about everything else.</p></div>
-      ${deck.structure ? `<div class="wo">${esc(deck.structure)}</div>` : ""}
-      <div>
-        <div class="seg" role="group" aria-label="How structured">${[1, 2, 3, 4, 5].map(n =>
-          `<button class="${v === n ? "on" : ""}" onclick="setAnswer('structure', ${n})">${n}</button>`).join("")}</div>
-        <div class="ends2"><span>← Reserve everything</span><span>Go with the flow →</span></div>
+    const s = deck.structure, v = me.answers.structure;
+    const end = (e) => `<div class="opt"><div class="inner"><h4>${esc(e.name)}</h4>${chips(e.pros, "pro")}${chips(e.cons, "con")}</div></div>`;
+    return head("structure", s.tldr) + `
+      ${s.must_book ? `<div class="labeled"><b>Booked no matter what:</b> ${esc(s.must_book)}</div>` : ""}
+      <div class="ends">${s.ends.map(end).join("")}</div>
+      <div class="slider">
+        <div class="val ${v ? "" : "unset"}" id="sval">${v ? STRUCTURE_WORDS[v] : "Drag to answer"}</div>
+        <input type="range" min="1" max="5" step="1" value="${v || 3}" class="${v ? "" : "unset"}" aria-label="How planned" oninput="setStructure(this)" />
+        <div class="labels"><span>← Reserve everything</span><span>Go with the flow →</span></div>
       </div>`;
   }
 
@@ -183,15 +238,34 @@
     if (sent) return `<div class="thanks"><div class="big">Thanks!</div>
       <p>Your vote is in. The planner will share what the group decided.</p>
       <button class="link-btn" onclick="sent = false; keep(); render()">Change my answers</button></div>`;
+    const missing = deck.topics.filter(k => me.answers[k] == null).map(k => `Decision ${decisionNumber(k)}`);
     return `
-      <div><h2>Last thing: who are you?</h2></div>
+      <div><div class="kicker">Last step</div><h2>Who are you?</h2></div>
+      ${missing.length ? `<p class="hint" style="margin:0">You skipped ${missing.join(", ")}. That's OK, or go back and pick.</p>` : ""}
       <label class="field">Your name<input type="text" id="name" maxlength="40" value="${esc(me.name)}" oninput="me.name = this.value; keep()" placeholder="e.g. Sam" /></label>
-      <label class="field">Anything else the planner should know? <span class="hint">(optional)</span>
-        <textarea id="comment" rows="3" maxlength="400" oninput="me.answers.comment = this.value; keep()" placeholder="e.g. I'm vegetarian, or I'd love one slow morning">${esc(me.answers.comment)}</textarea></label>`;
+      <label class="field">Anything else? <span class="hint">(optional)</span>
+        <textarea id="comment" rows="3" maxlength="400" oninput="me.answers.comment = this.value; keep()" placeholder="e.g. I'm vegetarian">${esc(me.answers.comment)}</textarea></label>`;
   }
 
-  function setDay(i, n) { me.answers.days[i] = me.answers.days[i] === n ? null : n; keep(); render(); }
-  function setAnswer(k, v) { me.answers[k] = me.answers[k] === v ? null : v; keep(); render(); }
+  const ALL_SLIDES = [
+    ["trip", "the-trip", "--yellow", slideTrip],
+    ["daybyday", "day-by-day", "--lilac", slideDays],
+    ["days", "decision · days", "--peach", slidePick("days")],
+    ["shopping", "decision · shopping", "--pink", slidePick("shopping")],
+    ["stay", "decision · where-we-stay", "--blue", slidePick("stay")],
+    ["structure", "decision · how-planned", "--green", slideStructure],
+    ["you", "you", "--yellow", slideYou],
+  ];
+
+  function choose(key, i) {
+    me.answers[key] = me.answers[key] === i ? null : i; keep();
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  function setStructure(el) {
+    me.answers.structure = Number(el.value); keep();
+    el.classList.remove("unset");
+    $("sval").textContent = STRUCTURE_WORDS[me.answers.structure]; $("sval").classList.remove("unset");
+  }
 
   function render() {
     const [, title, bar, fn] = SLIDES[step];
@@ -199,7 +273,7 @@
     $("count").textContent = `${step + 1} / ${SLIDES.length}`;
     $("dots").innerHTML = SLIDES.map((_, i) => `<span class="${i === step ? "on" : ""}"></span>`).join("");
     $("slide").innerHTML = `
-      <section class="win slide" style="--bar: var(${bar})">${tbar(title || `${deck.focus}-days`)}<div class="wbody">${fn()}</div></section>
+      <section class="win slide" style="--bar: var(${bar})">${tbar(title)}<div class="wbody">${fn()}</div></section>
       ${last && sent ? "" : `<div class="nav">
         ${step ? `<button class="btn" onclick="go(-1)">← Back</button>` : "<span></span>"}
         ${last ? `<button class="btn primary" id="send" onclick="send()">Send my vote</button>` : `<button class="btn" onclick="go(1)">Next →</button>`}
@@ -222,8 +296,7 @@
   fetch(`/api/groups/${POLL}`).then(r => r.json().then(d => ({ ok: r.ok, d }))).then(({ ok, d }) => {
     if (!ok) throw new Error(d.error === "Not found." ? "This vote link doesn't exist. Ask the planner for a new one." : d.error);
     deck = d.deck;
-    const topics = deck.topics || ["days", "shopping", "stay", "structure"];
-    SLIDES = ALL_SLIDES.filter(([k]) => k === "trip" || k === "you" || topics.includes(k));
+    SLIDES = ALL_SLIDES.filter(([k]) => ["trip", "daybyday", "you"].includes(k) || deck.topics.includes(k));
     if (sent) step = SLIDES.length - 1;
     render();
   }).catch(e => { $("slide").innerHTML = ""; $("error").textContent = e.message || "Couldn't load the vote. Try again."; });

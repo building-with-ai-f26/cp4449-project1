@@ -45,6 +45,8 @@ app.py                 Flask server: prompts, OpenRouter calls, JSON cleanup. 3 
                          POST /api/groups (AI, makes the deck once) · GET /api/groups/<id> · POST …/votes
                          GET …/status + POST …/advice (AI) need the planner's private key (X-Planner-Key)
                          Pages: /group/<id> (friends vote) · /group/<id>/status#key=… (planner, live)
+                         Option photos: when a vote is made, the server looks each place up on Wikipedia once
+                         (no key) and saves only Wikimedia image URLs in the deck
 templates/group*.html  Group vote: friends' deck (group.html) + planner's live results (group_status.html)
 static/retro.css       Retro look for the group pages (copied from calendar.html; keep in step)
 templates/index.html   The whole app UI (vanilla HTML/JS). Holds trip state in the browser:

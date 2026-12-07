@@ -1013,8 +1013,21 @@
       nights: g.days.filter(i => i < last).length,
       plans: [...new Set(g.days.flatMap(i => plan.days[i].items).filter(it => it.part === 1 && !["flight", "transport"].includes(it.kind)).map(it => it.title))],
     }));
+    // Every day as planned, and the cost so far by category (same numbers as the budget window; null = not priced yet).
+    const days = plan.days.map((d, i) => ({ label: dayLabel(i), city: dayLeg(i) || "",
+      items: d.items.map(it => it.title + (it.of > 1 ? ` (day ${it.part} of ${it.of})` : "")) }));
+    const b = numbers(), sum = (list) => list.reduce((t, it) => t + it.est_cost, 0);
+    const acts = b.extras.filter(it => it.kind !== "transport"), trans = b.extras.filter(it => it.kind === "transport");
+    const costs = [
+      ["Flights", plan.flights ? b.flights : null],
+      ["Stays", b.stays.some(x => x.nightly) ? b.stays.reduce((t, x) => t + x.cost, 0) : null],
+      ["Activities", acts.length ? sum(acts) : null],
+      ["Getting around", trans.length ? sum(trans) : null],
+      ["Food", plan.foodPerDay ? b.food : null],
+    ].map(([label, amount]) => ({ label, amount }));
     const title = ((plan.where || "").split(":")[0] || "").trim() || "Our trip";
-    return { title, when: plan.when, origin: plan.origin, budget: plan.budget, people: plan.group?.people || "", cities, hops };
+    return { title, when: plan.when, origin: plan.origin, budget: plan.budget, people: plan.group?.people || "",
+             cities, hops, days, costs, total: b.total };
   }
   // What the group can help decide (keys match the server's GROUP_TOPICS). The planner ticks any of them.
   const GROUP_TOPICS = [
@@ -1109,7 +1122,7 @@
       group: { focus: "Shanghai", people: "20", topics: ["days", "shopping", "stay", "structure"] },
       days: [
         { items: [it("Fly New York → Beijing", "flight", "Beijing"), it("Check in, rest", "rest", "Beijing")] },
-        { items: [it("Forbidden City", "activity", "Beijing", 0, { watch_out: "Book with your passport: opens 8pm Beijing time, 7 days ahead. Closed Mondays." })] },
+        { items: [it("Forbidden City", "activity", "Beijing", 6, { watch_out: "Book with your passport: opens 8pm Beijing time, 7 days ahead. Closed Mondays." })] },
         { items: [it("Great Wall at Mutianyu", "activity", "Beijing")] },
         { items: [it("Hutongs + Temple of Heaven", "activity", "Beijing")] },
         { items: [it("High-speed train to Shanghai (~4.5 hrs)", "transport", "Shanghai", 85)] },
