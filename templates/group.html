@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='retro.css') }}" />
   <style>
     /* Friends' deck, one slide at a time: the trip, day by day, one slide per decision, then their name.
-       Visual first: numbers, chips and photos; sentences only for the one-line TL;DR. */
+       Visual first: numbers and chips; sentences only for the one-line TL;DR. */
     .deck { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
     .progress { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-weight: 700; }
     .dots { display: flex; gap: 6px; }
@@ -70,11 +70,11 @@
     .day.open { background: repeating-linear-gradient(-45deg, var(--paper) 0 8px, var(--cream) 8px 16px); }
     .day.open .o { font-weight: 800; }
 
-    /* Decision slides: option cards with a photo, chips, and a "Choose this" button */
+    /* Decision slides: option cards with chips and a "Choose this" button */
     .opt { padding: 0; gap: 0; overflow: hidden; }
-    .opt .photo { margin: 0; border-bottom: var(--line); position: relative; background: var(--menu); }
-    .opt .photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-    .opt .photo a { position: absolute; right: 6px; bottom: 6px; font-size: 11px; background: var(--paper); border: 2px solid var(--ink); padding: 0 5px; text-decoration: none; }
+    .plan { display: grid; gap: 4px; }
+    .plan div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; font-size: 15px; }
+    .plan span { color: var(--mid); font-size: 14px; }
     .opt .inner { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
     .opt .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
     .opt h4 { font-size: 21px; }
@@ -119,7 +119,7 @@
     <div class="progress"><span id="count"></span><div class="dots" id="dots"></div></div>
     <div id="slide"><p>Loading the trip…</p></div>
     <p class="error" id="error" role="alert"></p>
-    <p class="note" style="margin-top:28px">Costs, times and booking rules are AI estimates, not live prices or official rules. Double-check before booking. Photos from Wikipedia.</p>
+    <p class="note" style="margin-top:28px">Prices and rules are AI estimates. Check before booking.</p>
   </main>
 
 <script>
@@ -154,7 +154,7 @@
       <span class="num ${c.amount == null ? "tbd" : ""}">${c.amount == null ? "not priced yet" : money(c.amount)}</span>
       ${c.amount ? `<div class="bar"><i style="width:${Math.round(c.amount / top * 100)}%"></i></div>` : ""}</div>`).join("");
     return `
-      <div><div class="kicker">Where we're going</div><h2>${esc(d.title)}</h2>
+      <div><h2>${esc(d.title)}</h2>
         <p class="trip-sub" style="margin-top:6px">${esc([d.when, d.origin && `from ${d.origin}`].filter(Boolean).join(" · "))}</p></div>
       <div class="facts">
         <div><b>${d.days.length || "?"}</b><span>days</span></div>
@@ -165,8 +165,7 @@
       ${costs ? `<div><h3>Cost so far, per person</h3><div class="costs">${costs}
         <div class="r total"><span>Total so far</span><span class="num">${money(d.total)}</span></div></div>
         ${d.budget ? `<p class="hint" style="margin:6px 0 0">Budget: ${esc(d.budget)}</p>` : ""}</div>` : ""}
-      ${v.note ? `<div><h3>City or nature so far?</h3><div class="meter"><span>Nature</span><div class="bar"><i style="width:${v.city}%"></i></div><span>City</span></div>
-        <p class="hint" style="margin:6px 0 0">${esc(v.note)}</p></div>` : ""}`;
+      ${v.city ? `<div><h3>So far</h3><div class="meter"><span>Nature</span><div class="bar"><i style="width:${v.city}%"></i></div><span>City</span></div></div>` : ""}`;
   }
 
   // ---------- Slide 2: every day as planned so far ----------
@@ -182,12 +181,12 @@
         <h3>${esc(g.city || "Getting there")} · ${g.days.length} day${g.days.length === 1 ? "" : "s"}</h3>
         ${g.days.map(day => day.items.length
           ? `<div class="day"><span class="d">${esc(day.label)}</span>${chips(day.items)}</div>`
-          : `<div class="day open"><span class="d">${esc(day.label)}</span><span class="o">${g.city === deck.focus ? "Open · you help decide" : "Open"}</span></div>`).join("")}
+          : `<div class="day open"><span class="d">${esc(day.label)}</span><span class="o">${g.city === deck.focus ? "Open · you decide" : "Open"}</span></div>`).join("")}
       </div>`).join("");
     return `
-      <div><div class="kicker">What's planned so far</div><h2>Day by day</h2></div>
+      <h2>Day by day</h2>
       ${body || `<p>No days planned yet.</p>`}
-      ${deck.watch_outs.length ? `<div><h3>Good to know before booking</h3><ol class="know">${deck.watch_outs.map(w => `<li>${esc(w)}</li>`).join("")}</ol></div>` : ""}`;
+      ${deck.watch_outs.length ? `<div><h3>Good to know</h3><ol class="know">${deck.watch_outs.map(w => `<li>${esc(w)}</li>`).join("")}</ol></div>` : ""}`;
   }
 
   // ---------- Decision slides: "Decision N", TL;DR, option cards, then the vote ----------
@@ -207,12 +206,11 @@
     const price = o.nightly ? `${money(o.nightly)}<small> /night</small>` : o.est_cost ? `${money(o.est_cost)}<small> pp</small>` : "";
     return `
       <div class="opt ${on ? "on" : ""}">
-        ${o.photo ? `<figure class="photo"><img src="${esc(o.photo.url)}" alt="${esc(o.area || o.where || o.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()" />
-          ${o.photo.page ? `<a href="${esc(o.photo.page)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</figure>` : ""}
         <div class="inner">
           <div class="top"><div>${key === "stay" ? `<div class="tier">${"$".repeat(i + 1)}</div>` : ""}<h4>${esc(o.name)}</h4></div>
             ${price ? `<span class="price">${price}</span>` : ""}</div>
-          ${o.area || o.where || o.to_sights ? chips([o.area || o.where, o.to_sights && `${o.to_sights} to sights`].filter(Boolean).map(x => "📍 " + x)) : ""}
+          ${o.plan && o.plan.length ? `<div class="plan">${o.plan.map(p => `<div><span>${esc(p.day)}</span>${esc(p.do)}</div>`).join("")}</div>`
+            : o.area || o.where || o.to_sights ? chips([o.area || o.where, o.to_sights && `${o.to_sights} to sights`].filter(Boolean).map(x => "📍 " + x)) : ""}
           ${chips(o.pros, "pro")}${chips(o.cons, "con")}
           ${o.watch_out ? `<div class="labeled"><b>Watch out:</b> ${esc(o.watch_out)}</div>` : ""}
           <button class="btn choose" onclick="choose('${key}', ${i})" aria-pressed="${on}">${on ? "✓ Your pick" : "Choose this"}</button>
@@ -225,7 +223,6 @@
     const s = deck.structure, v = me.answers.structure;
     const end = (e) => `<div class="opt"><div class="inner"><h4>${esc(e.name)}</h4>${chips(e.pros, "pro")}${chips(e.cons, "con")}</div></div>`;
     return head("structure", s.tldr) + `
-      ${s.must_book ? `<div class="labeled"><b>Booked no matter what:</b> ${esc(s.must_book)}</div>` : ""}
       <div class="ends">${s.ends.map(end).join("")}</div>
       <div class="slider">
         <div class="val ${v ? "" : "unset"}" id="sval">${v ? STRUCTURE_WORDS[v] : "Drag to answer"}</div>
@@ -236,12 +233,12 @@
 
   function slideYou() {
     if (sent) return `<div class="thanks"><div class="big">Thanks!</div>
-      <p>Your vote is in. The planner will share what the group decided.</p>
+      <p>Your vote is in.</p>
       <button class="link-btn" onclick="sent = false; keep(); render()">Change my answers</button></div>`;
     const missing = deck.topics.filter(k => me.answers[k] == null).map(k => `Decision ${decisionNumber(k)}`);
     return `
-      <div><div class="kicker">Last step</div><h2>Who are you?</h2></div>
-      ${missing.length ? `<p class="hint" style="margin:0">You skipped ${missing.join(", ")}. That's OK, or go back and pick.</p>` : ""}
+      <h2>Who are you?</h2>
+      ${missing.length ? `<p class="hint" style="margin:0">Skipped: ${missing.join(", ")}</p>` : ""}
       <label class="field">Your name<input type="text" id="name" maxlength="40" value="${esc(me.name)}" oninput="me.name = this.value; keep()" placeholder="e.g. Sam" /></label>
       <label class="field">Anything else? <span class="hint">(optional)</span>
         <textarea id="comment" rows="3" maxlength="400" oninput="me.answers.comment = this.value; keep()" placeholder="e.g. I'm vegetarian">${esc(me.answers.comment)}</textarea></label>`;

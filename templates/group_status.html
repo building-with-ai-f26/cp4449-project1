@@ -38,11 +38,9 @@
     .dec .verdict .line { font-size: 15px; }
     .dec .verdict .line b { font-weight: 800; }
     .dec .pending { padding: 12px 18px; border-bottom: 2px solid var(--ink); color: var(--mid); font-size: 14px; }
-    .opt-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 10px 18px; border-bottom: 2px solid var(--ink); }
+    .opt-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 18px; border-bottom: 2px solid var(--ink); }
     .opt-row:last-child { border-bottom: none; }
     .opt-row.ai { background: var(--cream); box-shadow: inset 6px 0 0 var(--ink); }
-    .thumb { width: 56px; height: 42px; border: 2px solid var(--ink); object-fit: cover; display: block; background: var(--menu); }
-    .thumb.blank { display: grid; place-items: center; font-weight: 800; font-size: 15px; }
     .opt-row .name { font-weight: 800; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .votebar { display: grid; grid-template-columns: 1fr 34px; gap: 8px; align-items: center; margin-top: 4px; }
     .bar { height: 14px; border: 2px solid var(--ink); background: var(--paper); position: relative; }
@@ -141,11 +139,10 @@
     const stats = `<div class="stats">${statBox(sum.count, "voted")}${statBox(splits(), splits() === 1 ? "split" : "splits")}${statBox(sum.comments.length, "comments")}</div>`;
     const btn = (label, primary) => `<button class="btn ${primary ? "primary" : ""}" id="read-btn" onclick="readRoom()" ${sum.count ? "" : "disabled title='Wait for the first vote'"}>${label}</button>`;
     const body = advice
-      ? `<div class="mood"><div class="kicker">The group, in one line</div><div class="say">${esc(advice.headline)}</div>
+      ? `<div class="mood"><div class="say">${esc(advice.headline)}</div>
            ${advice.missed.length ? `<div class="kicker" style="margin-top:10px">Nobody brought up</div><div class="chips">${advice.missed.map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : ""}</div>
          ${stats}<div>${btn("Read again", false)}</div>`
-      : `<div class="mood"><div class="kicker">Read the room</div><div class="say">What should we lock in?</div>
-           <p class="hint" style="margin:4px 0 0">The AI reads every vote and comment, then marks its pick on each decision below.</p></div>
+      : `<div class="mood"><div class="say">What should we lock in?</div></div>
          ${stats}<div>${btn("Read the room", true)}</div>`;
     $("read").innerHTML = tbar("read-the-room.txt") + `<div class="wbody">${body}</div>`;
   }
@@ -165,7 +162,7 @@
   const adviceFor = (key) => advice && advice.decisions.find(d => d.key === key);
   function verdict(key) {
     const a = adviceFor(key);
-    if (!a) return advice ? "" : `<div class="pending">Votes so far. Click <b>Read the room</b> for the AI's pick.</div>`;
+    if (!a) return "";
     return `<div class="verdict"><div class="kicker" style="color:var(--ink)">AI pick</div><div class="pick">${esc(a.pick)}</div>
       ${a.why ? `<div class="line"><b>Why:</b> ${esc(a.why)}</div>` : ""}
       ${a.compromise ? `<div class="line"><b>Middle ground:</b> ${esc(a.compromise)}</div>` : ""}</div>`;
@@ -174,18 +171,15 @@
     const stats = sum[key], options = deck[key].options, a = adviceFor(key);
     const top = Math.max(1, ...stats.counts);
     const rows = options.map((o, n) => {
-      const isAi = a && a.option === n, most = stats.n && stats.top === n;
-      const thumb = o.photo ? `<img class="thumb" src="${esc(o.photo.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
-        : `<div class="thumb blank">${key === "stay" ? "$".repeat(n + 1) : n + 1}</div>`;
+      const isAi = a && a.option === n, most = stats.n && stats.top === n && stats.counts.filter(c => c === stats.counts[n]).length === 1;
       const sub = key === "stay" ? ` · ${money(o.nightly)}/night` : "";
-      return `<div class="opt-row ${isAi ? "ai" : ""}">${thumb}
+      return `<div class="opt-row ${isAi ? "ai" : ""}">
         <div><div class="name">${esc(o.name)}<span class="hint" style="font-weight:600">${esc(sub)}</span>
           ${isAi ? `<span class="pill ai">AI pick</span>` : ""}${most ? `<span class="pill agree">most votes</span>` : ""}</div>
           <div class="votebar"><div class="bar"><i style="width:${Math.round(stats.counts[n] / top * 100)}%"></i></div><span class="count">${stats.counts[n]}</span></div></div>
         ${lockBtn(key, n)}</div>`;
     }).join("");
-    return `<section class="win dec" style="--bar: var(${COLORS[key]})">${tbar(`decision ${i + 1} · ${TITLES[key]()}`)}
-      ${stats.split ? `<div class="pending" style="color:var(--ink)"><span class="pill split">split</span> No option has half the votes.</div>` : ""}
+    return `<section class="win dec" style="--bar: var(${COLORS[key]})">${tbar(`decision ${i + 1} · ${TITLES[key]()}${stats.split ? " · split" : ""}`)}
       ${verdict(key)}${rows}</section>`;
   }
   function structureWin(i) {

@@ -384,11 +384,12 @@ class GroupVoteHelpersTest(unittest.TestCase):
 
     AI_DECK = {"vibe": {"city": "80", "note": "Mostly city"}, "hops": ["~4.5 hrs"], "watch_outs": ["Check visas"],
                "days": {"tldr": "Food or nature?", "options": [
-                   {"name": "City + food", "est_cost": "~$150", "photo": "The Bund", "pros": ["Cheap metro"], "cons": ["Crowds"]},
-                   {"name": "Water town day", "est_cost": 90, "photo": "Zhujiajiao"}, {"name": ""}]},
+                   {"name": "City + food", "est_cost": "~$150", "pros": ["Cheap metro"], "cons": ["Crowds"],
+                    "plan": [{"day": "Fri, Mar 19", "do": "Bund + Nanjing Road"}, {"day": "Sat", "do": ""}, "junk"]},
+                   {"name": "Water town day", "est_cost": 90}, {"name": ""}]},
                "shopping": {"tldr": "Half day is enough", "options": [{"where": "Museum instead"}, {"where": "Nanjing Road"}, {}]},
                "stay": {"tldr": "Location costs more", "options": [{"area": "Pudong", "nightly": "$70"}, {"area": "Jing'an", "nightly": 120},
-                                                                   {"area": "The Bund", "nightly": 260, "photo": "The Bund"}]},
+                                                                   {"area": "The Bund", "nightly": 260}]},
                "structure": {"tldr": "Book the big stuff", "must_book": "Trains", "ends": [{"pros": ["Sure seats"]}]}}
 
     def decided(self):
@@ -421,11 +422,10 @@ class GroupVoteHelpersTest(unittest.TestCase):
         self.assertEqual(deck["v"], 2)
         self.assertEqual([o["name"] for o in deck["days"]["options"]], ["City + food", "Water town day"])
         self.assertEqual(deck["days"]["options"][0]["est_cost"], 150)
-        self.assertEqual(deck["days"]["options"][0]["photo_title"], "The Bund")
+        self.assertEqual(deck["days"]["options"][0]["plan"], [{"day": "Fri, Mar 19", "do": "Bund + Nanjing Road"}])
         self.assertEqual([o["name"] for o in deck["shopping"]["options"]], SHOPPING)   # fixed names, in order
         self.assertEqual([o["name"] for o in deck["stay"]["options"]], STAY_TIERS)
         self.assertEqual(deck["stay"]["options"][0]["nightly"], 70)
-        self.assertEqual(deck["stay"]["options"][0]["photo_title"], "Pudong")        # no photo given: use the area
         self.assertEqual([e["name"] for e in deck["structure"]["ends"]], list(STRUCTURE_ENDS))
         self.assertEqual(deck["structure"]["ends"][1], {"name": "Go with the flow", "pros": [], "cons": []})
 
@@ -488,65 +488,6 @@ class GroupVoteHelpersTest(unittest.TestCase):
         self.assertEqual([(d["key"], d["option"]) for d in a["decisions"]], [("days", 1), ("stay", None)])
 
 
-class GroupPhotoTest(unittest.TestCase):
-    """Option photos come from Wikipedia, and only from Wikimedia's image host."""
-
-    def fake_get(self, data, status=200):
-        from unittest import mock
-        res = mock.Mock(status_code=status)
-        res.json.return_value = data
-        return mock.patch("app.requests.get", return_value=res)
-
-    def test_big_original_gets_a_sharper_thumbnail(self):
-        from app import photo_for
-        data = {"type": "standard", "thumbnail": {"source": "https://upload.wikimedia.org/a/320px-Bund.jpg"},
-                "originalimage": {"width": 4000}, "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/The_Bund"}}}
-        with self.fake_get(data) as get:
-            self.assertEqual(photo_for("The Bund"), {"url": "https://upload.wikimedia.org/a/960px-Bund.jpg",
-                                                     "page": "https://en.wikipedia.org/wiki/The_Bund"})
-            self.assertIn("The_Bund", get.call_args[0][0])
-
-    def test_accepts_wikimedias_thumbnail_host(self):
-        # Seen live (Dec 2026): summaries now point at thumb.wikimedia.org, not upload.wikimedia.org.
-        from app import photo_for
-        src = "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Bund_2.jpg/330px-The_Bund_2.jpg?utm_source=x"
-        with self.fake_get({"type": "standard", "thumbnail": {"source": src}, "originalimage": {"width": 4000}}):
-            self.assertEqual(photo_for("The Bund")["url"], src.replace("/330px-", "/960px-"))
-
-    def test_rejects_other_hosts_missing_pages_and_disambiguation(self):
-        from app import photo_for
-        with self.fake_get({"thumbnail": {"source": "https://evil.example/x.jpg"}}):
-            self.assertIsNone(photo_for("Somewhere"))
-        with self.fake_get({"type": "disambiguation", "thumbnail": {"source": "https://upload.wikimedia.org/x.jpg"}}):
-            self.assertIsNone(photo_for("Mercury"))
-        with self.fake_get({}, status=404):
-            self.assertIsNone(photo_for("Not a page"))
-        self.assertIsNone(photo_for(""))
-
-    def test_small_original_keeps_its_thumbnail(self):
-        from app import photo_for
-        src = "https://upload.wikimedia.org/a/330px-Small.jpg"
-        with self.fake_get({"thumbnail": {"source": src}, "originalimage": {"width": 800}}):
-            self.assertEqual(photo_for("Small")["url"], src)
-
-    def test_network_error_means_no_photo(self):
-        import requests
-        from unittest import mock
-        from app import photo_for
-        with mock.patch("app.requests.get", side_effect=requests.ConnectionError("down")):
-            self.assertIsNone(photo_for("The Bund"))
-
-    def test_add_photos_fills_every_option(self):
-        from unittest import mock
-        import app as app_module
-        deck = app_module.build_deck(GroupVoteHelpersTest.AI_DECK, GroupVoteHelpersTest().decided(), "Shanghai")
-        with mock.patch.object(app_module, "photo_for", side_effect=lambda t: {"url": t} if t else None):
-            app_module.add_photos(deck)
-        self.assertEqual(deck["days"]["options"][0]["photo"], {"url": "The Bund"})
-        self.assertIsNone(deck["shopping"]["options"][0]["photo"])
-        self.assertNotIn("photo_title", deck["stay"]["options"][0])
-
-
 class GroupVoteRoutesTest(unittest.TestCase):
     """Group vote routes against a fake in-memory database. The AI and Wikipedia are faked too, so this costs nothing."""
 
@@ -560,7 +501,6 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.patches = [mock.patch.object(app_module, "SUPABASE_URL", "https://dev.example.supabase.co"),
                         mock.patch.object(app_module, "SUPABASE_SECRET_KEY", "test-secret"),
                         mock.patch.object(app_module.requests, "request", side_effect=self.fake_db),
-                        mock.patch.object(app_module, "photo_for", return_value=None),
                         mock.patch.object(app_module, "ask_ai", return_value=GroupVoteHelpersTest.AI_DECK)]
         for p in self.patches:
             p.start()
@@ -602,7 +542,6 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.assertNotIn(data["key"], str(saved))
         self.assertEqual(saved["planner_key_hash"], self.m.hash_key(data["key"]))
         self.assertEqual(saved["deck"]["focus"], "Shanghai")
-        self.assertIn("photo", saved["deck"]["days"]["options"][0])
 
     def test_focus_must_be_one_of_the_stops(self):
         res = self.client.post("/api/groups", json={"focus": "Paris", "decided": {"cities": [{"name": "Beijing"}]}})
@@ -708,7 +647,7 @@ class GroupTopicsTest(unittest.TestCase):
     def test_prompt_only_asks_for_ticked_topics(self):
         from app import clean_decided, group_deck_prompt
         p = group_deck_prompt(clean_decided({"cities": [{"name": "Shanghai"}]}), "Shanghai", ["shopping", "structure"])
-        self.assertIn('"shopping": whether to spend time shopping', p)
+        self.assertIn('"shopping": whether to spend open time shopping', p)
         self.assertNotIn("hotel tiers", p)
         self.assertNotIn('"days": {', p)
 

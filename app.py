@@ -15,10 +15,8 @@ import os
 import re
 import secrets
 import uuid
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from functools import wraps
-from urllib.parse import quote
 
 import requests
 from dotenv import load_dotenv
@@ -661,32 +659,31 @@ def describe_decided(decided):
 
 
 # What the AI writes for each topic the planner ticked: the instruction, and that topic's piece of the JSON reply.
-# Every option gets a "photo": the title of a real English Wikipedia article, which the server turns into a picture.
 DECK_PARTS = {
     "days": (
-        '"days": what kind of {focus} days to plan around. "tldr": one sentence on the real trade-off between the options.\n'
-        '  "options": 3 distinct styles (e.g. city and food; one with a nature day trip; culture and history). Each: name,\n'
-        '  est_cost per person for the activities, "where" (areas, travel time from the center), "photo", 2-3 pros,\n'
-        '  1-2 cons, one watch_out.',
-        '"days": {"tldr": "", "options": [{"name": "", "est_cost": 150, "where": "", "photo": "West Lake", '
-        '"pros": [""], "cons": [""], "watch_out": ""}]}'),
+        '"days": what to do on the OPEN {focus} days (listed above with their dates). "tldr": the real trade-off, under\n'
+        '  15 words. "options": 3 distinct, realistic plans (e.g. city and food; one with a day trip out of town; culture\n'
+        '  and history). Each: name, "plan" (one entry per open day: "day" = its date label, "do" = what you do, under 8\n'
+        '  words), est_cost = per person for those days\' tickets and local transport (not hotel or meals), "where" (areas),\n'
+        '  2 pros, 2 cons, one watch_out. At most one day trip per plan.',
+        '"days": {"tldr": "", "options": [{"name": "", "plan": [{"day": "Fri, Mar 19", "do": ""}], "est_cost": 60, '
+        '"where": "", "pros": [""], "cons": [""], "watch_out": ""}]}'),
     "shopping": (
-        '"shopping": whether to spend time shopping in {focus}. "tldr": one sentence. "options": exactly 3, in this order:\n'
-        '  skip it, a half day, a full day. Each: "where" (for skip it: what you\'d do instead), est_cost per person not\n'
-        '  counting purchases (0 if none), "photo" (the main shopping street or area; "" for skip it), 1-2 pros, 1-2 cons.',
-        '"shopping": {"tldr": "", "options": [{"where": "", "est_cost": 0, "photo": "", "pros": [""], "cons": [""]}]}'),
+        '"shopping": whether to spend open time shopping in {focus}. "tldr": one line. "options": exactly 3, in this order:\n'
+        '  skip it, a half day, a full day. Each: "where" (for skip it: what you do instead), est_cost per person not\n'
+        '  counting purchases (0 if none), 1-2 pros, 1-2 cons.',
+        '"shopping": {"tldr": "", "options": [{"where": "", "est_cost": 0, "pros": [""], "cons": [""]}]}'),
     "stay": (
-        '"stay": where to stay in {focus}. "tldr": one sentence on price vs location. "options": exactly 3 hotel tiers, in\n'
-        '  this order: a nice hotel in a far-out location, a good hotel in a middle location, a great hotel in the best\n'
-        '  location. Each: a real "area" or neighborhood, typical USD "nightly" price per room as a number, "to_sights"\n'
-        '  (time to the main sights), "photo" (that area), 1-2 pros, 1-2 cons. Never name a hotel.',
-        '"stay": {"tldr": "", "options": [{"area": "", "nightly": 120, "to_sights": "~35 min by metro", "photo": "", '
-        '"pros": [""], "cons": [""]}]}'),
+        '"stay": where to stay in {focus}. "tldr": one line on price vs location. "options": exactly 3 hotel tiers, in\n'
+        '  this order: a nice hotel far from the sights, a good hotel in a middle spot, a great hotel in the best spot.\n'
+        '  Each: a real "area" or neighborhood, typical USD "nightly" price per room (2 sharing) as a number, "to_sights"\n'
+        '  (e.g. "~40 min by metro"), 1-2 pros, 1-2 cons. Never name a hotel.',
+        '"stay": {"tldr": "", "options": [{"area": "", "nightly": 120, "to_sights": "", "pros": [""], "cons": [""]}]}'),
     "structure": (
-        '"structure": how planned {focus} should be. "tldr": one sentence. "must_book": what MUST be booked ahead no\n'
-        '  matter what (so the vote is only about everything else). "ends": exactly 2, in this order: reserve everything,\n'
-        '  go with the flow. Each: 2 pros and 2 cons specific to {focus} and a group this size.',
-        '"structure": {"tldr": "", "must_book": "", "ends": [{"pros": [""], "cons": [""]}]}'),
+        '"structure": how planned the {focus} days should be. "tldr": one line that says what must be booked ahead\n'
+        '  no matter what. "ends": exactly 2, in this order: reserve everything, go with the flow. Each: 2 pros, 2 cons,\n'
+        '  specific to {focus} and a group this size.',
+        '"structure": {"tldr": "", "ends": [{"pros": [""], "cons": [""]}]}'),
 }
 
 
@@ -706,65 +703,27 @@ The group is helping decide the {focus} part of the trip. Write:
 - "watch_outs": 1-3 trip-wide things everyone must know or do BEFORE booking: entry/visa rules that differ by passport,
   sights that must be booked ahead (and how), weather for these dates. Say "check" where rules change.
 {asks}
-"photo" = the exact title of an existing English Wikipedia article about that real place (e.g. "The Bund"), or "".
+It must be REALISTIC for this exact trip: check each open day's weekday against closures (many museums close Mondays),
+use real travel times, fit what a group this size can actually do and book, and only mention seasons, festivals,
+closures or crowds that affect these dates. Put a day trip on a weekday when one is open (weekends are packed). Never fill an open day with something already planned elsewhere in the trip.
 Friends skim this on a phone, so keep it SHORT: every pro and con is a 2-5 word tag ("Cheap metro", "Long commute"),
-never a sentence. Each tldr is under 15 words. "where", watch_out and watch_outs under 12 words. vibe note under 15 words.
+never a sentence. "where", watch_out and watch_outs under 12 words. vibe note under 12 words.
 Costs are rough USD estimates.
 Return JSON:
 {{"vibe": {{"city": 70, "note": ""}}, "hops": [""], "watch_outs": [""], {shape}}}"""
 
 
-WIKI_SUMMARY = "https://en.wikipedia.org/api/rest_v1/page/summary/"
-WIKI_IMAGE_HOSTS = ("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")  # Wikimedia's image servers only
-
-
-def photo_for(title):
-    """A photo of a real place from its English Wikipedia article, or None. Only Wikimedia's image hosts are accepted,
-    so the AI can't point the page at an arbitrary URL. Looked up once, when the vote is made."""
-    title = clip(title, 100)
-    if not title:
-        return None
-    try:
-        res = requests.get(WIKI_SUMMARY + quote(title.replace(" ", "_"), safe=""), timeout=5,
-                           headers={"User-Agent": "Nextstop/1.0 (student trip-planner project)"})
-        if res.status_code != 200:
-            return None
-        data = res.json()
-    except (requests.RequestException, ValueError):
-        return None
-    if not isinstance(data, dict) or data.get("type") == "disambiguation":
-        return None
-    thumb, original = data.get("thumbnail") or {}, data.get("originalimage") or {}
-    src = str(thumb.get("source", ""))
-    if not src.startswith(WIKI_IMAGE_HOSTS):
-        return None
-    # Ask for a sharper picture when the original is big enough. Wikimedia only serves standard widths
-    # (330, 500, 960, ...; other widths return 400, seen Dec 2026), so use 960.
-    if to_number(original.get("width")) >= 960:
-        src = re.sub(r"/\d+px-", "/960px-", src)
-    page = str(((data.get("content_urls") or {}).get("desktop") or {}).get("page", ""))
-    return {"url": src, "page": page if page.startswith("https://en.wikipedia.org/") else ""}
-
-
-def add_photos(deck):
-    """Turn each option's Wikipedia title into a photo (in parallel, so it adds about a second)."""
-    options = [o for key in ("days", "shopping", "stay") for o in (deck.get(key) or {}).get("options", [])]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        photos = list(pool.map(photo_for, [o.pop("photo_title", "") for o in options]))
-    for option, photo in zip(options, photos):
-        option["photo"] = photo
-    return deck
-
-
 def clean_option(o, name=None):
-    """One option card: name, cost, where, pros/cons, watch-out, and the Wikipedia title to find a photo for."""
+    """One option card: name, cost, where, the day-by-day plan (days only), pros/cons, watch-out."""
     o = o if isinstance(o, dict) else {}
     return {"name": name or clip(o.get("name"), 80), "est_cost": to_number(o.get("est_cost")),
             "where": clip(o.get("where"), 160), "pros": clips(o.get("pros")), "cons": clips(o.get("cons")),
-            "watch_out": clip(o.get("watch_out")), "photo_title": clip(o.get("photo"), 100)}
+            "watch_out": clip(o.get("watch_out")),
+            "plan": [{"day": clip(x.get("day"), 20), "do": clip(x.get("do"), 80)}
+                     for x in (o.get("plan") if isinstance(o.get("plan"), list) else [])[:7] if isinstance(x, dict) and clip(x.get("do"))]}
 
 
-DECK_VERSION = 2  # 2 = decisions with a TL;DR, option cards with photos, one pick per decision
+DECK_VERSION = 2  # 2 = decisions with a TL;DR, option cards, one pick per decision
 
 
 def build_deck(ai, decided, focus, topics=GROUP_TOPICS):
@@ -793,13 +752,12 @@ def build_deck(ai, decided, focus, topics=GROUP_TOPICS):
             raise ValueError("incomplete deck: stay")
         deck["stay"] = {"tldr": clip(part("stay").get("tldr"), 240), "options": [
             {**clean_option(t, name), "area": clip(t.get("area"), 80), "nightly": to_number(t.get("nightly")),
-             "to_sights": clip(t.get("to_sights"), 80), "photo_title": clip(t.get("photo") or t.get("area"), 100)}
+             "to_sights": clip(t.get("to_sights"), 80)}
             for name, t in zip(STAY_TIERS, tiers)]}
     if "structure" in topics:
         ends = [e for e in (part("structure").get("ends") or []) if isinstance(e, dict)][:2]
         ends += [{}] * (2 - len(ends))
         deck["structure"] = {"tldr": clip(part("structure").get("tldr"), 240),
-                             "must_book": clip(part("structure").get("must_book"), 240),
                              "ends": [{"name": name, "pros": clips(e.get("pros")), "cons": clips(e.get("cons"))}
                                       for name, e in zip(STRUCTURE_ENDS, ends)]}
     return deck
@@ -962,7 +920,7 @@ def create_group():
     if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
         raise RuntimeError("Saving is turned off on this server.")  # check before the AI call, so no credits are spent
     try:
-        deck = add_photos(build_deck(ask_ai(group_deck_prompt(decided, focus, topics)), decided, focus, topics))
+        deck = build_deck(ask_ai(group_deck_prompt(decided, focus, topics)), decided, focus, topics)
     except Exception as e:
         return ai_error(e)
     key = secrets.token_urlsafe(18)
