@@ -661,24 +661,27 @@ def describe_decided(decided):
 # What the AI writes for each topic the planner ticked: the instruction, and that topic's piece of the JSON reply.
 DECK_PARTS = {
     "days": (
-        '"days": what to do on the OPEN {focus} days (listed above with their dates). "tldr": the real trade-off, under\n'
-        '  15 words. "options": 3 distinct, realistic plans (e.g. city and food; one with a day trip out of town; culture\n'
-        '  and history). Each: name, "plan" (one entry per open day: "day" = its date label, "do" = what you do, under 8\n'
-        '  words), est_cost = per person for those days\' tickets and local transport (not hotel or meals), "where" (areas),\n'
-        '  2 pros, 2 cons, one watch_out. At most one day trip per plan.',
-        '"days": {"tldr": "", "options": [{"name": "", "plan": [{"day": "Fri, Mar 19", "do": ""}], "est_cost": 60, '
-        '"where": "", "pros": [""], "cons": [""], "watch_out": ""}]}'),
+        '"days": where the group\'s ONE day trip out of {focus} should go, on one of the open days listed above (pick a\n'
+        '  weekday if there is one). "tldr": the real trade-off, under 15 words, naming that day. "options": 3 real places\n'
+        '  a group can do as a day trip from {focus} (under ~1.5 hours each way). Each: name = the place, "where" = how to\n'
+        '  get there and how long (e.g. "30 min fast train from Hongqiao"), "plan" = 2 entries ("day": "Morning" and\n'
+        '  "Afternoon", "do": under 8 words, real sights there), est_cost = per person for round-trip transport + tickets,\n'
+        '  2 pros, 2 cons, one watch_out.',
+        '"days": {"tldr": "", "options": [{"name": "", "where": "", "plan": [{"day": "Morning", "do": ""}], "est_cost": 40, '
+        '"pros": [""], "cons": [""], "watch_out": ""}]}'),
     "shopping": (
         '"shopping": whether to spend open time shopping in {focus}. "tldr": one line. "options": exactly 3, in this order:\n'
         '  skip it, a half day, a full day. Each: "where" (for skip it: what you do instead), est_cost per person not\n'
         '  counting purchases (0 if none), 1-2 pros, 1-2 cons.',
         '"shopping": {"tldr": "", "options": [{"where": "", "est_cost": 0, "pros": [""], "cons": [""]}]}'),
     "stay": (
-        '"stay": where to stay in {focus}. "tldr": one line on price vs location. "options": exactly 3 hotel tiers, in\n'
-        '  this order: a nice hotel far from the sights, a good hotel in a middle spot, a great hotel in the best spot.\n'
-        '  Each: a real "area" or neighborhood, typical USD "nightly" price per room (2 sharing) as a number, "to_sights"\n'
-        '  (e.g. "~40 min by metro"), 1-2 pros, 1-2 cons. Never name a hotel.',
-        '"stay": {"tldr": "", "options": [{"area": "", "nightly": 120, "to_sights": "", "pros": [""], "cons": [""]}]}'),
+        '"stay": where to stay in {focus}. "tldr": one line on price vs location. "options": exactly 3 real hotels, one\n'
+        '  per tier, in this order: a nice hotel far from the sights, a good hotel in a middle spot, a great hotel in the\n'
+        '  best spot. "hotel" = the exact, full name of an established hotel you are sure exists and is open, that can take\n'
+        '  a group this size. Only pick a hotel whose location you are certain of: a famous landmark hotel, or a big chain\n'
+        '  whose name says where it is. If two hotels share a name, give the full one. Never invent one. Each: its real "area", typical\n'
+        '  USD "nightly" price per room (2 sharing) as a number, "to_sights" (e.g. "~40 min by metro"), 1-2 pros, 1-2 cons.',
+        '"stay": {"tldr": "", "options": [{"hotel": "", "area": "", "nightly": 120, "to_sights": "", "pros": [""], "cons": [""]}]}'),
     "structure": (
         '"structure": how planned the {focus} days should be. "tldr": one line that says what must be booked ahead\n'
         '  no matter what. "ends": exactly 2, in this order: reserve everything, go with the flow. Each: 2 pros, 2 cons,\n'
@@ -751,7 +754,8 @@ def build_deck(ai, decided, focus, topics=GROUP_TOPICS):
         if len(tiers) < 3:
             raise ValueError("incomplete deck: stay")
         deck["stay"] = {"tldr": clip(part("stay").get("tldr"), 240), "options": [
-            {**clean_option(t, name), "area": clip(t.get("area"), 80), "nightly": to_number(t.get("nightly")),
+            {**clean_option(t, clip(t.get("hotel"), 80) or name), "tier": name,
+             "area": clip(t.get("area"), 80), "nightly": to_number(t.get("nightly")),
              "to_sights": clip(t.get("to_sights"), 80)}
             for name, t in zip(STAY_TIERS, tiers)]}
     if "structure" in topics:
@@ -821,7 +825,7 @@ def summarize_votes(deck, votes):
     return out
 
 
-TOPIC_TITLES = {"days": "What kind of days", "shopping": "Shopping day", "stay": "Where to stay", "structure": "How planned"}
+TOPIC_TITLES = {"days": "Day trip", "shopping": "Shopping day", "stay": "Where to stay", "structure": "How planned"}
 
 
 def describe_results(deck, s):

@@ -81,6 +81,7 @@
     .price { font-size: 20px; font-weight: 800; white-space: nowrap; }
     .price small { font-size: 13px; font-weight: 600; color: var(--mid); }
     .tier { font-size: 13px; font-weight: 800; }
+    @media (max-width: 520px) { .menubar nav { gap: 14px; } .menubar .logo { font-size: 0; } }
     .choose { width: 100%; margin-top: 2px; }
     .opt.on { background: var(--cream); outline: 3px solid var(--ink); outline-offset: 3px; }
     .opt.on .choose { background: var(--yellow); }
@@ -198,7 +199,7 @@
 
   // ---------- Decision slides: "Decision N", TL;DR, option cards, then the vote ----------
   const DECISIONS = {
-    days: () => `What we do in ${deck.focus}`,
+    days: () => "Where should our day trip be to?",
     shopping: () => `A shopping day?`,
     stay: () => `Where we stay in ${deck.focus}`,
     structure: () => `How planned should it be?`,
@@ -214,10 +215,10 @@
     return `
       <div class="opt ${on ? "on" : ""}">
         <div class="inner">
-          <div class="top"><div>${key === "stay" ? `<div class="tier">${"$".repeat(i + 1)}</div>` : ""}<h4>${esc(o.name)}</h4></div>
-            ${price ? `<span class="price">${price}</span>` : ""}</div>
-          ${o.plan && o.plan.length ? `<div class="plan">${o.plan.map(p => `<div><span>${esc(p.day)}</span>${esc(p.do)}</div>`).join("")}</div>`
-            : o.area || o.where || o.to_sights ? chips([o.area || o.where, o.to_sights && `${o.to_sights} to sights`].filter(Boolean).map(x => "📍 " + x)) : ""}
+          ${key === "stay" ? `<div class="top"><span class="tier">${"$".repeat(i + 1)}${o.tier ? " · " + esc(o.tier) : ""}</span>${price ? `<span class="price">${price}</span>` : ""}</div><h4>${esc(o.name)}</h4>`
+            : `<div class="top"><h4>${esc(o.name)}</h4>${price ? `<span class="price">${price}</span>` : ""}</div>`}
+          ${o.area || o.where || o.to_sights ? chips([o.area || o.where, o.to_sights && `${o.to_sights} to sights`].filter(Boolean).map(x => "📍 " + x)) : ""}
+          ${o.plan && o.plan.length ? `<div class="plan">${o.plan.map(p => `<div><span>${esc(p.day)}</span>${esc(p.do)}</div>`).join("")}</div>` : ""}
           ${chips(o.pros, "pro")}${chips(o.cons, "con")}
           ${o.watch_out ? `<div class="labeled"><b>Watch out:</b> ${esc(o.watch_out)}</div>` : ""}
           <button class="btn choose" onclick="choose('${key}', ${i})" aria-pressed="${on}">${on ? "✓ Your pick" : "Choose this"}</button>
@@ -254,7 +255,7 @@
   const ALL_SLIDES = [
     ["trip", "the-trip", "--yellow", slideTrip],
     ["daybyday", "day-by-day", "--lilac", slideDays],
-    ["days", "decision · days", "--peach", slidePick("days")],
+    ["days", "decision · day-trip", "--peach", slidePick("days")],
     ["shopping", "decision · shopping", "--pink", slidePick("shopping")],
     ["stay", "decision · where-we-stay", "--blue", slidePick("stay")],
     ["structure", "decision · how-planned", "--green", slideStructure],

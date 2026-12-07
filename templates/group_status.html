@@ -162,7 +162,7 @@
   }
 
   // ---------- One window per decision ----------
-  const TITLES = { days: () => "What we do", shopping: () => "Shopping day", stay: () => `Where we stay`, structure: () => "How planned" };
+  const TITLES = { days: () => "Day trip", shopping: () => "Shopping day", stay: () => `Where we stay`, structure: () => "How planned" };
   const COLORS = { days: "--peach", shopping: "--pink", stay: "--blue", structure: "--green" };
   const adviceFor = (key) => advice && advice.decisions.find(d => d.key === key);
   function verdict(key) {
@@ -218,7 +218,7 @@
     plan.sandbox = plan.sandbox || []; plan.legs = plan.legs || {};
     const leg = deck.focus, o = deck[key].options[n];
     const item = (title, extra = {}) => plan.sandbox.push({ id: String(Date.now()), title, kind: "activity", leg, area: "", days: 1, est_cost: 0, ...extra });
-    if (key === "days") item(o.name, { est_cost: o.est_cost || 0, watch_out: o.watch_out || "" });
+    if (key === "days") item(`Day trip: ${o.name}`, { est_cost: o.est_cost || 0, watch_out: o.watch_out || "" });
     if (key === "shopping") item(n === 2 ? "Shopping day" : "Shopping half day", { est_cost: o.est_cost || 0 });
     if (key === "stay") {
       // The deck prices a room for 2 sharing; the calendar counts each person's share.

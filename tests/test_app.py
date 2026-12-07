@@ -389,7 +389,7 @@ class GroupVoteHelpersTest(unittest.TestCase):
                    {"name": "Water town day", "est_cost": 90}, {"name": ""}]},
                "shopping": {"tldr": "Half day is enough", "options": [{"where": "Museum instead"}, {"where": "Nanjing Road"}, {}]},
                "stay": {"tldr": "Location costs more", "options": [{"area": "Pudong", "nightly": "$70"}, {"area": "Jing'an", "nightly": 120},
-                                                                   {"area": "The Bund", "nightly": 260}]},
+                                                                   {"area": "The Bund", "nightly": 260, "hotel": "Fairmont Peace Hotel"}]},
                "structure": {"tldr": "Book the big stuff", "must_book": "Trains", "ends": [{"pros": ["Sure seats"]}]}}
 
     def decided(self):
@@ -424,7 +424,8 @@ class GroupVoteHelpersTest(unittest.TestCase):
         self.assertEqual(deck["days"]["options"][0]["est_cost"], 150)
         self.assertEqual(deck["days"]["options"][0]["plan"], [{"day": "Fri, Mar 19", "do": "Bund + Nanjing Road"}])
         self.assertEqual([o["name"] for o in deck["shopping"]["options"]], SHOPPING)   # fixed names, in order
-        self.assertEqual([o["name"] for o in deck["stay"]["options"]], STAY_TIERS)
+        self.assertEqual([o["name"] for o in deck["stay"]["options"]], STAY_TIERS[:2] + ["Fairmont Peace Hotel"])  # no hotel: the tier
+        self.assertEqual([o["tier"] for o in deck["stay"]["options"]], STAY_TIERS)
         self.assertEqual(deck["stay"]["options"][0]["nightly"], 70)
         self.assertEqual([e["name"] for e in deck["structure"]["ends"]], list(STRUCTURE_ENDS))
         self.assertEqual(deck["structure"]["ends"][1], {"name": "Go with the flow", "pros": [], "cons": []})
@@ -620,7 +621,7 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.assertEqual(res.get_json()["decisions"][0]["option"], 0)
         prompt = self.ai.call_args[0][0]
         self.assertIn("Sam: more food", prompt)
-        self.assertIn("What kind of days: City + food 0, Water town day 1", prompt)
+        self.assertIn("Day trip: City + food 0, Water town day 1", prompt)
         self.assertNotIn("Shopping day:", prompt)           # not one of this vote's topics
 
     def test_ai_group_routes_are_rate_limited(self):
