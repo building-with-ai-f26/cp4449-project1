@@ -113,7 +113,9 @@
 </head>
 <body>
   <header class="menubar">
-    <nav><span class="logo"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</span><span class="menu-link">Group vote</span></nav>
+    <nav><span class="logo"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</span>
+      <a class="menu-link" href="/group/{{ poll_id }}" aria-current="page">My vote</a>
+      <a class="menu-link" id="results-link" href="/group/{{ poll_id }}/results">Group results</a></nav>
   </header>
   <main class="deck">
     <div class="progress"><span id="count"></span><div class="dots" id="dots"></div></div>
@@ -138,6 +140,11 @@
   // Your answers: days / shopping / stay = the index of the option you chose; structure = 1-5 on the slider.
   // Saved in this browser so a reload doesn't lose them.
   const SAVE = "nextstop-vote2-" + POLL;
+  // The planner (whose calendar in this browser made this vote) gets their full results page instead.
+  try {
+    const g = (JSON.parse(localStorage.getItem("nextstop-calendar-v1")) || {}).group || {};
+    if (g.id === POLL && g.key) $("results-link").href = `/group/${POLL}/status#key=${encodeURIComponent(g.key)}`;
+  } catch (e) {}
   let me = { name: "", answers: { days: null, shopping: null, stay: null, structure: null, comment: "" } };
   try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.answers) { me = s; sent = !!s.sent; } } catch (e) {}
   const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify({ ...me, sent })); } catch (e) {} };
@@ -163,7 +170,7 @@
       </div>
       <div><h3>Route</h3><div class="route">${stops}</div></div>
       ${costs ? `<div><h3>Cost so far, per person</h3><div class="costs">${costs}
-        <div class="r total"><span>Total so far</span><span class="num">${money(d.total)}</span></div></div>
+        <div class="r total"><span>Total before ${esc(deck.focus)}</span><span class="num">${money(d.total)}</span></div></div>
         ${d.budget ? `<p class="hint" style="margin:6px 0 0">Budget: ${esc(d.budget)}</p>` : ""}</div>` : ""}
       ${v.city ? `<div><h3>So far</h3><div class="meter"><span>Nature</span><div class="bar"><i style="width:${v.city}%"></i></div><span>City</span></div></div>` : ""}`;
   }
@@ -203,7 +210,7 @@
 
   function card(key, o, i) {
     const on = me.answers[key] === i;
-    const price = o.nightly ? `${money(o.nightly)}<small> /night</small>` : o.est_cost ? `${money(o.est_cost)}<small> pp</small>` : "";
+    const price = o.nightly ? `${money(o.nightly)}<small> /room/night</small>` : o.est_cost ? `${money(o.est_cost)}<small> pp</small>` : "";
     return `
       <div class="opt ${on ? "on" : ""}">
         <div class="inner">

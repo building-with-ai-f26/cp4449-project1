@@ -591,6 +591,18 @@ class GroupVoteRoutesTest(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.get_json()["summary"]["count"], 0)
 
+    def test_everyone_sees_counts_but_not_names_or_comments(self):
+        poll = self.make_poll()
+        self.client.post(f"/api/groups/{poll['id']}/votes", json={"name": "Sam", "answers": {"days": 1, "comment": "secret"}})
+        res = self.client.get(f"/api/groups/{poll['id']}/results")   # no planner key needed
+        self.assertEqual(res.status_code, 200)
+        s = res.get_json()["summary"]
+        self.assertEqual((s["count"], s["days"]["counts"]), (1, [0, 1]))
+        self.assertNotIn("Sam", str(s))
+        self.assertNotIn("secret", str(s))
+        self.assertEqual(self.client.get("/api/groups/3f2b8c1e-4a5d-4e6f-9a7b-1c2d3e4f5a6b/results").status_code, 404)
+        self.assertEqual(self.client.get(f"/group/{poll['id']}/results").status_code, 200)
+
     def test_advice_needs_the_key_and_a_vote_before_calling_the_ai(self):
         poll = self.make_poll()
         self.ai.reset_mock()

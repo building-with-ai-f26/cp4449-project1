@@ -1108,24 +1108,29 @@
   // Cohort trip for the group-vote demo, checked for realism (Dec 2026): the overnight flight from New York lands the
   // next day, so the calendar starts on arrival (Sun Mar 14). Forbidden City needs a passport booking (opens 8pm
   // Beijing time, 7 days ahead) and is closed Mondays, so it's on Tuesday; the Great Wall goes on Monday. The fast
-  // train is ~4.5 hours. Prices nobody has checked stay 0. Shanghai's 3 open days are left for the group.
+  // train is ~4.5 hours. Per-person estimates (Dec 2026, ~¥7 = $1, off-season prices for mid-March): open-jaw
+  // economy NYC→Beijing / Shanghai→NYC ~$1,100; mid-range Beijing hotel ~$110/room = $55 each sharing; Forbidden City
+  // ¥40; Mutianyu ¥40 entry + ¥15 shuttle + ~¥140 cable car + group bus ≈ $45; Temple of Heaven ¥28; G-train 2nd class
+  // ~¥600; food ~$30/day. Shanghai's hotel and 3 open days are left for the group.
   function chinaPlan() {
     let n = 0;
     const it = (title, kind, leg, est_cost = 0, extra = {}) => ({ uid: "c" + n++, id: "c" + n, part: 1, of: 1, title, kind, leg, est_cost, ...extra });
     return {
       ...emptyPlan(),
       where: "China: Beijing → Shanghai", when: "Mar 13–22", length: "9 days + flight out", origin: "New York",
-      what: "Great Wall, Forbidden City, hutongs, then Shanghai (group decides)", budget: "~$2,500 per person, not counting flights",
+      what: "Great Wall, Forbidden City, hutongs, then Shanghai (group decides)", budget: "~$2,500 per person, flights included",
       stay: "Beijing: decided. Shanghai: group decides", flightsNote: "New York → Beijing, home from Shanghai",
       startDate: "2027-03-14",
       stages: { where: 3, dates: 3, length: 3, activities: 2, stay: 2, flights: 1, budget: 2 },
-      legs: { "Beijing": { nightly: 0, order: 0 }, "Shanghai": { nightly: 0, order: 1 } },
+      legs: { "Beijing": { nightly: 55, order: 0 }, "Shanghai": { nightly: 0, order: 1 } },
+      flights: { route: "New York → Beijing, Shanghai → New York", est_cost: 1100 },
+      foodPerDay: 30,
       group: { focus: "Shanghai", people: "20", topics: ["days", "shopping", "stay", "structure"] },
       days: [
         { items: [it("Land in Beijing (overnight flight from New York)", "flight", "Beijing"), it("Check in, rest", "rest", "Beijing")] },
-        { items: [it("Great Wall at Mutianyu", "activity", "Beijing")] },
+        { items: [it("Great Wall at Mutianyu", "activity", "Beijing", 45)] },
         { items: [it("Forbidden City", "activity", "Beijing", 6, { watch_out: "Book with your passport: opens 8pm Beijing time, 7 days ahead. Closed Mondays." })] },
-        { items: [it("Hutongs + Temple of Heaven", "activity", "Beijing")] },
+        { items: [it("Hutongs + Temple of Heaven", "activity", "Beijing", 4)] },
         { items: [it("High-speed train to Shanghai (~4.5 hrs)", "transport", "Shanghai", 85)] },
         { items: [] }, { items: [] }, { items: [] },
         { items: [it("Fly home", "flight", "Shanghai")] },

@@ -18,6 +18,7 @@
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; }
     @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 760px) { .head-row { padding: 28px 16px; } .page { padding: 0 16px 48px; } }
+    @media (max-width: 520px) { .menubar nav { gap: 14px; } .menubar .logo { font-size: 0; } }
     .kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
 
     /* Read the room */
@@ -66,8 +67,9 @@
   <header class="menubar">
     <nav>
       <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
-      <a class="menu-link" href="/">My trip</a>
-      <span class="menu-link">Group vote</span>
+      <a class="menu-link" href="/" id="mytrip-link">My trip</a>
+      <a class="menu-link" href="/group/{{ poll_id }}">My vote</a>
+      <a class="menu-link" href="" aria-current="page">Group results</a>
     </nav>
   </header>
   <div class="head-row">
@@ -86,6 +88,7 @@
   // only "Read the room" calls the AI.
   const POLL = {{ poll_id | tojson }};
   const KEY = new URLSearchParams(location.hash.slice(1)).get("key") || "";
+  const PLANNER = !!KEY;   // no key = everyone's view: counts only, no names, comments, AI or Lock in
   const CAL = "nextstop-calendar-v1";   // the calendar's plan in this browser, for "Lock in"
   const STRUCTURE_WORDS = ["", "Reserve everything", "Mostly reserved", "A bit of both", "Mostly flow", "Go with the flow"];
   const $ = (id) => document.getElementById(id);
@@ -99,9 +102,10 @@
 
   async function load() {
     try {
-      const res = await fetch(`/api/groups/${POLL}/status`, { headers: { "X-Planner-Key": KEY } });
+      const res = PLANNER ? await fetch(`/api/groups/${POLL}/status`, { headers: { "X-Planner-Key": KEY } })
+                          : await fetch(`/api/groups/${POLL}/results`);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(res.status === 404 ? "This status link isn't right. Open it from the Group vote window on your calendar." : data.error);
+      if (!res.ok) throw new Error(res.status === 404 ? (PLANNER ? "This status link isn't right. Open it from the Group vote window on your calendar." : "This vote doesn't exist.") : data.error);
       const first = !deck;
       deck = data.deck; sum = data.summary;
       if (first) renderShare();
@@ -112,6 +116,7 @@
 
   function renderShare() {
     $("title").textContent = deck.decided.title.replace(/[.!?]?$/, ".");
+    if (!PLANNER) { $("share").remove(); $("read").remove(); $("mytrip-link").remove(); return; }
     $("share").innerHTML = tbar("invite.txt") + `<div class="wbody">
       <b>Send this to the group chat</b>
       <input type="text" readonly value="${esc(voteUrl())}" onclick="this.select()" aria-label="Voting link" />
@@ -128,8 +133,8 @@
 
   function render() {
     $("sub").textContent = `Group vote · ${deck.focus} · ${sum.count} voted`;
-    renderRead();
-    $("results").innerHTML = deck.topics.map((key, i) => key === "structure" ? structureWin(i) : choiceWin(key, i)).join("") + commentsWin();
+    if (PLANNER) renderRead();
+    $("results").innerHTML = deck.topics.map((key, i) => key === "structure" ? structureWin(i) : choiceWin(key, i)).join("") + (PLANNER ? commentsWin() : "");
   }
 
   // ---------- Read the room: the mood in one line + a few numbers ----------
@@ -157,7 +162,7 @@
   }
 
   // ---------- One window per decision ----------
-  const TITLES = { days: () => `What we do in ${deck.focus}`, shopping: () => "Shopping day", stay: () => `Where we stay`, structure: () => "How planned" };
+  const TITLES = { days: () => "What we do", shopping: () => "Shopping day", stay: () => `Where we stay`, structure: () => "How planned" };
   const COLORS = { days: "--peach", shopping: "--pink", stay: "--blue", structure: "--green" };
   const adviceFor = (key) => advice && advice.decisions.find(d => d.key === key);
   function verdict(key) {
@@ -172,7 +177,7 @@
     const top = Math.max(1, ...stats.counts);
     const rows = options.map((o, n) => {
       const isAi = a && a.option === n, most = stats.n && stats.top === n && stats.counts.filter(c => c === stats.counts[n]).length === 1;
-      const sub = key === "stay" ? ` · ${money(o.nightly)}/night` : "";
+      const sub = key === "stay" ? ` · ${money(o.nightly)}/room/night` : "";
       return `<div class="opt-row ${isAi ? "ai" : ""}">
         <div><div class="name">${esc(o.name)}<span class="hint" style="font-weight:600">${esc(sub)}</span>
           ${isAi ? `<span class="pill ai">AI pick</span>` : ""}${most ? `<span class="pill agree">most votes</span>` : ""}</div>
@@ -202,6 +207,7 @@
 
   // ---------- Lock in: writes the pick into the calendar saved in this browser ----------
   const lockBtn = (key, n) => {
+    if (!PLANNER) return "<span></span>";
     if (key === "shopping" && n === 0) return "<span></span>";   // "Skip it" adds nothing
     return added[key + n] ? `<span class="added">✓ On calendar</span>` : `<button class="btn btn-sm" onclick="lockIn('${key}', ${n})">Lock in</button>`;
   };
@@ -215,7 +221,8 @@
     if (key === "days") item(o.name, { est_cost: o.est_cost || 0, watch_out: o.watch_out || "" });
     if (key === "shopping") item(n === 2 ? "Shopping day" : "Shopping half day", { est_cost: o.est_cost || 0 });
     if (key === "stay") {
-      plan.legs[leg] = { ...(plan.legs[leg] || {}), nightly: o.nightly || 0, stay_note: `${o.name}: ${o.area}` };
+      // The deck prices a room for 2 sharing; the calendar counts each person's share.
+      plan.legs[leg] = { ...(plan.legs[leg] || {}), nightly: Math.round((o.nightly || 0) / 2), stay_note: `${o.name}: ${o.area}` };
       deck.stay.options.forEach((_, k) => delete added["stay" + k]);
     }
     localStorage.setItem(CAL, JSON.stringify(plan));

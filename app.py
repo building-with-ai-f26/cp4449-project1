@@ -962,6 +962,21 @@ def group_status(poll_id):
     return jsonify({"deck": deck, "summary": summarize_votes(deck, votes)})
 
 
+@app.get("/api/groups/<poll_id>/results")
+@group_limit
+@saving
+def group_results(poll_id):
+    """Everyone with the link: live vote counts. Names and comments stay on the planner's page."""
+    poll_id = trip_id_or_404(poll_id)
+    rows = db("GET", params={"id": f"eq.{poll_id}", "select": "deck"}, table="group_polls")
+    if not rows:
+        raise NotFound()
+    deck = current_deck(rows[0]["deck"])
+    votes = db("GET", params={"poll_id": f"eq.{poll_id}", "select": "name,answers", "order": "created_at.asc"},
+               table="group_votes")
+    return jsonify({"deck": deck, "summary": {**summarize_votes(deck, votes), "names": [], "comments": []}})
+
+
 @app.post("/api/groups/<poll_id>/advice")
 @ai_limit
 @saving
@@ -980,7 +995,9 @@ def group_page(poll_id):
 
 
 @app.route("/group/<poll_id>/status")
+@app.route("/group/<poll_id>/results")
 def group_status_page(poll_id):
+    """One page, two views: with the planner's #key it's the planner's page; without, everyone's read-only results."""
     return group_template("group_status.html", poll_id)
 
 
