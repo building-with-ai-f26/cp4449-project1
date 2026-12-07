@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nextstop · Group status</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='retro.css') }}" />
+  <style>
+    /* Planner's live view of a group vote: header + share window, the AI read, then one window per decision. */
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap; padding: 44px 28px 36px; }
+    #share { width: 100%; max-width: 560px; --bar: var(--yellow); }
+    #share .wbody { background: var(--cream); display: grid; gap: 10px; }
+    .row2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .page { padding: 0 28px 60px; display: grid; gap: 36px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) { .head-row { padding: 28px 16px; } .page { padding: 0 16px 48px; } }
+
+    #read { --bar: var(--pink); }
+    #read .wbody { display: grid; gap: 14px; }
+    #read h2 { font-size: 22px; font-weight: 800; line-height: 1.2; }
+    .advice { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .advice .opt h4 { font-size: 20px; }
+    .advice .k { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--mid); }
+    .headline { font-size: 22px; font-weight: 800; line-height: 1.25; }
+
+    /* One result row: name, average bar, how the votes spread, badges, add-to-trip */
+    .res { padding: 14px 18px; border-bottom: 2px solid var(--ink); display: grid; gap: 6px; }
+    .res:last-child { border-bottom: none; }
+    .res .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .res .top b { font-weight: 800; font-size: 17px; }
+    .avgbar { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; }
+    .bar { height: 16px; border: 2px solid var(--ink); background: var(--paper); position: relative; }
+    .bar i { position: absolute; inset: 0 auto 0 0; background: var(--bar, var(--yellow)); border-right: 2px solid var(--ink); }
+    .bar i[style="width:0%"] { border-right: none; }
+    .score { font-weight: 800; text-align: right; }
+    .spread { display: flex; gap: 3px; align-items: flex-end; height: 30px; }
+    .spread span { width: 22px; background: var(--ink); min-height: 2px; position: relative; }
+    .spread-wrap { display: flex; gap: 10px; align-items: flex-end; font-size: 13px; color: var(--mid); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .res > .pill { justify-self: start; }
+    .pill.no { background: var(--warn); }
+    .ends2 { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    .comment { padding: 10px 18px; border-bottom: 2px solid var(--ink); }
+    .comment:last-child { border-bottom: none; }
+    .comment b { font-weight: 800; }
+    .empty { padding: 14px 18px; color: var(--light); }
+    .added { font-size: 14px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="menubar">
+    <nav>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
+      <a class="menu-link" href="/">My trip</a>
+      <span class="menu-link">Group vote</span>
+    </nav>
+  </header>
+  <div class="head-row">
+    <div><h1 class="trip-name" id="title">Group vote</h1><p class="trip-sub" id="sub">Loading…</p></div>
+    <section class="win" id="share"></section>
+  </div>
+  <main class="page">
+    <p class="error" id="error" role="alert"></p>
+    <section class="win" id="read"></section>
+    <div class="grid" id="results"></div>
+  </main>
+
+<script>
+  // The planner's private view. The key comes from the link's #fragment, which browsers never send to the server
+  // as part of the URL; it goes only in the X-Planner-Key header. Numbers are plain math (server side);
+  // only "Read the room" calls the AI.
+  const POLL = {{ poll_id | tojson }};
+  const KEY = new URLSearchParams(location.hash.slice(1)).get("key") || "";
+  const SHOPPING = ["Skip it", "Half day", "Full day"];
+  const CAL = "nextstop-calendar-v1";   // the calendar's plan in this browser, for "Add to my trip"
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "$" + Math.round(n).toLocaleString();
+  const tbar = (t) => `<div class="tbar">${esc(t)}</div>`;
+  let deck = null, sum = null, advice = null, added = {};
+
+  const voteUrl = () => `${location.origin}/group/${POLL}`;
+  const invite = () => `Who's in for ${deck.decided.title}? Help me plan ${deck.focus}: 2-minute vote → ${voteUrl()}`;
+
+  async function load() {
+    try {
+      const res = await fetch(`/api/groups/${POLL}/status`, { headers: { "X-Planner-Key": KEY } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(res.status === 404 ? "This status link isn't right. Open it from the Group vote window on your calendar." : data.error);
+      const first = !deck;
+      deck = data.deck; sum = data.summary;
+      if (first) renderShare();
+      render();
+      $("error").textContent = "";
+    } catch (e) { $("error").textContent = e.message || "Couldn't load the votes."; }
+  }
+
+  function renderShare() {
+    $("title").textContent = deck.decided.title.replace(/[.!?]?$/, ".");
+    $("share").innerHTML = tbar("invite.txt") + `<div class="wbody">
+      <b>Send this to the group chat</b>
+      <input type="text" readonly value="${esc(voteUrl())}" onclick="this.select()" aria-label="Voting link" />
+      <div class="row2">
+        <button class="btn btn-sm" onclick="copyInvite(this)">Copy invite message</button>
+        ${navigator.share ? `<button class="btn btn-sm" onclick="navigator.share({ text: invite() }).catch(() => {})">Share…</button>` : ""}
+        <a class="btn btn-sm" href="${esc(voteUrl())}" target="_blank" rel="noopener">See what they see</a>
+      </div></div>`;
+  }
+  async function copyInvite(btn) {
+    try { await navigator.clipboard.writeText(invite()); btn.textContent = "✓ Copied"; }
+    catch (e) { btn.textContent = "Select the link above and copy it"; }
+  }
+
+  function render() {
+    $("sub").textContent = `Group vote · ${deck.focus} · ${sum.count} ${sum.count === 1 ? "person has" : "people have"} voted`;
+    renderRead();
+    $("results").innerHTML = [daysWin(), stayWin(), shoppingWin(), structureWin(), commentsWin()].join("");
+  }
+
+  const spread = (dist) => {
+    const top = Math.max(1, ...dist);
+    return `<div class="spread-wrap"><span>1</span><div class="spread" title="How many people gave 1, 2, 3, 4, 5">${dist.map(n =>
+      `<span style="height:${Math.round(n / top * 100)}%"></span>`).join("")}</div><span>5</span></div>`;
+  };
+  const badge = (s) => s.split ? `<span class="pill split">split</span>` : s.n >= 4 ? `<span class="pill agree">mostly agree</span>` : "";
+  const avgBar = (avg) => `<div class="avgbar"><div class="bar"><i style="width:${avg ? Math.round(avg / 5 * 100) : 0}%"></i></div>
+    <span class="score num">${avg ?? "–"} / 5</span></div>`;
+  const addBtn = (id, label) => added[id] ? `<span class="added">✓ On your calendar</span>`
+    : `<button class="btn btn-sm" onclick="addToTrip('${id}')">${label}</button>`;
+
+  function daysWin() {
+    const rows = sum.days.map((d, i) => `
+      <div class="res">
+        <div class="top"><b>${esc(d.name)}</b><div class="badges">${badge(d)}${d.dealbreakers ? `<span class="pill no">${d.dealbreakers} said no way</span>` : ""}</div></div>
+        ${avgBar(d.avg)}
+        <div class="top">${spread(d.dist)}${addBtn("day" + i, "+ Add to my trip")}</div>
+      </div>`).join("");
+    return `<section class="win" style="--bar: var(--peach)">${tbar(`${deck.focus}-days`)}${rows}</section>`;
+  }
+  // One row per choice: label, badge and button on top, an optional detail line, then a bar of how many picked it.
+  function choiceRows(stats, labels, detail, button) {
+    return labels.map((label, i) => {
+      const n = stats.counts[i], pct = stats.n ? Math.round(n / stats.n * 100) : 0;
+      return `<div class="res">
+        <div class="top"><b>${esc(label)}</b><span class="badges">${stats.top === i && stats.n ? `<span class="pill agree">most picked</span>` : ""}${button ? button(i) : ""}</span></div>
+        ${detail ? detail(i) : ""}
+        <div class="avgbar"><div class="bar"><i style="width:${pct}%"></i></div><span class="score num">${n}</span></div>
+      </div>`;
+    }).join("");
+  }
+  function stayWin() {
+    const rows = choiceRows(sum.stay, deck.stay.map((t, i) => `${"$".repeat(i + 1)} ${t.label}`), i => {
+      const t = deck.stay[i];
+      return `<span class="hint">📍 ${esc(t.area)}${t.nightly ? ` · ~${money(t.nightly)}/night` : ""}</span>`;
+    }, i => addBtn("stay" + i, "Use this stay"));
+    return `<section class="win" style="--bar: var(--blue)">${tbar("where-we-stay")}${sum.stay.split ? `<div class="res"><span class="pill split">split</span></div>` : ""}${rows}</section>`;
+  }
+  function shoppingWin() {
+    const rows = choiceRows(sum.shopping, SHOPPING, null, i => i ? addBtn("shop" + i, "+ Add to my trip") : "");
+    return `<section class="win" style="--bar: var(--yellow)">${tbar("shopping-day")}${sum.shopping.split ? `<div class="res"><span class="pill split">split</span></div>` : ""}${rows}</section>`;
+  }
+  function structureWin() {
+    const s = sum.structure;
+    return `<section class="win" style="--bar: var(--green)">${tbar("how-structured")}<div class="res">
+      <div class="top"><b>Average ${s.avg ?? "–"} / 5</b><div class="badges">${badge(s)}</div></div>
+      <div class="ends2"><span>1 = Reserve everything</span><span>5 = Go with the flow</span></div>
+      ${avgBar(s.avg)}${spread(s.dist)}</div></section>`;
+  }
+  function commentsWin() {
+    const rows = sum.comments.map(c => `<div class="comment"><b>${esc(c.name)}:</b> ${esc(c.text)}</div>`).join("")
+      || `<div class="empty">No comments yet.</div>`;
+    const who = sum.names.length ? `<div class="comment"><b>Voted:</b> ${sum.names.map(esc).join(", ")}</div>` : "";
+    return `<section class="win" style="--bar: var(--lilac)">${tbar("what-people-said")}${who}${rows}</section>`;
+  }
+
+  // ---------- Read the room (the AI) ----------
+  const KEY_LABEL = { shopping: "Shopping day", stay: "Where we stay", structure: "How structured" };
+  function renderRead() {
+    const label = (k) => k === "days" ? `${deck.focus} days` : KEY_LABEL[k];
+    const body = advice ? `
+      <p class="headline">${esc(advice.headline)}</p>
+      <div class="advice">${advice.decisions.map(d => `
+        <div class="opt"><span class="k">${esc(label(d.key))}</span><h4>${esc(d.pick)}</h4>
+          <div>${esc(d.why)}</div>${d.compromise ? `<div class="wo">Compromise: ${esc(d.compromise)}</div>` : ""}</div>`).join("")}</div>
+      ${advice.missed.length ? `<div><b>Nobody brought up:</b><ul>${advice.missed.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>` : ""}
+      <div class="row2"><button class="btn" id="read-btn" onclick="readRoom()">Read the room again</button>
+        <span class="hint">Suggestions only. You decide what goes on the calendar.</span></div>`
+      : `<div class="row2"><div style="flex:1; min-width: 240px"><h2>What should we lock in?</h2>
+           <p class="hint" style="margin:0">The AI reads every vote and comment and suggests the pick most people can live with, plus a compromise where you're split.</p></div>
+         <button class="btn primary" id="read-btn" onclick="readRoom()" ${sum.count ? "" : "disabled title='Wait for the first vote'"}>Read the room</button></div>`;
+    $("read").innerHTML = tbar("read-the-room.txt") + `<div class="wbody">${body}</div>`;
+  }
+  async function readRoom() {
+    const btn = $("read-btn"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Reading ${sum.count} votes…`;
+    try {
+      const res = await fetch(`/api/groups/${POLL}/advice`, { method: "POST", headers: { "X-Planner-Key": KEY, "Content-Type": "application/json" }, body: "{}" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Couldn't read the votes. Try again.");
+      advice = data; renderRead();
+    } catch (e) { $("error").textContent = e.message; btn.disabled = false; btn.textContent = "Read the room"; }
+  }
+
+  // ---------- Add to my trip: writes into the calendar saved in this browser ----------
+  function addToTrip(id) {
+    let plan;
+    try { plan = JSON.parse(localStorage.getItem(CAL)); } catch (e) {}
+    if (!plan || !Array.isArray(plan.days)) { $("error").textContent = "Open this page in the browser where you made the trip calendar."; return; }
+    plan.sandbox = plan.sandbox || []; plan.legs = plan.legs || {};
+    const leg = deck.focus, n = Number(id.slice(-1));
+    const item = (title, extra = {}) => plan.sandbox.push({ id: String(Date.now()), title, kind: "activity", leg, area: "", days: 1, est_cost: 0, ...extra });
+    if (id.startsWith("day")) { const o = deck.days[n]; item(o.name, { est_cost: o.est_cost || 0, watch_out: o.watch_out || "" }); }
+    if (id.startsWith("shop")) item(n === 2 ? "Shopping day" : "Shopping half day");
+    if (id.startsWith("stay")) {
+      const t = deck.stay[n];
+      plan.legs[leg] = { ...(plan.legs[leg] || {}), nightly: t.nightly || 0, stay_note: `${t.label}: ${t.area}` };
+      for (let i = 0; i < 3; i++) delete added["stay" + i];
+    }
+    localStorage.setItem(CAL, JSON.stringify(plan));
+    added[id] = true; render();
+  }
+
+  load();
+  // Live: check for new votes every 5 seconds while this tab is open and visible.
+  setInterval(() => { if (!document.hidden && deck) load(); }, 5000);
+</script>
+</body>
+</html>

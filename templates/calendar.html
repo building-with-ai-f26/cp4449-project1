@@ -171,6 +171,14 @@
     .travel .card { font-size: 16px; }
     .card .where-note { color: var(--mid); font-size: 14px; }
 
+    /* Group vote: ask friends to help decide one stop, then watch their votes */
+    #group .tbar { --bar: var(--yellow); }
+    #group .wbody { display: grid; gap: 10px; padding: 16px 18px; }
+    #group label { font-size: 14px; font-weight: 700; display: grid; gap: 2px; }
+    #group select { font: inherit; border: 2px solid var(--ink); background: var(--paper); padding: 6px 8px; }
+    #group input[readonly] { font-size: 14px; }
+    #group .btn { justify-content: center; }
+
     /* Ripple flags (from "Save this version") */
     .flagged { outline: 3px dashed var(--ink); outline-offset: 8px; }
     .flag-list { background: var(--warn); border-bottom: 2px solid var(--ink); padding: 10px 18px; font-size: 14px; }
@@ -274,6 +282,7 @@
       <a class="menu-link" href="/step-by-step">Step-by-step</a>
     </nav>
     <div class="header-links">
+      <button class="link-btn" onclick="loadChina()">Load China group trip</button>
       <button class="link-btn" onclick="loadSample()">Load Guatemala sample</button>
       <button class="link-btn" onclick="startOver()">Start over</button>
     </div>
@@ -289,6 +298,7 @@
       <aside id="hl" class="win"></aside>
       <div class="days" id="days"></div>
       <div class="right">
+        <section id="group" class="win"></section>
         <section id="budget" class="win"></section>
         <section id="sandbox" class="win"></section>
         <p class="note">Costs and travel times are AI estimates, not live prices. Double-check before booking.</p>
@@ -342,6 +352,7 @@
     legs: {},          // { "Antigua": { nightly, stay_note, order } }
     flights: null, foodPerDay: 0, suggestedDays: null,
     saved: null,       // snapshot from "Save this version", used for ripple flags
+    group: null,       // group vote: { id, key, focus, people } (key = private link to the live results)
   });
   // Dummy Guatemala trip, so there's something to look at. Shown when nothing is saved yet.
   function samplePlan() {
@@ -464,7 +475,7 @@
 
   // ---------- rendering ----------
   function render() {
-    renderHeader(); renderDays(); renderBudget(); renderSandbox();
+    renderHeader(); renderDays(); renderBudget(); renderSandbox(); renderGroup();
     save();
   }
 
@@ -970,6 +981,86 @@
       }
     }
   }
+
+  // ---------- Group vote: the AI turns the plan into a deck, friends vote, you watch the results ----------
+  // What's decided, straight from the calendar (friends see it exactly like this): each stop's nights + plans,
+  // and how you get between stops. The AI only adds context and the options for the stop the group decides.
+  function groupDecided() {
+    const groups = stopGroups().filter(g => g.leg), last = plan.days.length - 1;
+    const hops = groups.slice(1).map(g => plan.days[g.days[0]].items.filter(it => it.kind === "transport" && it.leg === g.leg).map(it => it.title).join(", "));
+    const cities = groups.map(g => ({
+      name: g.leg,
+      nights: g.days.filter(i => i < last).length,
+      plans: [...new Set(g.days.flatMap(i => plan.days[i].items).filter(it => it.part === 1 && !["flight", "transport"].includes(it.kind)).map(it => it.title))],
+    }));
+    const title = ((plan.where || "").split(":")[0] || "").trim() || "Our trip";
+    return { title, when: plan.when, origin: plan.origin, budget: plan.budget, people: plan.group?.people || "", cities, hops };
+  }
+  function renderGroup() {
+    const g = plan.group, stops = stopGroups().map(x => x.leg).filter(Boolean);
+    let body;
+    if (g && g.id) {
+      const url = `${location.origin}/group/${g.id}`;
+      body = `<div><b>Voting on ${esc(g.focus)}</b><div class="hint">Send the link to the group chat.</div></div>
+        <input type="text" readonly value="${esc(url)}" onclick="this.select()" aria-label="Voting link" />
+        <button class="btn btn-sm" onclick="copyGroupInvite(this)">Copy invite message</button>
+        <a class="btn btn-sm" href="/group/${esc(g.id)}/status#key=${encodeURIComponent(g.key)}">Watch the votes →</a>
+        <button class="link-btn" style="justify-self:start; font-size:14px" onclick="plan.group = { people: g.people }; render()">Start a new vote</button>`;
+    } else if (stops.length) {
+      body = `<div class="hint">Your friends see a quick deck of what's planned, then vote on one stop: what to do, where to stay, how planned it is.</div>
+        <label>Stop they help decide<select id="g-focus">${stops.map(s => `<option ${s === (g?.focus || stops[stops.length - 1]) ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+        <label>About how many people?<input type="text" id="g-people" maxlength="20" value="${esc(g?.people || "")}" placeholder="e.g. 20" /></label>
+        <button class="btn" id="g-btn" onclick="makeGroup()">Make the group vote</button>`;
+    } else {
+      body = `<div class="hint">Put at least one stop on your calendar, then ask your group to help decide it.</div>`;
+    }
+    $("group").innerHTML = tbar("group-vote") + `<div class="wbody">${body}</div>`;
+  }
+  async function makeGroup() {
+    const btn = $("g-btn");
+    plan.group = { focus: $("g-focus").value, people: $("g-people").value.trim() };
+    save();
+    busy(btn, "Writing the deck… (~30s)");
+    try {
+      const data = await post("/api/groups", { decided: groupDecided(), focus: plan.group.focus });
+      plan.group = { ...plan.group, id: data.id, key: data.key };
+      showError(""); render();
+    } catch (e) { showError(e.message); done(btn); }
+  }
+  async function copyGroupInvite(btn) {
+    const g = plan.group, title = groupDecided().title;
+    const text = `Who's in for ${title}? Help me plan ${g.focus}: 2-minute vote → ${location.origin}/group/${g.id}`;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "✓ Copied"; }
+    catch (e) { btn.textContent = "Select the link above and copy it"; }
+  }
+
+  // Cohort trip for the group-vote demo. Only facts that were checked (Dec 2026) are filled in: the Forbidden City
+  // needs a passport booking (opens 8pm Beijing time, 7 days ahead; closed Mondays) and the fast train is ~4.5 hours.
+  // Prices the app hasn't estimated yet stay 0. Shanghai is left open for the group.
+  function chinaPlan() {
+    let n = 0;
+    const it = (title, kind, leg, est_cost = 0, extra = {}) => ({ uid: "c" + n++, id: "c" + n, part: 1, of: 1, title, kind, leg, est_cost, ...extra });
+    return {
+      ...emptyPlan(),
+      where: "China: Beijing → Shanghai", when: "Mar 13–22", length: "10 days", origin: "New York",
+      what: "Forbidden City, Great Wall, hutongs, then Shanghai (group decides)", budget: "~$2,500 per person, not counting flights",
+      stay: "Beijing: decided. Shanghai: group decides", flightsNote: "New York → Beijing, home from Shanghai",
+      startDate: "2027-03-13",
+      stages: { where: 3, dates: 3, length: 3, activities: 2, stay: 2, flights: 1, budget: 2 },
+      legs: { "Beijing": { nightly: 0, order: 0 }, "Shanghai": { nightly: 0, order: 1 } },
+      group: { focus: "Shanghai", people: "20" },
+      days: [
+        { items: [it("Fly New York → Beijing", "flight", "Beijing"), it("Check in, rest", "rest", "Beijing")] },
+        { items: [it("Forbidden City", "activity", "Beijing", 0, { watch_out: "Book with your passport: opens 8pm Beijing time, 7 days ahead. Closed Mondays." })] },
+        { items: [it("Great Wall at Mutianyu", "activity", "Beijing")] },
+        { items: [it("Hutongs + Temple of Heaven", "activity", "Beijing")] },
+        { items: [it("High-speed train to Shanghai (~4.5 hrs)", "transport", "Shanghai", 85)] },
+        { items: [] }, { items: [] }, { items: [] }, { items: [] },
+        { items: [it("Fly home", "flight", "Shanghai")] },
+      ],
+    };
+  }
+  function loadChina() { plan = chinaPlan(); save(); location.href = "/"; }
 
   function loadSample() { plan = samplePlan(); save(); location.href = "/"; }
   function startOver() { plan = emptyPlan(); save(); location.href = "/"; }

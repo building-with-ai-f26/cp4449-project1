@@ -30,6 +30,7 @@
 | `SUPABASE_DEV_URL` / `SUPABASE_DEV_SECRET_KEY` | Render only | Dev project keys used by **PR previews** (Render sets `IS_PULL_REQUEST=true`), so previews never touch prod. |
 | `TRIP_RATE_LIMIT` | No | Per-visitor limit on trip load/save. Defaults to `30 per minute;500 per hour`. |
 | `AI_RATE_LIMIT` | No | Per-visitor limit on AI routes. Defaults to `10 per minute;60 per hour`. |
+| `GROUP_RATE_LIMIT` | No | Per-visitor limit on group-vote reads and votes. Defaults to `60 per minute;1000 per hour` (a classroom shares one IP). |
 | `PROXY_HOPS` | No | Proxies in front of the app (Cloudflare + Render = 3). Only change if Render changes its setup. |
 
 ## 2b. Project Structure
@@ -40,6 +41,12 @@ app.py                 Flask server: prompts, OpenRouter calls, JSON cleanup. 3 
                          POST /api/next     → ranks which undecided category to decide next
                        + 3 trip routes (Supabase via REST, secret key, server only):
                          POST /api/trips → create, GET/PUT /api/trips/<uuid> → load/save
+                       + group vote (Supabase tables group_polls / group_votes):
+                         POST /api/groups (AI, makes the deck once) · GET /api/groups/<id> · POST …/votes
+                         GET …/status + POST …/advice (AI) need the planner's private key (X-Planner-Key)
+                         Pages: /group/<id> (friends vote) · /group/<id>/status#key=… (planner, live)
+templates/group*.html  Group vote: friends' deck (group.html) + planner's live results (group_status.html)
+static/retro.css       Retro look for the group pages (copied from calendar.html; keep in step)
 templates/index.html   The whole app UI (vanilla HTML/JS). Holds trip state in the browser:
                          { origin, notes, decided: {category: choice}, prefs: {category: preferences} }
                          Screens: Knowns → Preferences → Options → Compare → What's next → Done
