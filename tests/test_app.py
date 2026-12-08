@@ -660,6 +660,66 @@ class GroupVoteRoutesTest(FakeDbTest):
         self.assertEqual(codes[10:], [429] * 2)
         self.ai.assert_not_called()
 
+    ADVICE = {"headline": "Most want Suzhou", "decisions": [{"key": "days", "option": 1, "pick": "Water town day",
+                                                         "why": "Most votes", "compromise": ""}], "missed": ["Rain"]}
+
+    def room(self, pid):
+        return self.client.get(f"/api/groups/{pid}/room")
+
+    def test_room_read_is_shared_made_once_and_never_sees_names_or_comments(self):
+        self.m.ROOM.clear()
+        pid = self.make_poll()["id"]
+        self.assertEqual(self.room(pid).get_json(), {"advice": None, "count": 0})   # no votes: no AI call
+        self.ai.reset_mock()
+        self.ai.return_value = self.ADVICE
+        self.client.post(f"/api/groups/{pid}/votes", json={"name": "Sam", "answers": {"days": 1, "comment": "secret plan"}})
+        first = self.room(pid).get_json()
+        self.assertEqual((first["advice"]["headline"], first["count"]), ("Most want Suzhou", 1))
+        prompt = self.ai.call_args[0][0]
+        self.assertNotIn("Sam", prompt)
+        self.assertNotIn("secret plan", prompt)
+        for _ in range(30):                                    # a whole class reading it: the saved copy
+            self.assertEqual(self.room(pid).get_json(), first)
+        self.client.post(f"/api/groups/{pid}/votes", json={"name": "Ana", "answers": {"days": 0}})
+        self.room(pid)
+        self.assertEqual(self.ai.call_count, 1)                # new vote, but less than a minute later: still saved
+        self.m.ROOM[pid]["at"] -= 61
+        self.assertEqual(self.room(pid).get_json()["count"], 2)
+        self.assertEqual(self.ai.call_count, 2)                # a minute later and the count changed: one rewrite
+        self.m.ROOM[pid]["at"] -= 61
+        self.room(pid)
+        self.assertEqual(self.ai.call_count, 2)                # same count: no rewrite
+
+    def test_room_read_failure_keeps_the_last_good_read(self):
+        self.m.ROOM.clear()
+        pid = self.make_poll()["id"]
+        self.ai.return_value = self.ADVICE
+        self.client.post(f"/api/groups/{pid}/votes", json={"name": "Sam", "answers": {"days": 1}})
+        self.room(pid)
+        self.ai.side_effect = RuntimeError("AI down")
+        self.client.post(f"/api/groups/{pid}/votes", json={"name": "Ana", "answers": {"days": 0}})
+        self.m.ROOM[pid]["at"] -= 61
+        res = self.room(pid)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual((res.get_json()["advice"]["headline"], res.get_json()["count"]), ("Most want Suzhou", 1))
+        self.assertFalse(self.m.ROOM[pid]["busy"])
+
+    def test_room_read_ai_calls_are_rate_limited_but_saved_reads_are_not(self):
+        # Rule 8: rewrites share the AI budget (10/minute in tests; making the poll used 1). Reading the saved copy is free.
+        self.m.ROOM.clear()
+        pid = self.make_poll()["id"]
+        self.ai.return_value = self.ADVICE
+        codes = []
+        for i in range(10):
+            self.client.post(f"/api/groups/{pid}/votes", json={"name": f"P{i}", "answers": {"days": 1}})
+            if pid in self.m.ROOM:
+                self.m.ROOM[pid]["at"] -= 61
+            codes.append(self.room(pid).status_code)
+        self.assertEqual(codes, [200] * 9 + [429])
+        self.assertEqual(self.ai.call_count, 1 + 9)
+        self.m.ROOM[pid]["at"] = __import__("time").time()     # a fresh saved copy: 40 readers, no 429s
+        self.assertEqual([self.room(pid).status_code for _ in range(40)], [200] * 40)
+
     def test_votes_have_their_own_roomier_limit(self):
         # A classroom shares one IP: 20 friends voting must not hit the AI or trip limits.
         poll = self.make_poll()

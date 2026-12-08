@@ -30,7 +30,7 @@
 | `SUPABASE_DEV_URL` / `SUPABASE_DEV_SECRET_KEY` | Render only | Dev project keys used by **PR previews** (Render sets `IS_PULL_REQUEST=true`), so previews never touch prod. |
 | `TRIP_RATE_LIMIT` | No | Per-visitor limit on trip load/save. Defaults to `30 per minute;500 per hour`. |
 | `AI_RATE_LIMIT` | No | Per-visitor limit on AI routes. Defaults to `10 per minute;60 per hour`. |
-| `GROUP_RATE_LIMIT` | No | Per-visitor limit on group-vote reads and votes. Defaults to `200 per minute;3000 per hour` (a classroom shares one IP). |
+| `GROUP_RATE_LIMIT` | No | Per-visitor limit on group-vote reads and votes. Defaults to `600 per minute;6000 per hour` (40 people on one classroom IP; load-tested Dec 7). |
 | `PUBLISH_KEY` | No | Secret. Password for "Publish to class" (puts one trip + vote on everyone's Class trip tab). Blank = publishing off. |
 | `PROXY_HOPS` | No | Proxies in front of the app (Cloudflare + Render = 3). Only change if Render changes its setup. |
 
@@ -45,6 +45,7 @@ app.py                 Flask server: prompts, OpenRouter calls, JSON cleanup. 3 
                        + group vote (Supabase tables group_polls / group_votes):
                          POST /api/groups (AI, makes the deck once) · GET /api/groups/<id> · POST …/votes
                          GET …/status + POST …/advice (AI) need the planner's private key (X-Planner-Key)
+                         GET …/room (AI, public): read of the room from counts only, rewritten ≤1×/min, shared
                          Pages: /group/<id> (friends vote) · /group/<id>/results (everyone, counts only)
                                 · /group/<id>/status#key=… (planner, live)
                        + class trip (table published_trips): POST /api/published needs PUBLISH_KEY + planner key;

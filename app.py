@@ -14,13 +14,15 @@ import json
 import os
 import re
 import secrets
+import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from functools import wraps
 
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, g, jsonify, render_template, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.exceptions import BadRequest, Gone, NotFound
@@ -595,7 +597,7 @@ def save_trip(trip_id):
 # The calendar sends what the planner has already decided. The AI turns it into a short deck (the trip so far + the
 # choices still open for one stop), saved ONCE as a poll: every friend sees the same deck, and opening it costs no AI.
 # Friends vote at /group/<id>. The planner watches /group/<id>/status?key=... The key is private: only its hash is stored.
-GROUP_LIMIT = os.getenv("GROUP_RATE_LIMIT", "200 per minute;3000 per hour")  # roomy: a whole class can share one IP
+GROUP_LIMIT = os.getenv("GROUP_RATE_LIMIT", "600 per minute;6000 per hour")  # roomy: 40 people on one classroom IP
 group_limit = limiter.shared_limit(GROUP_LIMIT, scope="group")
 MAX_VOTES = 60
 SHOPPING = ["Skip it", "Half day", "Full day"]
@@ -844,8 +846,10 @@ def describe_results(deck, s):
     return "\n".join(lines)
 
 
-def group_advice_prompt(deck, s):
-    comments = "\n".join(f"- {c['name']}: {c['text']}" for c in s["comments"]) or "- none"
+def group_advice_prompt(deck, s, public=False):
+    # The public read (everyone's results page) never sees names or comments: those stay on the planner's page.
+    comments = ("- (private to the planner, not included)" if public
+                else "\n".join(f"- {c['name']}: {c['text']}" for c in s["comments"]) or "- none")
     options = []
     if "days" in deck["topics"]:
         options.append("day styles = " + "; ".join(f"{o['name']} ({o['where']})" for o in deck["days"]["options"]))
@@ -992,6 +996,68 @@ def group_advice(poll_id):
     if not summary["count"]:
         return jsonify({"error": "No votes yet. Share the link first."}), 400
     return run(group_advice_prompt(deck, summary), transform=clean_advice)
+
+
+# ---------- Read the room for everyone (public results page) ----------
+# 40 people may watch the results at once, on one classroom IP. So the server keeps the latest read per vote and
+# rewrites it at most once a minute, and only when the vote count changed. One AI call at a time per vote, so the
+# server's 4 threads are never all stuck waiting on the AI. Rule 8: the route has the shared AI limit, but only a
+# request that actually calls the AI uses it up; reading the saved copy is free. Kept in memory: a restart just means
+# one fresh read.
+ROOM_EVERY = 60          # seconds between rewrites
+ROOM = {}                # poll_id -> {"advice", "advice_count", "at", "busy"}
+ROOM_LOCK = threading.Lock()
+
+
+def room_is_fresh():
+    """True when this request will only read the saved copy (so it doesn't use the AI budget)."""
+    r = ROOM.get(str((request.view_args or {}).get("poll_id", "")).lower())
+    return bool(r) and (r["busy"] or time.time() - r["at"] < ROOM_EVERY)
+
+
+room_ai_limit = limiter.shared_limit(AI_LIMIT, scope="ai", exempt_when=room_is_fresh,      # same budget as ai_limit
+                                     deduct_when=lambda response: g.get("room_ai_called", False))
+
+
+def room_reply(entry):
+    return jsonify({"advice": entry["advice"], "count": entry["advice_count"]})
+
+
+@app.get("/api/groups/<poll_id>/room")
+@group_limit
+@room_ai_limit
+@saving
+def group_room(poll_id):
+    """Everyone: the AI's read of the votes, from counts only. No names or comments go in."""
+    poll_id = trip_id_or_404(poll_id)
+    entry = ROOM.get(poll_id)
+    if entry and (entry["busy"] or time.time() - entry["at"] < ROOM_EVERY):
+        return room_reply(entry)
+    rows = db("GET", params={"id": f"eq.{poll_id}", "select": "deck"}, table="group_polls")
+    if not rows:
+        raise NotFound()
+    deck = current_deck(rows[0]["deck"])
+    votes = db("GET", params={"poll_id": f"eq.{poll_id}", "select": "name,answers", "order": "created_at.asc"},
+               table="group_votes")
+    summary = summarize_votes(deck, votes)
+    if not summary["count"]:
+        return jsonify({"advice": None, "count": 0})
+    with ROOM_LOCK:   # one rewrite at a time; everyone else gets the saved copy meanwhile
+        entry = ROOM.setdefault(poll_id, {"advice": None, "advice_count": 0, "at": 0, "busy": False})
+        if entry["busy"] or entry["advice_count"] == summary["count"]:
+            entry["at"] = entry["at"] if entry["busy"] else time.time()
+            return room_reply(entry)
+        entry["busy"], entry["at"] = True, time.time()
+    g.room_ai_called = True
+    try:
+        public = {**summary, "names": [], "comments": []}
+        entry["advice"] = clean_advice(ask_ai(group_advice_prompt(deck, public, public=True)))
+        entry["advice_count"] = summary["count"]
+    except Exception as e:   # keep the last good read; try again next minute
+        print(f"[ai] room read failed: {type(e).__name__}: {e}")
+    finally:
+        entry["busy"], entry["at"] = False, time.time()
+    return room_reply(entry)
 
 
 # ---------- Class trip: one published trip + its group vote, public under the "Class trip" tab ----------
