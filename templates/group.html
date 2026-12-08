@@ -104,6 +104,7 @@
     label.field { display: grid; gap: 4px; font-weight: 700; }
     .thanks { text-align: center; padding: 30px 10px; }
     .thanks .big { font-size: 56px; font-weight: 800; line-height: 1; }
+    .thanks .results-btn { font-size: 22px; padding: 16px 28px; margin: 10px 0 6px; text-decoration: none; }
   </style>
   {% if posthog_key %}
   <script>
@@ -141,10 +142,12 @@
   // Your answers: days / shopping / stay = the index of the option you chose; structure = 1-5 on the slider.
   // Saved in this browser so a reload doesn't lose them.
   const SAVE = "nextstop-vote2-" + POLL;
-  // The planner (whose calendar in this browser made this vote) gets their full results page instead.
+  // Where "See group results" goes. The planner (whose calendar in this browser made this vote) gets their full page.
+  let resultsHref = `/group/${POLL}/results`;
   try {
     const g = (JSON.parse(localStorage.getItem("nextstop-calendar-v1")) || {}).group || {};
-    if (POLL && g.id === POLL && g.key) $("results-link").href = `/group/${POLL}/status#key=${encodeURIComponent(g.key)}`;
+    if (POLL && g.id === POLL && g.key) resultsHref = `/group/${POLL}/status#key=${encodeURIComponent(g.key)}`;
+    if (POLL) $("results-link").href = resultsHref;
   } catch (e) {}
   let me = { name: "", answers: { days: null, shopping: null, stay: null, structure: null, comment: "" } };
   try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.answers) { me = s; sent = !!s.sent; } } catch (e) {}
@@ -242,6 +245,7 @@
   function slideYou() {
     if (sent) return `<div class="thanks"><div class="big">Thanks!</div>
       <p>Your vote is in.</p>
+      <p><a class="btn primary results-btn" href="${resultsHref}">See group results →</a></p>
       <button class="link-btn" onclick="sent = false; keep(); render()">Change my answers</button></div>`;
     const missing = deck.topics.filter(k => me.answers[k] == null).map(k => `Decision ${decisionNumber(k)}`);
     return `

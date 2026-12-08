@@ -94,7 +94,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + Math.round(n).toLocaleString();
   const tbar = (t) => `<div class="tbar">${esc(t)}</div>`;
-  let deck = null, sum = null, advice = null, added = {};
+  let deck = null, sum = null, advice = null, roomCount = 0, added = {};
 
   const voteUrl = () => `${location.origin}/group/${POLL}`;
   const invite = () => `Who's in for ${deck.decided.title}? Help me plan ${deck.focus}: 2-minute vote → ${voteUrl()}`;
@@ -110,12 +110,24 @@
       if (first) renderShare();
       render();
       $("error").textContent = "";
+      if (!PLANNER) loadRoom();
     } catch (e) { $("error").textContent = e.message || "Couldn't load the votes."; }
+  }
+
+  // Everyone's view: the AI's read of the room, from vote counts only. The server rewrites it at most once a minute
+  // and everyone shares that copy, so a whole class watching costs one AI call per minute at most.
+  async function loadRoom() {
+    try {
+      const res = await fetch(`/api/groups/${POLL}/room`);
+      if (!res.ok) return;   // keep showing the last read; the counts below still update
+      const data = await res.json();
+      advice = data.advice; roomCount = data.count; render();
+    } catch (e) {}
   }
 
   function renderShare() {
     $("title").textContent = deck.decided.title.replace(/[.!?]?$/, ".");
-    if (!PLANNER) { $("share").remove(); $("read").remove(); return; }
+    if (!PLANNER) { $("share").remove(); return; }
     $("share").innerHTML = tbar("invite.txt") + `<div class="wbody">
       <b>Send this to the group chat</b>
       <input type="text" readonly value="${esc(voteUrl())}" onclick="this.select()" aria-label="Voting link" />
@@ -169,7 +181,7 @@
 
   function render() {
     $("sub").textContent = `Group vote · ${deck.focus} · ${sum.count} voted`;
-    if (PLANNER) renderRead();
+    renderRead();
     $("results").innerHTML = deck.topics.map((key, i) => key === "structure" ? structureWin(i) : choiceWin(key, i)).join("") + (PLANNER ? commentsWin() : "");
   }
 
@@ -177,7 +189,14 @@
   const splits = () => deck.topics.filter(k => (sum[k] || {}).split).length;
   function renderRead() {
     const statBox = (n, label) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
-    const stats = `<div class="stats">${statBox(sum.count, "voted")}${statBox(splits(), splits() === 1 ? "split" : "splits")}${statBox(sum.comments.length, "comments")}</div>`;
+    const stats = `<div class="stats">${statBox(sum.count, "voted")}${statBox(splits(), splits() === 1 ? "split" : "splits")}${PLANNER ? statBox(sum.comments.length, "comments") : ""}</div>`;
+    if (!PLANNER) {   // everyone: no button, it updates by itself
+      const say = advice ? esc(advice.headline) : sum.count ? "Reading the room…" : "Waiting for the first votes";
+      const missed = advice && advice.missed.length ? `<div class="kicker" style="margin-top:10px">Worth thinking about</div><div class="chips">${advice.missed.map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : "";
+      const note = advice ? `<p class="hint" style="margin:0">AI read of ${roomCount} ${roomCount === 1 ? "vote" : "votes"}, updated about once a minute. The planner makes the final call.</p>` : "";
+      $("read").innerHTML = tbar("read-the-room.txt") + `<div class="wbody"><div class="mood"><div class="say">${say}</div>${missed}</div>${stats}${note}</div>`;
+      return;
+    }
     const btn = (label, primary) => `<button class="btn ${primary ? "primary" : ""}" id="read-btn" onclick="readRoom()" ${sum.count ? "" : "disabled title='Wait for the first vote'"}>${label}</button>`;
     const body = advice
       ? `<div class="mood"><div class="say">${esc(advice.headline)}</div>
