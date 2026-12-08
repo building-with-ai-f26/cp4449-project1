@@ -17,7 +17,7 @@ from functools import wraps
 
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.exceptions import BadRequest, NotFound
@@ -198,21 +198,14 @@ def bad_request(e):
 
 @app.route("/")
 def home():
-    # The trip calendar is the home page. Old saved-trip links (/?trip=<uuid>) still open the step-by-step app.
-    if request.args.get("trip"):
-        return step_by_step()
+    # The trip calendar is the home page. (Old step-by-step links, /?trip=<uuid>, also land here now.)
     return calendar_page("overview")
 
 
 @app.route("/step-by-step")
 def step_by_step():
-    # PostHog analytics (optional). The phc_ key is public, but we still keep config in .env.
-    return render_template(
-        "index.html",
-        categories=CATEGORIES,
-        posthog_key=os.getenv("POSTHOG_KEY", ""),
-        posthog_host=os.getenv("POSTHOG_HOST", "https://us.i.posthog.com"),
-    )
+    # The step-by-step page was removed (its features live in the calendar). Send old bookmarks home.
+    return redirect("/", code=301)
 
 
 @app.post("/api/options")
@@ -319,7 +312,7 @@ def next_decision():
     if not open_keys:
         return jsonify({"suggestions": []})
     open_list = ", ".join(f"{k} ({CATEGORIES[k]})" for k in open_keys)
-    # The calendar's start page asks for short, high-level reasons ("brief"); the step-by-step page keeps one sentence.
+    # The calendar's start page asks for short, high-level reasons ("brief"); without it, one sentence each.
     reason_rule = ("a short phrase of 6-10 words (never more): the one high-level thing to know" if body.get("brief")
                    else "one sentence specific to this trip")
     prompt = f"""The traveler's trip so far:
