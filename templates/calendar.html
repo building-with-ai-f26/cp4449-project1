@@ -270,6 +270,24 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 20px; }
     .chip { font: inherit; font-size: 14px; font-weight: 600; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); padding: 2px 10px; cursor: pointer; }
     .chip:hover { background: var(--cream); }
+    /* Home page list */
+    .home { max-width: 640px; }
+    #view-home h1 { margin-bottom: 24px; }
+    .home-list { display: flex; flex-direction: column; }
+    .home-item { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--ink); background: none; border: none;
+      border-bottom: 2px solid var(--ink); padding: 14px 4px; cursor: pointer; text-decoration: none; }
+    .home-item:last-child { border-bottom: none; }
+    .home-item[hidden] { display: none; }
+    .home-item b { font-size: 19px; }
+    .home-item b::after { content: " →"; }
+    .home-item span { color: var(--mid); font-size: 15px; }
+    .home-item:hover { background: var(--cream); }
+    /* Saved templates on the start page */
+    .templates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 20px 14px; }
+    .templates:empty { display: none; }
+    .templates .tpl { display: inline-flex; align-items: center; }
+    .save-tpl { display: flex; gap: 10px; align-items: center; margin-top: 14px; max-width: 760px; }
+    .save-tpl .btn { white-space: nowrap; }
     /* AI options, side by side */
     .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; margin-top: 20px; }
     .opt { display: flex; flex-direction: column; gap: 8px; border: var(--line); box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; background: var(--paper); }
@@ -296,18 +314,26 @@
 <body>
   <header class="menubar">
     <nav>
-      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
-      <a class="menu-link" href="/">My trip</a>
-      <a class="menu-link" href="/step-by-step">Step-by-step</a>
-      <a class="menu-link" href="/class-trip">Class trip</a>
+      {% if view == "home" %}<span class="logo"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</span>
+      {% else %}<a class="menu-link" href="/">← Home</a>{% endif %}
     </nav>
-    <div class="header-links">
-      <button class="link-btn" onclick="loadChina()">Load China group trip</button>
-      <button class="link-btn" onclick="loadSample()">Load Guatemala sample</button>
-      <button class="link-btn" onclick="startOver()">Start over</button>
-    </div>
   </header>
   <div id="error"></div>
+
+  <!-- Home (/): the only page with a menu of where to go. Every other page's top bar is just "← Home". -->
+  <div id="view-home" class="page" hidden>
+    <h1>Plan a trip, one decision at a time.</h1>
+    <section class="panel pad home">
+      <h3>trips</h3>
+      <div class="home-list">
+        <a class="home-item" id="continue-item" href="/calendar" hidden><b>Continue my trip</b><span id="continue-name"></span></a>
+        <button class="home-item" id="my-group-item" onclick="openMyGroupTrip()" hidden><b id="my-group-title">Plan my group trip</b><span id="my-group-name"></span></button>
+        <button class="home-item" onclick="newTrip()"><b>New trip</b><span>Start with what you already know</span></button>
+        <a class="home-item" href="/class-trip"><b>View group China trip</b><span>Public: anyone and everyone can see it</span></a>
+        <button class="home-item" onclick="loadSample()"><b>Load Guatemala sample</b><span>A planned example trip to look around</span></button>
+      </div>
+    </section>
+  </div>
 
   <div id="view-overview" hidden>
     <div class="head-row">
@@ -434,7 +460,13 @@
     try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.days)) return { ...emptyPlan(), ...s, stages: s.stages || {}, research: s.research || {} }; } catch (e) {}
     return emptyPlan();   // new visitors start with an empty calendar
   }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch (e) {} syncPublished(); }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(plan)); } catch (e) {} keepGroupTrip(); syncPublished(); }
+
+  // Your group trip (the one holding a vote's private planner key) is also kept in its own spot in this browser,
+  // so starting another trip or loading a sample never loses it. Home shows it only in this browser: no one else has it.
+  const MY_GROUP = "nextstop-my-group-trip";
+  function keepGroupTrip() { if (plan.group && plan.group.key) try { localStorage.setItem(MY_GROUP, JSON.stringify(plan)); } catch (e) {} }
+  function myGroupTrip() { try { const t = JSON.parse(localStorage.getItem(MY_GROUP)); return t && t.group && t.group.key && Array.isArray(t.days) ? t : null; } catch (e) { return null; } }
 
   // If you published this trip to the Class trip tab (from the group vote page), keep the public copy in step.
   // Only while this calendar still holds the trip that made that vote, so loading a sample never leaks onto the tab.
@@ -850,10 +882,11 @@
   // ---------- Start: what you know already -> what to decide first ----------
   function renderStart() {
     $("view-start").innerHTML = `
-      <a class="back" href="/">← Back to calendar</a>
+      <a class="back" href="/calendar">← Back to calendar</a>
       <h1>Start planning your trip</h1>
       <p class="lead">Rough is fine. Skip what you don't know.</p>
       <section class="panel pad">
+        <div class="templates" id="templates"></div>
         <div class="knowns">
           <label for="k-origin">Leaving from</label><input type="text" id="k-origin" value="${esc(plan.origin)}" placeholder="e.g. New York" />
           ${TOPICS.map(([key, label, , ph]) => `<label for="k-${key}">${label}</label>
@@ -863,9 +896,52 @@
           <button class="btn primary" id="first-btn" onclick="saveKnowns(true)">Suggest what to decide first</button>
           <button class="btn" onclick="saveKnowns(false)">I'll choose</button>
         </div>
+        <div class="save-tpl">
+          <input type="text" id="t-name" maxlength="40" placeholder="Name it to reuse later, e.g. Spring hiking trip" onkeydown="if(event.key==='Enter'){saveTemplate()}" />
+          <button class="btn btn-sm" onclick="saveTemplate()">Save as template</button>
+        </div>
       </section>
       <section id="first"></section>`;
+    renderTemplates();
   }
+
+  // ---------- Saved templates: reuse what you typed on the start page ----------
+  // Kept in this browser only, separate from the trip, so "Start over" doesn't erase them.
+  const TEMPLATES = "nextstop-templates-v1";
+  function loadTemplates() {
+    try { const t = JSON.parse(localStorage.getItem(TEMPLATES)); return Array.isArray(t) ? t : []; } catch (e) { return []; }
+  }
+  function storeTemplates(list) { try { localStorage.setItem(TEMPLATES, JSON.stringify(list)); } catch (e) {} }
+  function readKnowns() {
+    const fields = { origin: $("k-origin").value.trim() };
+    for (const [key] of TOPICS) fields[key] = $("k-" + key).value.trim();
+    return fields;
+  }
+  function renderTemplates() {
+    const list = loadTemplates();
+    $("templates").innerHTML = list.length ? `<b>Start from:</b> ${list.map((t, i) => `<span class="tpl">
+      <button class="chip" onclick="useTemplate(${i})">${esc(t.name)}</button><button class="fx" title="Delete this template" onclick="deleteTemplate(${i})">×</button></span>`).join("")}` : "";
+  }
+  // Fills the boxes only. Nothing is saved to the trip until you click one of the buttons below them.
+  function useTemplate(i) {
+    const t = loadTemplates()[i];
+    if (!t) return;
+    $("k-origin").value = t.fields.origin || "";
+    for (const [key] of TOPICS) $("k-" + key).value = t.fields[key] || "";
+  }
+  function saveTemplate() {
+    const name = $("t-name").value.trim(), fields = readKnowns();
+    if (!name) return showError("Give the template a name first.");
+    if (!Object.values(fields).some(Boolean)) return showError("Fill in at least one box first.");
+    // Same name replaces the old one; keep the 12 newest.
+    const list = loadTemplates().filter(t => t.name.toLowerCase() !== name.toLowerCase());
+    list.push({ name, fields });
+    storeTemplates(list.slice(-12));
+    $("t-name").value = "";
+    showError("");
+    renderTemplates();
+  }
+  function deleteTemplate(i) { const list = loadTemplates(); list.splice(i, 1); storeTemplates(list); renderTemplates(); }
 
   // Save what they know, then either let AI rank the topics or let them pick one themselves.
   async function saveKnowns(useAI) {
@@ -891,7 +967,7 @@
         ${list.map((s, i) => `<div class="suggest"><span class="n">${i + 1}</span>
           <div class="r"><b>${topicInfo(s.key)[1]}</b>${esc(short(s.reason, 10))}</div>
           <a class="btn btn-sm" href="/research/${s.key}">Research this →</a></div>`).join("")}
-        <div class="actions"><a class="btn" href="/">Go to my calendar</a></div></section>`;
+        <div class="actions"><a class="btn" href="/calendar">Go to my calendar</a></div></section>`;
       $("first").scrollIntoView({ behavior: "smooth" });
     } catch (e) { showError(e.message); }
     done(btn);
@@ -903,7 +979,7 @@
     const r = R(key), st = plan.stages[key];
     const added = new Set(r.factors.map(f => f.name.toLowerCase()));
     $("view-research").innerHTML = `
-      <a class="back" href="/">← Back to calendar</a>
+      <a class="back" href="/calendar">← Back to calendar</a>
       <h1>${label}${stageBadge(st)}</h1>
       <section class="panel pad">
         <h3>1. Rough idea</h3>
@@ -995,7 +1071,7 @@
     plan.stages[key] = stage;
     applyToCalendar(key, text);
     save();
-    location.href = "/";
+    location.href = "/calendar";
   }
 
   // Some picks change the calendar's shape right away.
@@ -1155,13 +1231,37 @@
       ],
     };
   }
-  function loadChina() { plan = chinaPlan(); save(); location.href = "/"; }
+  function loadChina() { plan = chinaPlan(); save(); location.href = "/calendar"; }
 
-  function loadSample() { plan = samplePlan(); save(); location.href = "/"; }
-  function startOver() { plan = emptyPlan(); save(); location.href = "/"; }
+  // There's one trip at a time in this browser, so starting another replaces it: ask first.
+  // (Your group trip is kept separately, so replacing it needs no warning.)
+  const okToReplace = () => isEmpty() || !!(plan.group && plan.group.key) || confirm("This replaces the trip you're working on. Continue?");
+  function openMyGroupTrip() {
+    const t = myGroupTrip();
+    if (!t || !okToReplace()) return;
+    plan = { ...emptyPlan(), ...t }; save(); location.href = "/calendar";
+  }
+  function loadSample() { if (!okToReplace()) return; plan = samplePlan(); save(); location.href = "/calendar"; }
+  function newTrip() { if (!okToReplace()) return; plan = emptyPlan(); save(); location.href = "/calendar/start"; }
+  // Home: "Continue my trip" only shows when there is one.
+  function renderHome() {
+    keepGroupTrip();
+    const mine = myGroupTrip();
+    if (mine && !(plan.group && plan.group.id === mine.group.id)) {
+      const name = (mine.where || "").split(":")[0].trim() || "group";
+      $("my-group-title").textContent = `Plan my ${name} trip`;
+      $("my-group-name").textContent = `Your group trip${mine.when ? " · " + mine.when : ""} · only you see this`;
+      $("my-group-item").hidden = false;
+    }
+    if (isEmpty()) return;
+    const name = (plan.where || "").split(":")[0].trim();
+    $("continue-name").textContent = name ? name + (plan.when ? " · " + plan.when : "") : "Your trip in progress";
+    $("continue-item").hidden = false;
+  }
 
   // Show the right view for this URL.
-  if (VIEW === "start") { $("view-start").hidden = false; renderStart(); }
+  if (VIEW === "home") { $("view-home").hidden = false; $("foot-note").hidden = true; renderHome(); }
+  else if (VIEW === "start") { $("view-start").hidden = false; renderStart(); }
   else if (VIEW === "research") { $("view-research").hidden = false; renderResearch(); }
   else { $("view-overview").hidden = false; $("foot-note").hidden = true; renderStatic(); render(); syncPublished(); }
 </script>

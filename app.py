@@ -201,10 +201,11 @@ def bad_request(e):
 
 @app.route("/")
 def home():
-    # The trip calendar is the home page. Old saved-trip links (/?trip=<uuid>) still open the step-by-step app.
+    # Home: New trip / Continue / Class trip / Guatemala sample. The calendar itself is at /calendar.
+    # Old saved-trip links (/?trip=<uuid>) still open the step-by-step app.
     if request.args.get("trip"):
         return step_by_step()
-    return calendar_page("overview")
+    return calendar_page("home")
 
 
 @app.route("/step-by-step")
