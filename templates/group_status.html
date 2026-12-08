@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nextstop · Group status</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='retro.css') }}" />
+  <style>
+    /* Planner's live view: header + invite, the AI's read of the room, then one window per decision.
+       Each decision shows its votes as bars; after "Read the room" the AI's pick is marked right on its bar. */
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap; padding: 44px 28px 36px; }
+    #share { width: 100%; max-width: 560px; --bar: var(--yellow); }
+    #share .wbody { background: var(--cream); display: grid; gap: 10px; }
+    .row2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .page { padding: 0 28px 60px; display: grid; gap: 36px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 760px) { .head-row { padding: 28px 16px; } .page { padding: 0 16px 48px; } }
+    @media (max-width: 520px) { .menubar nav { gap: 14px; } .menubar .logo { font-size: 0; } }
+    .publish { border-top: 2px dashed var(--ink); padding-top: 10px; display: grid; gap: 8px; }
+    .publish input { flex: 1; min-width: 150px; }
+    .kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
+
+    /* Read the room */
+    #read { --bar: var(--pink); }
+    #read .wbody { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    #read .mood { flex: 1; min-width: 260px; }
+    #read .mood .say { font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; margin-top: 2px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat { border: var(--line); padding: 6px 12px; text-align: center; background: var(--paper); }
+    .stat b { display: block; font-size: 26px; font-weight: 800; line-height: 1; }
+    .stat span { font-size: 12px; font-weight: 700; color: var(--mid); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 2px solid var(--ink); padding: 2px 9px; font-size: 14px; font-weight: 600; background: var(--paper); }
+
+    /* One decision */
+    .dec .verdict { background: var(--yellow); border-bottom: var(--line); padding: 14px 18px; display: grid; gap: 6px; }
+    .dec .verdict .pick { font-size: 24px; font-weight: 800; line-height: 1.15; }
+    .dec .verdict .line { font-size: 15px; }
+    .dec .verdict .line b { font-weight: 800; }
+    .dec .pending { padding: 12px 18px; border-bottom: 2px solid var(--ink); color: var(--mid); font-size: 14px; }
+    .opt-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 18px; border-bottom: 2px solid var(--ink); }
+    .opt-row:last-child { border-bottom: none; }
+    .opt-row.ai { background: var(--cream); box-shadow: inset 6px 0 0 var(--ink); }
+    .opt-row .name { font-weight: 800; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .votebar { display: grid; grid-template-columns: 1fr 34px; gap: 8px; align-items: center; margin-top: 4px; }
+    .bar { height: 14px; border: 2px solid var(--ink); background: var(--paper); position: relative; }
+    .bar i { position: absolute; inset: 0 auto 0 0; background: var(--bar, var(--yellow)); }
+    .count { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+    .pill.ai { background: var(--yellow); }
+    .added { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    /* How planned: where everyone landed on the 1-5 slider */
+    .scale { padding: 14px 18px 16px; display: grid; gap: 6px; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; height: 80px; }
+    .steps div { background: var(--green); border: 2px solid var(--ink); min-height: 4px; position: relative; }
+    .steps div.ai { background: var(--yellow); }
+    .steps div span { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 800; }
+    .steplabels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-size: 12px; font-weight: 700; color: var(--mid); }
+    .ends2 { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    .comment { padding: 10px 18px; border-bottom: 2px solid var(--ink); }
+    .comment:last-child { border-bottom: none; }
+    .comment b { font-weight: 800; }
+    .empty { padding: 14px 18px; color: var(--light); }
+  </style>
+</head>
+<body>
+  <header class="menubar">
+    <nav>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</a>
+      <a class="menu-link" href="/" id="mytrip-link">My trip</a>
+      <a class="menu-link" href="/class-trip">Class trip</a>
+      <a class="menu-link" href="/group/{{ poll_id }}">My vote</a>
+      <a class="menu-link" href="" aria-current="page">Group results</a>
+    </nav>
+  </header>
+  <div class="head-row">
+    <div><h1 class="trip-name" id="title">Group vote</h1><p class="trip-sub" id="sub">Loading…</p></div>
+    <section class="win" id="share"></section>
+  </div>
+  <main class="page">
+    <p class="error" id="error" role="alert"></p>
+    <section class="win" id="read"></section>
+    <div class="grid" id="results"></div>
+  </main>
+
+<script>
+  // The planner's private view. The key comes from the link's #fragment, which the browser never sends to the server
+  // as part of the URL; it goes only in the X-Planner-Key header. Numbers are plain math (server side);
+  // only "Read the room" calls the AI.
+  const POLL = {{ poll_id | tojson }};
+  const KEY = new URLSearchParams(location.hash.slice(1)).get("key") || "";
+  const PLANNER = !!KEY;   // no key = everyone's view: counts only, no names, comments, AI or Lock in
+  const CAL = "nextstop-calendar-v1";   // the calendar's plan in this browser, for "Lock in"
+  const STRUCTURE_WORDS = ["", "Reserve everything", "Mostly reserved", "A bit of both", "Mostly flow", "Go with the flow"];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "$" + Math.round(n).toLocaleString();
+  const tbar = (t) => `<div class="tbar">${esc(t)}</div>`;
+  let deck = null, sum = null, advice = null, added = {};
+
+  const voteUrl = () => `${location.origin}/group/${POLL}`;
+  const invite = () => `Who's in for ${deck.decided.title}? Help me plan ${deck.focus}: 2-minute vote → ${voteUrl()}`;
+
+  async function load() {
+    try {
+      const res = PLANNER ? await fetch(`/api/groups/${POLL}/status`, { headers: { "X-Planner-Key": KEY } })
+                          : await fetch(`/api/groups/${POLL}/results`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(res.status === 404 ? (PLANNER ? "This status link isn't right. Open it from the Group vote window on your calendar." : "This vote doesn't exist.") : data.error);
+      const first = !deck;
+      deck = data.deck; sum = data.summary;
+      if (first) renderShare();
+      render();
+      $("error").textContent = "";
+    } catch (e) { $("error").textContent = e.message || "Couldn't load the votes."; }
+  }
+
+  function renderShare() {
+    $("title").textContent = deck.decided.title.replace(/[.!?]?$/, ".");
+    if (!PLANNER) { $("share").remove(); $("read").remove(); $("mytrip-link").remove(); return; }
+    $("share").innerHTML = tbar("invite.txt") + `<div class="wbody">
+      <b>Send this to the group chat</b>
+      <input type="text" readonly value="${esc(voteUrl())}" onclick="this.select()" aria-label="Voting link" />
+      <div class="row2">
+        <button class="btn btn-sm" onclick="copyInvite(this)">Copy invite message</button>
+        ${navigator.share ? `<button class="btn btn-sm" onclick="navigator.share({ text: invite() }).catch(() => {})">Share…</button>` : ""}
+        <a class="btn btn-sm" href="${esc(voteUrl())}" target="_blank" rel="noopener">See what they see</a>
+      </div><div id="publish" class="publish"></div></div>`;
+    checkPublished();
+  }
+  // ---------- Publish: put this trip + vote on everyone's "Class trip" tab ----------
+  // The password is never saved. Publishing returns an editor key, kept in this browser so the calendar can keep
+  // the public copy of the trip up to date (and so you can unpublish).
+  const PUB = "nextstop-published";
+  let pub = null;
+  const myPub = () => { try { const p = JSON.parse(localStorage.getItem(PUB)); return p && p.poll_id === POLL ? p : null; } catch (e) { return null; } };
+  async function checkPublished() {
+    try { const r = await fetch("/api/published"); pub = r.ok ? await r.json() : null; } catch (e) { pub = null; }
+    renderPublish();
+  }
+  function renderPublish() {
+    $("publish").innerHTML = pub && pub.poll_id === POLL
+      ? `<b>✓ On everyone's Class trip tab</b><div class="row2"><a class="btn btn-sm" href="/class-trip" target="_blank" rel="noopener">See it</a>
+         ${myPub() ? `<button class="btn btn-sm" onclick="unpublish(this)">Stop publishing</button>` : ""}</div>`
+      : `<b>Show this trip to the class</b><div class="row2">
+         <input type="password" id="pubkey" placeholder="Publish password" aria-label="Publish password" autocomplete="off" />
+         <button class="btn btn-sm" onclick="publish(this)">Publish to class</button></div>`;
+  }
+  async function publish(btn) {
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/published", { method: "POST", body: JSON.stringify({ poll_id: POLL }),
+        headers: { "Content-Type": "application/json", "X-Publish-Key": $("pubkey").value, "X-Planner-Key": KEY } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Couldn't publish. Try again.");
+      localStorage.setItem(PUB, JSON.stringify({ poll_id: POLL, key: data.editor_key }));
+      pub = { poll_id: POLL }; $("error").textContent = ""; renderPublish();
+    } catch (e) { $("error").textContent = e.message; btn.disabled = false; }
+  }
+  async function unpublish(btn) {
+    btn.disabled = true;
+    const res = await fetch("/api/published", { method: "DELETE", headers: { "X-Editor-Key": myPub().key } }).catch(() => null);
+    if (res && (res.ok || res.status === 404)) { localStorage.removeItem(PUB); pub = null; renderPublish(); }
+    else { $("error").textContent = "Couldn't unpublish. Try again."; btn.disabled = false; }
+  }
+
+  async function copyInvite(btn) {
+    try { await navigator.clipboard.writeText(invite()); btn.textContent = "✓ Copied"; }
+    catch (e) { btn.textContent = "Select the link above and copy it"; }
+  }
+
+  function render() {
+    $("sub").textContent = `Group vote · ${deck.focus} · ${sum.count} voted`;
+    if (PLANNER) renderRead();
+    $("results").innerHTML = deck.topics.map((key, i) => key === "structure" ? structureWin(i) : choiceWin(key, i)).join("") + (PLANNER ? commentsWin() : "");
+  }
+
+  // ---------- Read the room: the mood in one line + a few numbers ----------
+  const splits = () => deck.topics.filter(k => (sum[k] || {}).split).length;
+  function renderRead() {
+    const statBox = (n, label) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
+    const stats = `<div class="stats">${statBox(sum.count, "voted")}${statBox(splits(), splits() === 1 ? "split" : "splits")}${statBox(sum.comments.length, "comments")}</div>`;
+    const btn = (label, primary) => `<button class="btn ${primary ? "primary" : ""}" id="read-btn" onclick="readRoom()" ${sum.count ? "" : "disabled title='Wait for the first vote'"}>${label}</button>`;
+    const body = advice
+      ? `<div class="mood"><div class="say">${esc(advice.headline)}</div>
+           ${advice.missed.length ? `<div class="kicker" style="margin-top:10px">Nobody brought up</div><div class="chips">${advice.missed.map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : ""}</div>
+         ${stats}<div>${btn("Read again", false)}</div>`
+      : `<div class="mood"><div class="say">What should we lock in?</div></div>
+         ${stats}<div>${btn("Read the room", true)}</div>`;
+    $("read").innerHTML = tbar("read-the-room.txt") + `<div class="wbody">${body}</div>`;
+  }
+  async function readRoom() {
+    const btn = $("read-btn"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Reading ${sum.count} votes…`;
+    try {
+      const res = await fetch(`/api/groups/${POLL}/advice`, { method: "POST", headers: { "X-Planner-Key": KEY, "Content-Type": "application/json" }, body: "{}" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Couldn't read the votes. Try again.");
+      advice = data; render();
+    } catch (e) { $("error").textContent = e.message; btn.disabled = false; btn.textContent = "Read the room"; }
+  }
+
+  // ---------- One window per decision ----------
+  const TITLES = { days: () => "Day trip", shopping: () => "Shopping day", stay: () => `Where we stay`, structure: () => "How planned" };
+  const COLORS = { days: "--peach", shopping: "--pink", stay: "--blue", structure: "--green" };
+  const adviceFor = (key) => advice && advice.decisions.find(d => d.key === key);
+  function verdict(key) {
+    const a = adviceFor(key);
+    if (!a) return "";
+    return `<div class="verdict"><div class="kicker" style="color:var(--ink)">AI pick</div><div class="pick">${esc(a.pick)}</div>
+      ${a.why ? `<div class="line"><b>Why:</b> ${esc(a.why)}</div>` : ""}
+      ${a.compromise ? `<div class="line"><b>Middle ground:</b> ${esc(a.compromise)}</div>` : ""}</div>`;
+  }
+  function choiceWin(key, i) {
+    const stats = sum[key], options = deck[key].options, a = adviceFor(key);
+    const top = Math.max(1, ...stats.counts);
+    const rows = options.map((o, n) => {
+      const isAi = a && a.option === n, most = stats.n && stats.top === n && stats.counts.filter(c => c === stats.counts[n]).length === 1;
+      const sub = key === "stay" ? ` · ${money(o.nightly)}/room/night` : "";
+      return `<div class="opt-row ${isAi ? "ai" : ""}">
+        <div><div class="name">${esc(o.name)}<span class="hint" style="font-weight:600">${esc(sub)}</span>
+          ${isAi ? `<span class="pill ai">AI pick</span>` : ""}${most ? `<span class="pill agree">most votes</span>` : ""}</div>
+          <div class="votebar"><div class="bar"><i style="width:${Math.round(stats.counts[n] / top * 100)}%"></i></div><span class="count">${stats.counts[n]}</span></div></div>
+        ${lockBtn(key, n)}</div>`;
+    }).join("");
+    return `<section class="win dec" style="--bar: var(${COLORS[key]})">${tbar(`decision ${i + 1} · ${TITLES[key]()}${stats.split ? " · split" : ""}`)}
+      ${verdict(key)}${rows}</section>`;
+  }
+  function structureWin(i) {
+    const s = sum.structure, a = adviceFor("structure"), top = Math.max(1, ...s.dist);
+    return `<section class="win dec" style="--bar: var(${COLORS.structure})">${tbar(`decision ${i + 1} · how planned`)}
+      ${verdict("structure")}
+      <div class="scale">
+        <div class="row2" style="justify-content:space-between"><b>Average: ${s.avg ? STRUCTURE_WORDS[Math.round(s.avg)] : "–"}</b>${s.split ? `<span class="pill split">split</span>` : ""}</div>
+        <div class="steps" style="margin-top:22px">${s.dist.map((n, k) => `<div class="${a && a.option === k + 1 ? "ai" : ""}" style="height:${Math.max(6, Math.round(n / top * 100))}%"><span>${n}</span></div>`).join("")}</div>
+        <div class="steplabels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <div class="ends2"><span>← Reserve everything</span><span>Go with the flow →</span></div>
+      </div></section>`;
+  }
+  function commentsWin() {
+    const rows = sum.comments.map(c => `<div class="comment"><b>${esc(c.name)}:</b> ${esc(c.text)}</div>`).join("")
+      || `<div class="empty">No comments yet.</div>`;
+    const who = sum.names.length ? `<div class="comment"><div class="kicker" style="margin-bottom:6px">Voted</div><div class="chips">${sum.names.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div></div>` : "";
+    return `<section class="win" style="--bar: var(--lilac)">${tbar("what-people-said")}${who}${rows}</section>`;
+  }
+
+  // ---------- Lock in: writes the pick into the calendar saved in this browser ----------
+  const lockBtn = (key, n) => {
+    if (!PLANNER) return "<span></span>";
+    if (key === "shopping" && n === 0) return "<span></span>";   // "Skip it" adds nothing
+    return added[key + n] ? `<span class="added">✓ On calendar</span>` : `<button class="btn btn-sm" onclick="lockIn('${key}', ${n})">Lock in</button>`;
+  };
+  function lockIn(key, n) {
+    let plan;
+    try { plan = JSON.parse(localStorage.getItem(CAL)); } catch (e) {}
+    if (!plan || !Array.isArray(plan.days)) { $("error").textContent = "Open this page in the browser where you made the trip calendar."; return; }
+    plan.sandbox = plan.sandbox || []; plan.legs = plan.legs || {};
+    const leg = deck.focus, o = deck[key].options[n];
+    const item = (title, extra = {}) => plan.sandbox.push({ id: String(Date.now()), title, kind: "activity", leg, area: "", days: 1, est_cost: 0, ...extra });
+    if (key === "days") item(`Day trip: ${o.name}`, { est_cost: o.est_cost || 0, watch_out: o.watch_out || "" });
+    if (key === "shopping") item(n === 2 ? "Shopping day" : "Shopping half day", { est_cost: o.est_cost || 0 });
+    if (key === "stay") {
+      // The deck prices a room for 2 sharing; the calendar counts each person's share.
+      plan.legs[leg] = { ...(plan.legs[leg] || {}), nightly: Math.round((o.nightly || 0) / 2), stay_note: `${o.name}: ${o.area}` };
+      deck.stay.options.forEach((_, k) => delete added["stay" + k]);
+    }
+    localStorage.setItem(CAL, JSON.stringify(plan));
+    added[key + n] = true; render();
+  }
+
+  load();
+  // Live: check for new votes while this tab is open and visible.
+  // Everyone's view refreshes slower: a whole class may share one IP address and one rate limit.
+  setInterval(() => { if (!document.hidden && deck) load(); }, PLANNER ? 5000 : 30000);
+</script>
+</body>
+</html>

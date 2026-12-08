@@ -1,0 +1,95 @@
+/* Retro desktop look for the group pages (/group/<id> and its status page).
+   Same tokens and components as templates/calendar.html: keep the two in step when the look changes. */
+:root {
+  --ink: #000; --paper: #fff; --mid: #555; --light: #8a8a8a;
+  --desk: #eeebf6; --check: #e3dff0; --menu: #d9d9d9;
+  --yellow: #f9dc6e; --cream: #fff6cc; --pink: #ee86b6; --peach: #f4b183; --blue: #9cc5f5;
+  --green: #a6d58e; --lilac: #c4b8f5; --warn: #fdeba3;
+  --font: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --line: 3px solid var(--ink); --shadow: 6px 6px 0 var(--ink);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+       background-color: var(--desk);
+       background-image: conic-gradient(var(--check) 25%, transparent 0 50%, var(--check) 0 75%, transparent 0);
+       background-size: 8px 8px; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; margin: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* Menu bar */
+.menubar { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap;
+           background: var(--menu); border-bottom: var(--line); padding: 10px 28px; }
+.menubar nav { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; line-height: 1; }
+.logo-mark { width: 38px; height: 38px; border: var(--line); border-radius: 9px; background: var(--yellow); display: grid; place-items: center; font-size: 18px; }
+.menu-link { font-weight: 700; text-decoration: none; }
+.menu-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) { .menubar { padding: 10px 16px; } }
+
+/* Window: white box, thick outline, hard shadow, colored title bar with two circles */
+.win { background: var(--paper); border: var(--line); box-shadow: var(--shadow); min-width: 0; }
+.tbar { position: relative; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0 52px;
+        background: var(--bar, var(--menu)); border-bottom: var(--line); font-size: 15px; font-weight: 700; line-height: 1;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: lowercase; }
+.tbar::before { content: ""; position: absolute; left: 12px; top: 6px; width: 40px; height: 18px;
+                background: radial-gradient(circle, var(--paper) 0 6px, var(--ink) 6.5px 8.5px, transparent 9px) 0 0 / 22px 18px repeat-x; }
+.wbody { padding: 18px 20px; }
+.wbody > h2 { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 6px; }
+
+.trip-name { font-size: 72px; font-weight: 800; line-height: .95; letter-spacing: -0.035em; margin: 0 0 14px; overflow-wrap: anywhere; }
+.trip-sub { margin: 0; font-size: 20px; font-weight: 600; }
+@media (max-width: 760px) { .trip-name { font-size: 48px; } .trip-sub { font-size: 17px; } }
+
+/* Small parts */
+.pill { display: inline-block; font-size: 13px; font-weight: 700; line-height: 1; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); vertical-align: 1px; }
+.pill.split { background: var(--pink); }
+.pill.agree { background: var(--green); }
+.cost { display: inline-block; font-weight: 700; font-size: 14px; border: 2px solid var(--ink); padding: 0 8px; background: var(--green); }
+.wo { background: var(--warn); border: 2px dashed var(--ink); padding: 4px 10px; font-size: 15px; font-weight: 600; }
+.wo::before { content: "! "; }
+.note { margin: 0; padding: 10px 14px; font-size: 14px; background: var(--paper); border: 2px solid var(--ink); }
+.hint { color: var(--mid); font-size: 14px; }
+.error { background: var(--paper); border: var(--line); box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px; font-weight: 600; }
+.error::before { content: "! "; }
+.error:empty { display: none; }
+
+/* Inputs and buttons. Only .primary is filled (pink), and each page has one. */
+textarea, input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink);
+  border-radius: 0; padding: 7px 10px; resize: none; }
+textarea:focus, input[type=text]:focus { outline: none; box-shadow: 3px 3px 0 var(--ink); }
+::placeholder { color: var(--light); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 0;
+       box-shadow: 3px 3px 0 var(--ink); padding: 8px 16px; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+.btn:hover:not(:disabled) { background: var(--cream); }
+.btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.btn.primary { background: var(--pink); }
+.btn.primary:hover:not(:disabled) { background: #e874a9; }
+.btn:disabled { opacity: .55; cursor: wait; }
+.btn-sm { padding: 4px 10px; font-size: 14px; box-shadow: 2px 2px 0 var(--ink); }
+.link-btn { background: none; border: none; color: var(--ink); cursor: pointer; font: inherit; font-weight: 600; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .btn:active:not(:disabled) { transform: none; } }
+
+/* Segmented control (like the calendar's 1-2-3 importance buttons) */
+.seg { display: flex; border: 2px solid var(--ink); background: var(--paper); }
+.seg button { flex: 1; font: inherit; font-size: 15px; font-weight: 700; border: none; background: var(--paper); color: var(--ink); padding: 6px 4px; cursor: pointer; min-width: 0; }
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button:hover { background: var(--cream); }
+.seg button.on { background: var(--yellow); }
+.seg button.no.on { background: var(--pink); }
+
+/* Option card (same as the calendar's AI options) */
+.opt { display: flex; flex-direction: column; gap: 8px; border: var(--line); box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; background: var(--paper); }
+.opt h4 { font-weight: 800; font-size: 18px; line-height: 1.25; }
+.opt ul { margin: 0; padding-left: 0; list-style: none; }
+.opt li { padding-left: 22px; position: relative; }
+.opt li + li { margin-top: 2px; }
+.opt li::before { position: absolute; left: 0; font-weight: 800; }
+.opt .pros li::before { content: "+"; }
+.opt .cons li::before { content: "–"; }
+.opt .where { color: var(--mid); font-size: 15px; }

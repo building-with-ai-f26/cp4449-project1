@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nextstop · Group vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='retro.css') }}" />
+  <style>
+    /* Friends' deck, one slide at a time: the trip, day by day, one slide per decision, then their name.
+       Visual first: numbers and chips; sentences only for the one-line TL;DR. */
+    .deck { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+    .progress { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-weight: 700; }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+    .dots span.on { background: var(--ink); }
+    .slide .wbody { display: flex; flex-direction: column; gap: 18px; }
+    .slide h2 { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .slide h3 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    .kicker { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); margin-bottom: 4px; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+    .nav .btn { min-width: 110px; }
+
+    /* Chips: short facts instead of sentences */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--ink); padding: 2px 9px; font-size: 14px; font-weight: 600; background: var(--paper); line-height: 1.35; }
+    .chip.pro { background: #dff0d3; }
+    .chip.con { background: #f9d9e7; }
+    .chip.pro::before { content: "✓"; font-weight: 800; }
+    .chip.con::before { content: "✕"; font-weight: 800; }
+    .tldr { background: var(--cream); border: var(--line); padding: 10px 14px; font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .tldr b { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--mid); }
+    .labeled { border-left: 4px solid var(--ink); padding: 0 0 0 10px; font-size: 15px; }
+    .labeled b { font-weight: 800; }
+    .know { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: k; }
+    .know li { counter-increment: k; display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; }
+    .know li::before { content: counter(k); width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%;
+                       display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--yellow); }
+
+    /* Slide 1: the trip at a glance */
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); border: var(--line); }
+    .facts div { padding: 10px 12px; border-right: 2px solid var(--ink); }
+    .facts div:last-child { border-right: none; }
+    .facts b { display: block; font-size: 30px; font-weight: 800; line-height: 1.05; }
+    .facts span { font-size: 14px; color: var(--mid); }
+    .route { display: flex; align-items: stretch; }
+    .stop { flex: 1; min-width: 0; border: var(--line); background: var(--bar); padding: 10px 12px; }
+    .stop b { font-size: 20px; font-weight: 800; display: block; }
+    .stop.focus { background: var(--paper); border-style: dashed; }
+    .hop { align-self: center; padding: 0 8px; font-size: 13px; font-weight: 700; text-align: center; max-width: 110px; }
+    .hop .arrow { font-size: 22px; display: block; line-height: 1; }
+    .costs { border: var(--line); }
+    .costs .r { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 14px; border-bottom: 2px solid var(--ink); align-items: center; }
+    .costs .r:last-child { border-bottom: none; }
+    .costs .bar { grid-column: 1 / -1; height: 8px; border: 2px solid var(--ink); background: var(--paper); position: relative; }
+    .costs .bar i { position: absolute; inset: 0 auto 0 0; background: var(--peach); }
+    .costs .r.total { background: var(--cream); font-weight: 800; font-size: 18px; }
+    .costs .tbd { color: var(--light); font-size: 14px; }
+    .meter { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-weight: 700; font-size: 15px; }
+    .meter .bar { height: 18px; border: 2px solid var(--ink); background: var(--green); position: relative; }
+    .meter .bar i { position: absolute; inset: 0 auto 0 0; background: var(--blue); border-right: 2px solid var(--ink); }
+
+    /* Slide 2: day by day */
+    .city-days { border: var(--line); }
+    .city-days > h3 { margin: 0; padding: 6px 14px; background: var(--bar); border-bottom: var(--line); text-transform: none; letter-spacing: 0; font-size: 16px; }
+    .day { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 14px; border-bottom: 2px solid var(--ink); align-items: center; }
+    .day:last-child { border-bottom: none; }
+    .day .d { color: var(--mid); font-size: 14px; }
+    .day.open { background: repeating-linear-gradient(-45deg, var(--paper) 0 8px, var(--cream) 8px 16px); }
+    .day.open .o { font-weight: 800; }
+
+    /* Decision slides: option cards with chips and a "Choose this" button */
+    .opt { padding: 0; gap: 0; overflow: hidden; }
+    .plan { display: grid; gap: 4px; }
+    .plan div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; font-size: 15px; }
+    .plan span { color: var(--mid); font-size: 14px; }
+    .opt .inner { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
+    .opt .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .opt h4 { font-size: 21px; }
+    .price { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .price small { font-size: 13px; font-weight: 600; color: var(--mid); }
+    .tier { font-size: 13px; font-weight: 800; }
+    @media (max-width: 520px) { .menubar nav { gap: 14px; } .menubar .logo { font-size: 0; } }
+    .choose { width: 100%; margin-top: 2px; }
+    .opt.on { background: var(--cream); outline: 3px solid var(--ink); outline-offset: 3px; }
+    .opt.on .choose { background: var(--yellow); }
+
+    /* How planned: the two ends, then a slider */
+    .ends { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .ends { grid-template-columns: 1fr; } }
+    .slider { border: var(--line); padding: 16px 16px 12px; background: var(--paper); }
+    .slider .val { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    .slider .val.unset { color: var(--light); }
+    .slider .labels { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-top: 4px; }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; background: transparent; cursor: pointer; margin: 0; }
+    input[type=range]::-webkit-slider-runnable-track { height: 14px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--blue), var(--green)); }
+    input[type=range]::-moz-range-track { height: 10px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--blue), var(--green)); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; background: var(--yellow); border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+    input[type=range]::-moz-range-thumb { width: 22px; height: 22px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 0; }
+    input[type=range].unset::-webkit-slider-thumb { background: var(--paper); }
+    input[type=range].unset::-moz-range-thumb { background: var(--paper); }
+
+    label.field { display: grid; gap: 4px; font-weight: 700; }
+    .thanks { text-align: center; padding: 30px 10px; }
+    .thanks .big { font-size: 56px; font-weight: 800; line-height: 1; }
+  </style>
+  {% if posthog_key %}
+  <script>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init({{ posthog_key | tojson }}, { api_host: {{ posthog_host | tojson }}, person_profiles: 'identified_only' });
+  </script>
+  {% endif %}
+</head>
+<body>
+  <header class="menubar">
+    <nav><span class="logo"><span class="logo-mark" aria-hidden="true">✈︎</span>nextstop</span>
+      <a class="menu-link" href="/class-trip" {% if live %}aria-current="page"{% endif %}>Class trip</a>
+      {% if poll_id %}{% if not live %}<a class="menu-link" href="/group/{{ poll_id }}" aria-current="page">My vote</a>{% endif %}
+      <a class="menu-link" id="results-link" href="/group/{{ poll_id }}/results">Group results</a>{% endif %}</nav>
+  </header>
+  <main class="deck">
+    <div class="progress"><span id="count"></span><div class="dots" id="dots"></div></div>
+    <div id="slide"><p>Loading the trip…</p></div>
+    <p class="error" id="error" role="alert"></p>
+    <p class="note" style="margin-top:28px">Prices and rules are AI estimates. Check before booking.</p>
+  </main>
+
+<script>
+  // Friends' side of a group vote. The deck was written once by the AI when the planner made the link;
+  // this page only shows it and sends back one vote. Nothing here calls the AI.
+  const POLL = {{ poll_id | tojson }};
+  const LIVE = {{ (live or false) | tojson }};   // the Class trip tab: the planner's latest trip, not the copy from vote day
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "$" + Math.round(n).toLocaleString();
+  const tbar = (t) => `<div class="tbar">${esc(t)}</div>`;
+  const chips = (items, cls = "") => items && items.length ? `<div class="chips">${items.map(x => `<span class="chip ${cls}">${esc(x)}</span>`).join("")}</div>` : "";
+  const COLORS = ["--peach", "--blue", "--green", "--pink", "--lilac"];
+  const STRUCTURE_WORDS = ["", "Reserve everything", "Mostly reserved", "A bit of both", "Mostly go with the flow", "Go with the flow"];
+
+  let deck = null, step = 0, sent = false, SLIDES = [];
+  // Your answers: days / shopping / stay = the index of the option you chose; structure = 1-5 on the slider.
+  // Saved in this browser so a reload doesn't lose them.
+  const SAVE = "nextstop-vote2-" + POLL;
+  // The planner (whose calendar in this browser made this vote) gets their full results page instead.
+  try {
+    const g = (JSON.parse(localStorage.getItem("nextstop-calendar-v1")) || {}).group || {};
+    if (POLL && g.id === POLL && g.key) $("results-link").href = `/group/${POLL}/status#key=${encodeURIComponent(g.key)}`;
+  } catch (e) {}
+  let me = { name: "", answers: { days: null, shopping: null, stay: null, structure: null, comment: "" } };
+  try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.answers) { me = s; sent = !!s.sent; } } catch (e) {}
+  const keep = () => { try { localStorage.setItem(SAVE, JSON.stringify({ ...me, sent })); } catch (e) {} };
+
+  // ---------- Slide 1: where, how long, what it costs so far ----------
+  function slideTrip() {
+    const d = deck.decided, v = deck.vibe || {};
+    const stops = d.cities.map((c, i) => (i ? `<div class="hop"><span class="arrow">→</span>${esc(d.hops[i - 1] || "")}</div>` : "") + `
+      <div class="stop ${c.name === deck.focus ? "focus" : ""}" style="--bar: var(${COLORS[i % COLORS.length]})">
+        <b>${esc(c.name)}</b>${c.nights} night${c.nights === 1 ? "" : "s"}${c.name === deck.focus ? `<br><span class="pill">you help plan</span>` : ""}
+      </div>`).join("");
+    const top = Math.max(1, ...d.costs.map(c => c.amount || 0));
+    const costs = d.costs.map(c => `<div class="r"><span>${esc(c.label)}</span>
+      <span class="num ${c.amount == null ? "tbd" : ""}">${c.amount == null ? "not priced yet" : money(c.amount)}</span>
+      ${c.amount ? `<div class="bar"><i style="width:${Math.round(c.amount / top * 100)}%"></i></div>` : ""}</div>`).join("");
+    return `
+      <div><h2>${esc(d.title)}</h2>
+        <p class="trip-sub" style="margin-top:6px">${esc([d.when, d.origin && `from ${d.origin}`].filter(Boolean).join(" · "))}</p></div>
+      <div class="facts">
+        <div><b>${d.days.length || "?"}</b><span>days</span></div>
+        <div><b>${d.cities.length}</b><span>${d.cities.length === 1 ? "city" : "cities"}</span></div>
+        <div><b>${esc(d.people || "?")}</b><span>people</span></div>
+      </div>
+      <div><h3>Route</h3><div class="route">${stops}</div></div>
+      ${costs ? `<div><h3>Cost so far, per person</h3><div class="costs">${costs}
+        <div class="r total"><span>Total before ${esc(deck.focus)}</span><span class="num">${money(d.total)}</span></div></div>
+        ${d.budget ? `<p class="hint" style="margin:6px 0 0">Budget: ${esc(d.budget)}</p>` : ""}</div>` : ""}
+      ${v.city ? `<div><h3>So far</h3><div class="meter"><span>Nature</span><div class="bar"><i style="width:${v.city}%"></i></div><span>City</span></div></div>` : ""}`;
+  }
+
+  // ---------- Slide 2: every day as planned so far ----------
+  function slideDays() {
+    const d = deck.decided, groups = [];
+    d.days.forEach(day => {
+      const last = groups[groups.length - 1];
+      if (last && last.city === day.city) last.days.push(day); else groups.push({ city: day.city, days: [day] });
+    });
+    const color = (city) => { const i = d.cities.findIndex(c => c.name === city); return i < 0 ? "--menu" : COLORS[i % COLORS.length]; };
+    const body = groups.map(g => `
+      <div class="city-days" style="--bar: var(${color(g.city)})">
+        <h3>${esc(g.city || "Getting there")} · ${g.days.length} day${g.days.length === 1 ? "" : "s"}</h3>
+        ${g.days.map(day => day.items.length
+          ? `<div class="day"><span class="d">${esc(day.label)}</span>${chips(day.items)}</div>`
+          : `<div class="day open"><span class="d">${esc(day.label)}</span><span class="o">${g.city === deck.focus ? "Open · you decide" : "Open"}</span></div>`).join("")}
+      </div>`).join("");
+    return `
+      <h2>Day by day</h2>
+      ${body || `<p>No days planned yet.</p>`}
+      ${deck.watch_outs.length ? `<div><h3>Good to know</h3><ol class="know">${deck.watch_outs.map(w => `<li>${esc(w)}</li>`).join("")}</ol></div>` : ""}`;
+  }
+
+  // ---------- Decision slides: "Decision N", TL;DR, option cards, then the vote ----------
+  const DECISIONS = {
+    days: () => "Where should our day trip be to?",
+    shopping: () => `A shopping day?`,
+    stay: () => `Where we stay in ${deck.focus}`,
+    structure: () => `How planned should it be?`,
+  };
+  const decisionNumber = (key) => deck.topics.indexOf(key) + 1;
+  const head = (key, tldr) => `
+    <div><div class="kicker">Decision ${decisionNumber(key)} of ${deck.topics.length}</div><h2>${esc(DECISIONS[key]())}</h2></div>
+    ${tldr ? `<div class="tldr"><b>TL;DR</b>${esc(tldr)}</div>` : ""}`;
+
+  function card(key, o, i) {
+    const on = me.answers[key] === i;
+    const price = o.nightly ? `${money(o.nightly)}<small> /room/night</small>` : o.est_cost ? `${money(o.est_cost)}<small> pp</small>` : "";
+    return `
+      <div class="opt ${on ? "on" : ""}">
+        <div class="inner">
+          ${key === "stay" ? `<div class="top"><span class="tier">${"$".repeat(i + 1)}${o.tier ? " · " + esc(o.tier) : ""}</span>${price ? `<span class="price">${price}</span>` : ""}</div><h4>${esc(o.name)}</h4>`
+            : `<div class="top"><h4>${esc(o.name)}</h4>${price ? `<span class="price">${price}</span>` : ""}</div>`}
+          ${o.area || o.where || o.to_sights ? chips([o.area || o.where, o.to_sights && `${o.to_sights} to sights`].filter(Boolean).map(x => "📍 " + x)) : ""}
+          ${o.plan && o.plan.length ? `<div class="plan">${o.plan.map(p => `<div><span>${esc(p.day)}</span>${esc(p.do)}</div>`).join("")}</div>` : ""}
+          ${chips(o.pros, "pro")}${chips(o.cons, "con")}
+          ${o.watch_out ? `<div class="labeled"><b>Watch out:</b> ${esc(o.watch_out)}</div>` : ""}
+          <button class="btn choose" onclick="choose('${key}', ${i})" aria-pressed="${on}">${on ? "✓ Your pick" : "Choose this"}</button>
+        </div>
+      </div>`;
+  }
+  const slidePick = (key) => () => head(key, deck[key].tldr) + deck[key].options.map((o, i) => card(key, o, i)).join("");
+
+  function slideStructure() {
+    const s = deck.structure, v = me.answers.structure;
+    const end = (e) => `<div class="opt"><div class="inner"><h4>${esc(e.name)}</h4>${chips(e.pros, "pro")}${chips(e.cons, "con")}</div></div>`;
+    return head("structure", s.tldr) + `
+      <div class="ends">${s.ends.map(end).join("")}</div>
+      <div class="slider">
+        <div class="val ${v ? "" : "unset"}" id="sval">${v ? STRUCTURE_WORDS[v] : "Drag to answer"}</div>
+        <input type="range" min="1" max="5" step="1" value="${v || 3}" class="${v ? "" : "unset"}" aria-label="How planned" oninput="setStructure(this)" />
+        <div class="labels"><span>← Reserve everything</span><span>Go with the flow →</span></div>
+      </div>`;
+  }
+
+  function slideYou() {
+    if (sent) return `<div class="thanks"><div class="big">Thanks!</div>
+      <p>Your vote is in.</p>
+      <button class="link-btn" onclick="sent = false; keep(); render()">Change my answers</button></div>`;
+    const missing = deck.topics.filter(k => me.answers[k] == null).map(k => `Decision ${decisionNumber(k)}`);
+    return `
+      <h2>Who are you?</h2>
+      ${missing.length ? `<p class="hint" style="margin:0">Skipped: ${missing.join(", ")}</p>` : ""}
+      <label class="field">Your name<input type="text" id="name" maxlength="40" value="${esc(me.name)}" oninput="me.name = this.value; keep()" placeholder="e.g. Sam" /></label>
+      <label class="field">Anything else? <span class="hint">(optional)</span>
+        <textarea id="comment" rows="3" maxlength="400" oninput="me.answers.comment = this.value; keep()" placeholder="e.g. I'm vegetarian">${esc(me.answers.comment)}</textarea></label>`;
+  }
+
+  const ALL_SLIDES = [
+    ["trip", "the-trip", "--yellow", slideTrip],
+    ["daybyday", "day-by-day", "--lilac", slideDays],
+    ["days", "decision · day-trip", "--peach", slidePick("days")],
+    ["shopping", "decision · shopping", "--pink", slidePick("shopping")],
+    ["stay", "decision · where-we-stay", "--blue", slidePick("stay")],
+    ["structure", "decision · how-planned", "--green", slideStructure],
+    ["you", "you", "--yellow", slideYou],
+  ];
+
+  function choose(key, i) {
+    me.answers[key] = me.answers[key] === i ? null : i; keep();
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  function setStructure(el) {
+    me.answers.structure = Number(el.value); keep();
+    el.classList.remove("unset");
+    $("sval").textContent = STRUCTURE_WORDS[me.answers.structure]; $("sval").classList.remove("unset");
+  }
+
+  function render() {
+    const [, title, bar, fn] = SLIDES[step];
+    const last = step === SLIDES.length - 1;
+    $("count").textContent = `${step + 1} / ${SLIDES.length}`;
+    $("dots").innerHTML = SLIDES.map((_, i) => `<span class="${i === step ? "on" : ""}"></span>`).join("");
+    $("slide").innerHTML = `
+      <section class="win slide" style="--bar: var(${bar})">${tbar(title)}<div class="wbody">${fn()}</div></section>
+      ${last && sent ? "" : `<div class="nav">
+        ${step ? `<button class="btn" onclick="go(-1)">← Back</button>` : "<span></span>"}
+        ${last ? `<button class="btn primary" id="send" onclick="send()">Send my vote</button>` : `<button class="btn" onclick="go(1)">Next →</button>`}
+      </div>`}`;
+  }
+  function go(d) { step = Math.max(0, Math.min(SLIDES.length - 1, step + d)); $("error").textContent = ""; render(); window.scrollTo(0, 0); }
+
+  async function send() {
+    if (!me.name.trim()) { $("error").textContent = "Add your name so the planner knows who voted."; $("name").focus(); return; }
+    const btn = $("send"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Sending…`;
+    try {
+      const res = await fetch(`/api/groups/${POLL}/votes`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: me.name, answers: me.answers }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Couldn't send. Try again.");
+      sent = true; keep(); $("error").textContent = ""; render();
+    } catch (e) { $("error").textContent = e.message; btn.disabled = false; btn.textContent = "Send my vote"; }
+  }
+
+  const getJSON = (url) => fetch(url).then(r => r.json().catch(() => ({})).then(d => ({ ok: r.ok, d })));
+  if (!POLL) $("slide").innerHTML = `<section class="win slide">${tbar("class-trip")}<div class="wbody"><h2>Nothing is published yet.</h2></div></section>`;
+  else Promise.all([getJSON(`/api/groups/${POLL}`), LIVE ? getJSON("/api/published") : null]).then(([{ ok, d }, pub]) => {
+    if (!ok) throw new Error(d.error === "Not found." ? "This vote link doesn't exist. Ask the planner for a new one." : d.error);
+    deck = d.deck;
+    if (pub && pub.ok && pub.d.poll_id === POLL) deck.decided = pub.d.decided;
+    SLIDES = ALL_SLIDES.filter(([k]) => ["trip", "daybyday", "you"].includes(k) || deck.topics.includes(k));
+    if (sent) step = SLIDES.length - 1;
+    render();
+  }).catch(e => { $("slide").innerHTML = ""; $("error").textContent = e.message || "Couldn't load the vote. Try again."; });
+</script>
+</body>
+</html>
