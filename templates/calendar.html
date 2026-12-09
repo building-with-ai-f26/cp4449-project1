@@ -298,6 +298,10 @@
     .opt ul { margin: 0; padding-left: 18px; }
     .opt li + li { margin-top: 4px; }
     .opt .wo { list-style: none; padding: 6px 10px; font-size: 14px; font-weight: 600; background: var(--warn); border: 2px dashed var(--ink); }
+    .retry { margin-top: 24px; padding: 14px 16px; border: 2px dashed var(--ink); background: var(--cream); display: grid; gap: 8px; }
+    .retry h4 { font-weight: 800; }
+    .retry .btn { justify-self: start; }
+    .ruled-out { margin-top: 12px; font-size: 14px; color: var(--mid); }
     .ai-note { background: var(--warn); border: 2px dashed var(--ink); padding: 6px 12px; font-weight: 600; margin: 14px 20px 0; }
     .opt details { color: var(--mid); }
     .opt summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -856,12 +860,14 @@
   // ---------- AI helpers (reuse the existing, rate-limited /api routes) ----------
   // The trip as the AI routes expect it: picks at stage 2+ count as decided, the rest are starting ideas,
   // and each topic's factors become its preferences (hard rules marked so the AI never breaks them).
-  function tripForAI() {
-    const trip = { origin: plan.origin, notes: "", decided: {}, ideas: {}, prefs: {} };
+  // The topic being researched (if any) counts as an idea, not decided, so "Not quite right?" feedback for it reaches the AI.
+  function tripForAI(researching) {
+    const trip = { origin: plan.origin, notes: "", decided: {}, ideas: {}, prefs: {}, rejected: {} };
     for (const [key] of TOPICS) {
       const k = AI_KEY[key], r = R(key), pick = pickOf(key);
-      if (pick && (plan.stages[key] || 0) >= 2) trip.decided[k] = pick;
+      if (pick && (plan.stages[key] || 0) >= 2 && key !== researching) trip.decided[k] = pick;
       else if (pick || r.rough) trip.ideas[k] = pick || r.rough;
+      if (r.rejected) trip.rejected[k] = r.rejected;
       const f = (r.factors || []).map(x => `${x.name} (${x.hard ? "HARD RULE, never break" : ["", "low", "medium", "high"][x.imp] + " importance"})`);
       if (f.length) trip.prefs[k] = f.join("; ");
     }
@@ -1012,6 +1018,14 @@
               ${key === "activities" ? `<button class="btn btn-sm" onclick="saveForLater(${i}, this)">${plan.sandbox.some(x => x.title === o.name) ? "✓ In sandbox" : "Save for later"}</button>` : ""}
             </div>
           </div>`).join("")}</div>
+        ${(r.options || []).length ? `
+        <div class="retry">
+          <h4>Not quite right?</h4>
+          <textarea id="retry-why" rows="1" placeholder="What's off? e.g. too touristy, want hikes without a guide" oninput="grow(this)"></textarea>
+          <button class="btn" id="retry-btn" onclick="retryOptions()">Get different options</button>
+        </div>` : ""}
+        ${r.rejected && r.rejected.options.length ? `<p class="ruled-out">Ruled out: ${r.rejected.options.map(esc).join(", ")}${r.rejected.feedback.length ? ` · You said: ${r.rejected.feedback.map(esc).join("; ")}` : ""}
+          <button class="link-btn" onclick="clearRuledOut()">clear</button></p>` : ""}
       </section>
       <section class="panel pad">
         <h3>4. My pick</h3>
@@ -1036,12 +1050,25 @@
   async function getOptions() {
     const btn = $("opt-btn"); busy(btn, "Finding options…");
     try {
-      const data = await post("/api/options", { trip: tripForAI(), decide: AI_KEY[TOPIC] });
+      const data = await post("/api/options", { trip: tripForAI(TOPIC), decide: AI_KEY[TOPIC] });
       R(TOPIC).options = data.options || [];
       R(TOPIC).note = data.note || "";
       save(); renderResearch();
     } catch (e) { showError(e.message); done(btn); }
   }
+  // "Not quite right?": rule out the options shown (except one you chose), remember why, and ask again.
+  function retryOptions() {
+    const r = R(TOPIC);
+    r.rejected = r.rejected || { options: [], feedback: [] };
+    for (const o of r.options || []) if (o.name !== r.chosen && !r.rejected.options.includes(o.name)) r.rejected.options.push(o.name);
+    const why = $("retry-why").value.trim();
+    if (why) r.rejected.feedback.push(why);
+    save();
+    busy($("retry-btn"), "Finding different options…");
+    getOptions();
+  }
+  function clearRuledOut() { delete R(TOPIC).rejected; save(); renderResearch(); }
+
   // Activities research: keep an option in the sandbox to put on a day later. Guess its stop from the text.
   function saveForLater(i, btn) {
     const o = R(TOPIC).options[i];
